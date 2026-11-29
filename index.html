@@ -642,7 +642,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v176';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v177';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1790,15 +1790,20 @@ function svRgShift(dir) {   // ‹ ›：整段往前／往后挪（一样长）
   const n = svRgLen(svRg.a, svRg.b), b = svAdd(svRg.b, dir * n);
   if (b <= svRgEnd()) svRgSet(svAdd(svRg.a, dir * n), b);
 }
-function svRgOpen() { const s = svRg || { a: svDay, b: svDay }; svRgCal = { m: s.b.slice(0, 7), a: s.a, b: s.b }; renderSales(); }
+function svRgOpen() { svRgPickB = false; svRgOpen0(); }
+function svRgOpen0() { const s = svRg || { a: svDay, b: svDay }; svRgCal = { m: s.b.slice(0, 7), a: s.a, b: s.b }; renderSales(); }
 function svRgTap(ds) {   // 第一下＝开始，第二下＝结束（点得比开始早就对调）
   const c = svRgCal; if (!c) return;
   if (!c.a || c.b) { c.a = ds; c.b = null; } else if (ds < c.a) { c.b = c.a; c.a = ds; } else c.b = ds;
   renderSales();
 }
 function svRgCalMove(n) { const [y, m] = svRgCal.m.split('-').map(Number); svRgCal.m = svStr(new Date(y, m - 1 + n, 1)).slice(0, 7); renderSales(); }
-function svRgOk() { const c = svRgCal; if (c && c.a) svRgSet(c.a, c.b || c.a); }
+function svRgOk() { const c = svRgCal; if (!c || !c.a) return; if (svRgPickB) { let a = c.a, b = c.b || c.a; if (b < a) [a, b] = [b, a]; svRgB = { a, b }; svRgPickB = false; svRcK = 'b'; svRgCal = null; renderSales(); } else svRgSet(c.a, c.b || c.a); }
 function svRgCalHtml() {
+  if (svRgPickB) return '<div class="svnote" style="margin:4px 2px;font-weight:700">选「拿来比的那一段」：</div>' + svRgCalHtml0();
+  return svRgCalHtml0();
+}
+function svRgCalHtml0() {
   const c = svRgCal, first = SV.days.length ? SV.days[0].d : svToday(), e = svRgEnd();
   const [y, m] = c.m.split('-').map(Number), d1 = new Date(y, m - 1, 1), nd = new Date(y, m, 0).getDate(), b = c.b || c.a;
   let h = `<div class="svcard svrgcal"><div class="svmon"><button class="iconbtn" onclick="svRgCalMove(-1)" ${c.m <= first.slice(0, 7) ? 'disabled' : ''} aria-label="上个月">‹</button><b>${y} 年 ${m} 月</b>`
@@ -2121,6 +2126,46 @@ function renderSales() {
 let svOvM = '';
 function svOvMove(n) { const today = svToday(), cur = today.slice(0, 7), first = SV.days.length ? SV.days[0].d.slice(0, 7) : cur, [yy, mm] = (svOvM || cur).split('-').map(Number), t = svStr(new Date(yy, mm - 1 + n, 1)).slice(0, 7);
   if (t >= first && t <= cur) { svOvM = t === cur ? '' : t; renderSales(); } }
+// ===== 11/29 用户：「也可以选择的区间对比。这一块你作为 CFO 比我更懂」=====
+// 总览：选一段日子（和每日・时段・各店共用 svRg），和四种比：去年同期（每天对去年同一周同星期几）・前一段（紧接在前、一样天数）・上个月同期・自己选的另一段。
+// 指标：营业额・日均・组数・客数・客单价（堂食）；同店＝两边都开着的店（看增长是新店带来的还是老店自己的）。只算有日报的天（今天的实时不算）。
+let svRgB = null, svRgPickB = false, svRcK = 'ly';
+function svRgOpenB() { svRgPickB = true; const s0 = svRgB || svRg || { b: svRgEnd() }; svRgCal = { m: s0.b.slice(0, 7), a: null, b: null }; renderSales(); }
+const svPDays = (a, b) => { const o = []; for (let d = a; d <= b; d = svAdd(d, 1)) { const x = SV.map[d]; if (x && !(x.live && !x.fin)) o.push(x); } return o; };
+const svAggD = L => { const o = { t: 0, g: 0, c: 0, tk: 0, n: L.length }; L.forEach(x => { o.t += x.t; o.g += x.g || 0; o.c += x.c || 0; o.tk += x.tk || 0; }); return o; };
+function svPairCmp(days, fn) { const P = []; days.forEach(x => { const bd = fn(x.d), q = bd && SV.map[bd]; if (q) P.push([x, q]); }); return { A: svAggD(P.map(p => p[0])), B: svAggD(P.map(p => p[1])), n: P.length, sh: svLyShops(P), d0: P.length ? P.map(p => p[1].d).sort()[0] : null, d1: P.length ? P.map(p => p[1].d).sort().pop() : null }; }
+function svRangeCmpCard() {
+  const R = svRg || (([a, b]) => ({ a, b }))(svRgQ(7)), N = svRgLen(R.a, R.b), days = svPDays(R.a, R.b);
+  let h = `<div class="svcard"><div class="svct">📅 区间对比<small>选一段日子，和去年同期・前一段・上个月同期・自己选的另一段比</small></div>`;
+  h += svRg ? svRgBar() : `<div class="chips svrgq"><button class="chip${svRgCal && !svRgPickB ? ' on' : ''}" onclick="svRgOpen()">📅 日历上选</button>${[[7, '最近 7 天'], [30, '最近 30 天'], ['m', '本月'], ['pm', '上个月']].map(([k, l]) => `<button class="chip${k === 7 ? ' on' : ''}" onclick="svRgQuick(${typeof k === 'number' ? k : jq(k)})">${l}</button>`).join('')}</div>` + (svRgCal && !svRgPickB ? svRgCalHtml() : '');
+  if (!days.length) return h + '<div class="svnote">这段日子没有日报</div></div>';
+  const C = { ly: svPairCmp(days, d => svCmpDay(d, 'ly')), prev: svPairCmp(days, d => svAdd(d, -N)), lm: svPairCmp(days, d => svCmpDay(d, 'lm')) };
+  if (svRgB) { const BD = svPDays(svRgB.a, svRgB.b); C.b = { A: svAggD(days), B: svAggD(BD), n: Math.min(days.length, BD.length), sh: svLyShops([]), d0: svRgB.a, d1: svRgB.b, own: 1 }; }
+  const LAB = { ly: '去年同期', prev: `前 ${N} 天`, lm: '上个月同期', b: '自己选的那段' };
+  if (!C[svRcK]) svRcK = 'ly';
+  const A = svAggD(days), pct = (a, b) => svDl(a, b);
+  h += `<div class="svmini"><div>这段营业额（${A.n} 天有日报）<b>${man(A.t)}</b>日均 ${man(A.t / A.n)}</div>`
+    + `<div>${['ly', 'prev', 'lm'].map(k => C[k].n ? `比${LAB[k]} ${pct(C[k].A.t, C[k].B.t)}` : `${LAB[k]}没有数据`).join('<br>')}</div>`
+    + `<div>同店（去年也开着的 ${C.ly.sh.ns || 0} 家）<b>${C.ly.n && C.ly.sh.ns ? svDl(C.ly.sh.sa, C.ly.sh.sb) : '—'}</b>${C.ly.sh.nw && C.ly.sh.nw.length ? `新店 ${C.ly.sh.nw.length} 家不算` : ''}</div></div>`;
+  h += `<div class="svseg2 wide">${Object.keys(LAB).filter(k => k !== 'b' || C.b).map(k => `<button class="${svRcK === k ? 'on' : ''}" onclick="svRcK=${jq(k)};renderSales()">${LAB[k]}</button>`).join('')}<button onclick="svRgOpenB()">${C.b ? '换另一段' : '＋ 和另一段比'}</button></div>`
+    + (svRgCal && svRgPickB ? svRgCalHtml() : '');
+  const K = C[svRcK], a = K.A, b = K.B, own = K.own;
+  const pr = x => x.c ? (x.t - x.tk) / x.c : 0;
+  const row = (nm, va, vb, f) => `<tr><td>${nm}</td><td><b>${f(va)}</b></td><td>${vb ? f(vb) : '—'}</td><td>${va && vb ? svDl(va, vb) : ''}</td></tr>`;
+  h += `<table class="svcmpt"><tr><th>指标</th><th>这段${own ? '' : `<small>（对上的 ${K.n} 天）</small>`}</th><th>${LAB[svRcK]}<small>${K.d0 ? `<br>${svYMD(K.d0)}〜${svYMD(K.d1)}` : ''}</small></th><th>增减</th></tr>`
+    + row('营业额', a.t, b.t, man) + row('日均', a.n ? a.t / a.n : 0, b.n ? b.t / b.n : 0, man)
+    + row('组数', a.g, b.g, v => Math.round(v).toLocaleString()) + row('客数', a.c, b.c, v => Math.round(v).toLocaleString())
+    + row('日均客数', a.n ? a.c / a.n : 0, b.n ? b.c / b.n : 0, v => Math.round(v).toLocaleString()) + row('客单价（堂食）', pr(a), pr(b), yen)
+    + (!own && K.sh.ns ? row(`同店营业额（${K.sh.ns} 家）`, K.sh.sa, K.sh.sb, man) : '') + '</table>';
+  const notes = [];
+  if (!own && K.n < A.n) notes.push(`${LAB[svRcK]}只对上 ${K.n}/${A.n} 天（那边没有日报的天两边都不算）`);
+  if (!own && K.sh.nw && K.sh.nw.length) notes.push(`新开的 ${K.sh.nw.join('・')} 不算进同店`);
+  if (!own && K.sh.gone && K.sh.gone.length) notes.push(`${LAB[svRcK]}有、这段没营业的 ${K.sh.gone.join('・')}`);
+  if (own) notes.push(`自己选的那段 ${svRgLab(svRgB.a, svRgB.b)}（${b.n} 天有日报），天数不一样时看「日均」比较准`);
+  h += `<div class="svnote">${notes.join('；')}${notes.length ? '。' : ''}去年同期・上个月同期＝每一天对那个月同一周同星期几；前一段＝紧接在前、一样天数（例：最近 7 天比再前 7 天）。只算有日报的天。</div>`;
+  h += `<div class="svlinks"><button onclick="svGo('st')">🏪 看这段各店（按增减排）›</button><button onclick="svGo('hr')">⏰ 看这段时段 ›</button></div></div>`;
+  return h;
+}
 function svTabOv(today) {
   const L = svLastRep(); if (!L) return '<div class="svnote">还没有营业额历史</div>';
   const [y, m] = today.split('-').map(Number), mp = today.slice(0, 7);
@@ -2139,6 +2184,7 @@ function svTabOv(today) {
     + `<div class="val">${yen(msum)}</div>`
     + `<div class="sub">日均 ${man(mdays.length ? msum / mdays.length : 0)}${LY.n ? `　去年同期 ${man(LY.b)} ${svDl(LY.a, LY.b)}` : ''}</div>${LY.nc ? `<div class="sub">今年 ${LY.nc} 家・去年 ${LY.nl} 家；同店（两年都开着的 ${LY.ns} 家）${svDl(LY.sa, LY.sb)}</div>` + svStUpBtn(LY) : ''}${SV.sk ? (tk => tk ? `<div class="sub">其中外卖（Uber・便当）${man(tk)}，占 ${Math.round(100 * tk / msum)}%</div>` : '')(mdays.reduce((a, x) => a + (x.tk || 0), 0)) : ''}</div>`;
   if (SV.sk) h += svTkCard(mdays, `${om} 月 1〜${last} 日`);
+  h += svRangeCmpCard();
   h += '<div class="svtiles">'
     + (fin ? `<button class="svtile" onclick="svGo('day',${jq(fin.d)})"><small>${svMD(fin.d)}（${svWk(fin.d)}）实时最终</small><b>${man(fin.t)}</b><em>${bF ? `比${SV_CMP[svCmpM]}（${svCmpTag(fin.d)}）${man(bF.t)} ${svDl(fin.t, bF.t)}` : '12 点日报后为准'}</em></button>`
       : `<button class="svtile" onclick="svGo('day',${jq(today)})"><small>今天（实时）</small><b>${live ? man(live.t) : '—'}</b><em>${live ? (p => p ? `今天预测约 ${man(p.v)}，到了 ${Math.round(100 * live.t / p.v)}%` : '营业中，以明天日报为准')(svFcOf(today)) : '还没开始读（下午开始）'}</em></button>`)
