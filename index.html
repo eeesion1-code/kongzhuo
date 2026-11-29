@@ -457,6 +457,7 @@ nav button.on{color:var(--brand)}
 .svdlab small{font-weight:400;color:var(--sub);font-size:12px;margin-left:4px}
 .svdlab input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .svdbar .iconbtn:disabled{opacity:.35}
+.svovm{display:flex;align-items:center;gap:8px;margin-bottom:2px}.svovm .iconbtn{width:34px;height:30px;font-size:16px;flex:0 0 auto}
 .svmini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
 .svmini>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:11.5px;color:var(--sub);line-height:1.35}
 .svcard .svmini>div{background:var(--soft);border:0}
@@ -641,7 +642,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v175';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v176';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2116,12 +2117,17 @@ function renderSales() {
 }
 
 // ---- 总览 ----
+// 11/29 用户：「这 2 个地方 10 月都没有，不可以选择吗？」→ 总览的累计卡加 ‹ ›（svOvM＝选的月，空＝本月）；下面的今天・日报・预测・客单价还是现在的
+let svOvM = '';
+function svOvMove(n) { const today = svToday(), cur = today.slice(0, 7), first = SV.days.length ? SV.days[0].d.slice(0, 7) : cur, [yy, mm] = (svOvM || cur).split('-').map(Number), t = svStr(new Date(yy, mm - 1 + n, 1)).slice(0, 7);
+  if (t >= first && t <= cur) { svOvM = t === cur ? '' : t; renderSales(); } }
 function svTabOv(today) {
   const L = svLastRep(); if (!L) return '<div class="svnote">还没有营业额历史</div>';
   const [y, m] = today.split('-').map(Number), mp = today.slice(0, 7);
+  const firstM = SV.days.length ? SV.days[0].d.slice(0, 7) : mp, op = svOvM && svOvM < mp && svOvM >= firstM ? svOvM : mp, [oy, om] = op.split('-').map(Number), past = op !== mp;
   const ld = D && D.sales ? svLiveDay() : null, lx = ld ? svGet(ld) : null, fin = lx && lx.live && lx.fin ? lx : null;   // fin＝昨天已结束、日报还没出来（用实时最终读数）
-  let mdays = SV.days.filter(x => x.d.startsWith(mp) && x.d < today);
-  if (fin && fin.d.startsWith(mp)) mdays = mdays.concat([fin]);
+  let mdays = SV.days.filter(x => x.d.startsWith(op) && x.d < today);
+  if (!past && fin && fin.d.startsWith(mp)) mdays = mdays.concat([fin]);
   const msum = mdays.reduce((a, x) => a + x.t, 0);
   const last = mdays.length ? +mdays[mdays.length - 1].d.slice(8) : 0;
   const lyp = (y - 1) + '-' + String(m).padStart(2, '0');
@@ -2129,10 +2135,10 @@ function svTabOv(today) {
   const lyMon = SV.days.filter(x => x.d.startsWith(lyp)), lyMonSum = lyMon.length >= new Date(y - 1, m, 0).getDate() ? lyMon.reduce((a, x) => a + x.t, 0) : 0;
   const live = svGet(today), F = svMonthFc(y, m);
   const bL = (d => d && SV.map[d])(svCmpDay(L.d, svCmpM)), bF = fin && (d => d && SV.map[d])(svCmpDay(fin.d, svCmpM));
-  let h = `<div class="svcard svhero"><div class="lab">${m} 月累计（${mdays.length ? `1〜${last} 日，${mdays.length} 天${fin && fin.d.startsWith(mp) ? `，${+fin.d.slice(8)} 日是实时数` : ''}` : '还没有日报'}）</div>`
+  let h = `<div class="svcard svhero"><div class="svovm"><button class="iconbtn" onclick="svOvMove(-1)" ${op <= firstM ? 'disabled' : ''} aria-label="上个月">‹</button><div class="lab" style="flex:1">${oy !== y ? oy + ' 年 ' : ''}${om} 月${past ? '合计' : '累计'}（${mdays.length ? `1〜${last} 日，${mdays.length} 天${!past && fin && fin.d.startsWith(mp) ? `，${+fin.d.slice(8)} 日是实时数` : ''}` : '还没有日报'}）</div><button class="iconbtn" onclick="svOvMove(1)" ${past ? '' : 'disabled'} aria-label="下个月">›</button></div>`
     + `<div class="val">${yen(msum)}</div>`
     + `<div class="sub">日均 ${man(mdays.length ? msum / mdays.length : 0)}${LY.n ? `　去年同期 ${man(LY.b)} ${svDl(LY.a, LY.b)}` : ''}</div>${LY.nc ? `<div class="sub">今年 ${LY.nc} 家・去年 ${LY.nl} 家；同店（两年都开着的 ${LY.ns} 家）${svDl(LY.sa, LY.sb)}</div>` + svStUpBtn(LY) : ''}${SV.sk ? (tk => tk ? `<div class="sub">其中外卖（Uber・便当）${man(tk)}，占 ${Math.round(100 * tk / msum)}%</div>` : '')(mdays.reduce((a, x) => a + (x.tk || 0), 0)) : ''}</div>`;
-  if (SV.sk) h += svTkCard(mdays, `${m} 月 1〜${last} 日`);
+  if (SV.sk) h += svTkCard(mdays, `${om} 月 1〜${last} 日`);
   h += '<div class="svtiles">'
     + (fin ? `<button class="svtile" onclick="svGo('day',${jq(fin.d)})"><small>${svMD(fin.d)}（${svWk(fin.d)}）实时最终</small><b>${man(fin.t)}</b><em>${bF ? `比${SV_CMP[svCmpM]}（${svCmpTag(fin.d)}）${man(bF.t)} ${svDl(fin.t, bF.t)}` : '12 点日报后为准'}</em></button>`
       : `<button class="svtile" onclick="svGo('day',${jq(today)})"><small>今天（实时）</small><b>${live ? man(live.t) : '—'}</b><em>${live ? (p => p ? `今天预测约 ${man(p.v)}，到了 ${Math.round(100 * live.t / p.v)}%` : '营业中，以明天日报为准')(svFcOf(today)) : '还没开始读（下午开始）'}</em></button>`)
@@ -2884,13 +2890,30 @@ function svAccCard(today) {
   if (L.length > 14) h += `<div class="svlinks"><button onclick="svAccMore()">${svAccN > 14 ? '收起' : `看更多（最近 ${L.length} 天）`}</button></div>`;
   return h + `<div class="svnote">当天预测＝那天早上 APP 显示的预测（只用前一天为止的日报，不看当天的数）；月初时预测结果＝那个月 1 日算的整月合计（26.11＝2026 年 11 月）。11/21 起电脑每天 13 点多日报做完后把当天的预测记下来，以后改算法也不会变；<span style="color:var(--sub)">灰字</span>＝那时还没有记录，用现在的算法倒推的。平均差只看差多少、不分多少；少店或有实时估计的日子（划线）不算。点一行看那天；「每日」日历每格的「预」也是这个数。</div></div>`;
 }
+// 11/29 用户：「这 2 个地方 10 月都没有，不可以选择吗？」→ 预测页可以往前选月份：那个月的实际、月初时的预测、每天的预测 vs 实际
+//   预测要用「去年同期前 8 周」的收银数据；营业额历史从 2025/10/1 才有 → 2026/10 月初、10 月上旬的预测算不出来（写「数据源无」）
+function svFcPast(y, m) {
+  const ds = svMonDays(y, m), act = ds.map(d => SV.map[d]).filter(Boolean), A = act.reduce((a, x) => a + x.t, 0), s = svMonStart(y, m), full = act.length === ds.length;
+  const first = SV.days.length ? SV.days[0].d : '';
+  let h = `<div class="svcard svhero"><div class="lab">${m} 月实际（${act.length}/${ds.length} 天有日报）</div><div class="val">${cnBig(A)}</div>`
+    + `<div class="sub">月初时的预测：${s ? `约 ${svOku(s.v)}${s.rec ? '' : '（倒推）'}　实际比预测 ${svDl(A, s.v)}${full ? '' : '（这个月日报不全，比不准）'}` : `<b>数据源无</b>——要用去年同期前 8 周的收银数据，营业额历史从 ${svYMD(first)} 才有，${m} 月 1 日那天算不出来`}</div></div>`;
+  const L = act.map(x => { const p = svFcOf(x.d); return p ? { d: x.d, p: p.v, a: x.t, rec: p.rec, bad: !!(svShort(x) || x.est), e: (p.v - x.t) / x.t } : { d: x.d, a: x.t, none: 1 }; });
+  const S = svFcAccSum(L.filter(o => !o.none));
+  if (S) h += `<div class="svmini"><div>${S.n} 天平均差<b>±${(100 * S.mape).toFixed(1)}%</b></div><div>差 5% 以内<b>${S.in5}/${S.n} 天</b></div><div>整体<b>${svBiasTxt(S.bias)}</b></div></div>`;
+  h += `<div class="svcard"><div class="svct">每天：当天预测 vs 实际<small>点一天看那天</small></div><table class="svcmpt svacc"><tr><th>日期</th><th>当天预测</th><th>实际</th><th>实际比预测</th></tr>`
+    + L.slice().reverse().map(o => `<tr onclick="svGo('day',${jq(o.d)})"><td>${svMD(o.d)}${svWkH(o.d)}</td><td class="${o.none || o.rec ? '' : 'bt'}">${o.none ? '—' : man(o.p)}</td><td class="${o.bad ? 'bad' : ''}">${man(o.a)}</td><td>${o.none ? '' : svDl(o.a, o.p)}</td></tr>`).join('') + '</table>'
+    + `<div class="svnote">当天预测＝站在那天早上（只用前一天为止的日报）算的；灰底＝倒推（11/21 以前电脑还没每天记）。「—」＝那天的预测算不出来：预测要用去年同期前 8 周每家店的收银数据，营业额历史从 ${svYMD(first)} 开始，前面不够 4 周的日子算不了。要补的话得从收银后台下载 2025 年 8〜9 月的数据。</div></div>`;
+  return h;
+}
 function svTabFc(today) {
   const FS = svFcSame && !SV.sk;   // 三幸園只有一家：没有①同店
-  const curMon = today.slice(0, 7), maxMon = svMaxFcMon(today);
-  if (svMon < curMon || svMon > maxMon) svMon = curMon;
+  const curMon = today.slice(0, 7), maxMon = svMaxFcMon(today), firstMon = SV.days.length ? SV.days[0].d.slice(0, 7) : curMon;
+  if (svMon < firstMon || svMon > maxMon) svMon = curMon;
+  if (svMon < curMon) { const [py, pm] = svMon.split('-').map(Number);   // 11/29：过去的月份＝那个月预测准不准
+    return `<div class="svmon"><button class="iconbtn" onclick="svMove(-1)" ${svMon <= firstMon ? 'disabled' : ''} aria-label="上个月">‹</button><b>${py} 年 ${pm} 月</b><button class="iconbtn" onclick="svMove(1)" aria-label="下个月">›</button></div>` + svFcPast(py, pm); }
   const [y, m] = svMon.split('-').map(Number), nd = new Date(y, m, 0).getDate(), F = svMonthFc(y, m), M = svFModel();
   const lyMonSum = svMonAct(y - 1, m);
-  let h = `<div class="svmon"><button class="iconbtn" onclick="svMove(-1)" ${svMon <= curMon ? 'disabled' : ''} aria-label="上个月">‹</button><b>${y} 年 ${m} 月</b><button class="iconbtn" onclick="svMove(1)" ${svMon >= maxMon ? 'disabled' : ''} aria-label="下个月">›</button></div>`;
+  let h = `<div class="svmon"><button class="iconbtn" onclick="svMove(-1)" ${svMon <= firstMon ? 'disabled' : ''} aria-label="上个月">‹</button><b>${y} 年 ${m} 月</b><button class="iconbtn" onclick="svMove(1)" ${svMon >= maxMon ? 'disabled' : ''} aria-label="下个月">›</button></div>`;
   h += `<div class="svcard svhero"><div class="lab">${m} 月预测</div><div class="val">约 ${cnBig(F.t)}</div>`
     + `<div class="sub">${lyMonSum ? `去年 ${m} 月实际 ${cnBig(lyMonSum)}　${svDl(F.t, lyMonSum)}` : '去年同月没有完整数据'}　${SV.sk ? '（堂食・外卖分开算）' : `（全部 ${(ar => svNShop([...M.open].map(n => [ar[n], n])))(SV.days.slice(-14).reduce((o, x) => (x.s.forEach(r => o[r[1]] = r[0]), o), {}))} 家）`}</div></div>`;
   if (svMon === curMon) h += svAccCard(today);
