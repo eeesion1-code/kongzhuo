@@ -474,6 +474,7 @@ nav button.on{color:var(--brand)}
 .svcmpt td small{color:var(--sub);font-size:11.5px}
 .svcmpt tr.on td{font-weight:700}
 .tbrk td,.tbrk th{white-space:nowrap;padding-left:6px}.tbrk td{font-size:12.5px}.tbrk td:nth-child(2){color:var(--ink);font-size:12.5px}.svcmpt.tbrk td.up{color:var(--free)}.svcmpt.tbrk td.dn{color:var(--over)}.tbst td,.tbst th{padding-left:8px}.tbst td:first-child,.tbst th:first-child{padding-left:0}.tbrk td:first-child{white-space:nowrap;color:var(--ink);font-size:12.5px;min-width:8.5em}.tbrk th:first-child{min-width:8.5em}.tbrk{table-layout:auto}.tbst td:nth-child(2){text-align:right;font-size:13.5px}
+.wmhero{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 2px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.wmhero>div{display:flex;flex-direction:column}.wmhero small{font-size:12px;color:var(--sub)}.wmhero b{font-size:19px}.wmhero .wmh2{flex-basis:100%}
 .wmbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.wmbig b{font-size:26px}.wmbig span{font-size:13px;color:var(--sub)}
 .wmbars{margin-top:8px}.wmbars div{display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0}.wmbars span{width:5.5em;flex:none;color:var(--sub)}.wmbars span small{margin-left:2px;font-size:10.5px}.wmbars i{height:12px;border-radius:6px;background:#f59e0b;display:block}.wmbars em{font-style:normal;font-weight:600;white-space:nowrap;width:4.2em;flex:none;text-align:right}.wmbars .wbw{flex:1;min-width:0}
 .tbrg{display:flex;align-items:center;gap:6px;margin:4px 0}.tbrg input{flex:1;min-width:0;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line,#444);background:transparent;color:inherit}.tbst tr{cursor:pointer}
@@ -646,7 +647,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v184';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v185';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1514,6 +1515,16 @@ const svPctT = (a, b) => b ? svDl(a, b) : (a ? '<span class="dl up">新</span>' 
 // 总览月累计下面放「🛵 外卖」卡：外卖大多不在收银台（只有 錦糸町・赤坂・有楽町2・新宿・本厚木 部分用「デリバリー」付款记进去），
 // 店长在日报「外卖」栏填 → 收银台外的部分 APP 营业额里没有，这里单独登记，并算「含外卖营业额」。跟着总览 ‹ › 选的月份走。
 let wmOpen = false;
+// 12/1 用户（圈「今年 31 家・去年 29 家；同店」那行）：「这个红色区域放 29 天的堂食总营业额，和外卖总营业额」
+// 堂食＝收银台营业额 − 收银台里的「デリバリー」；外卖＝日报外卖（含收银台里那部分）；合计＝两个加起来。收银台デリバリー 这个月查不全（10/18 以前）就不拆
+function svWmHero(op, mdays, last) {
+  const W = SV.sk ? null : SV.wm && SV.wm[op]; if (!W || !mdays.length) return '';
+  const end = Math.min(last, W.upto), ms = mdays.reduce((a, x) => a + x.t, 0), A = svWmSum(W, end);
+  if (W.pk !== 1) return `<div class="wmhero"><div><small>外卖（1〜${end} 日）</small><b>${man(A.t)}</b></div><div class="wmh2"><small>收银台デリバリー ${W.pk ? +op.slice(5) + '/' + W.pk + ' 起' : '这个月'}才查得到，堂食拆不出来</small></div></div>`;
+  const di = ms - A.p, wm = A.t;
+  return `<div class="wmhero"><div><small>🍽 堂食（${last} 天）</small><b>${yen(di)}</b></div><div><small>🛵 外卖（${end < last ? `到 ${end} 日` : `${last} 天`}）</small><b>${yen(wm)}</b></div>`
+    + `<div class="wmh2"><small>合计（含外卖）${cnBig(di + wm)}・外卖占 ${(100 * wm / (di + wm)).toFixed(1)}%${end < last ? `・外卖日报到 ${end} 日` : ''}</small></div></div>`;
+}
 function svWmSum(W, upto) { let t = 0, p = 0; Object.values(W.st).forEach(v => Object.entries(v.d).forEach(([d, x]) => { if (+d <= upto) { t += x[0]; p += x[1] || 0; } })); return { t, p }; }
 function svWmCard(op, mdays) {
   const W = SV.wm && SV.wm[op]; if (!W) return '';
@@ -2313,8 +2324,8 @@ function svTabOv(today) {
   const bL = (d => d && SV.map[d])(svCmpDay(L.d, svCmpM)), bF = fin && (d => d && SV.map[d])(svCmpDay(fin.d, svCmpM));
   let h = `<div class="svcard svhero"><div class="svovm"><button class="iconbtn" onclick="svOvMove(-1)" ${op <= firstM ? 'disabled' : ''} aria-label="上个月">‹</button><div class="lab" style="flex:1">${oy !== y ? oy + ' 年 ' : ''}${om} 月${past ? '合计' : '累计'}（${mdays.length ? `1〜${last} 日，${mdays.length} 天${!past && fin && fin.d.startsWith(mp) ? `，${+fin.d.slice(8)} 日是实时数` : ''}` : '还没有日报'}）</div><button class="iconbtn" onclick="svOvMove(1)" ${past ? '' : 'disabled'} aria-label="下个月">›</button></div>`
     + `<div class="val">${yen(msum)}</div>`
-    + `<div class="sub">日均 ${man(mdays.length ? msum / mdays.length : 0)}${LY.n ? `　去年同期 ${man(LY.b)} ${svDl(LY.a, LY.b)}` : ''}</div>${LY.nc ? `<div class="sub">今年 ${LY.nc} 家・去年 ${LY.nl} 家；同店（两年都开着的 ${LY.ns} 家）${svDl(LY.sa, LY.sb)}</div>` + svStUpBtn(LY) : ''}${SV.sk ? (tk => tk ? `<div class="sub">其中外卖（Uber・便当）${man(tk)}，占 ${Math.round(100 * tk / msum)}%</div>` : '')(mdays.reduce((a, x) => a + (x.tk || 0), 0)) : ''}</div>`;
-  if (SV.sk) h += svTkCard(mdays, `${om} 月 1〜${last} 日`); else h += svWmCard(op, mdays);
+    + `<div class="sub">日均 ${man(mdays.length ? msum / mdays.length : 0)}${LY.n ? `　去年同期 ${man(LY.b)} ${svDl(LY.a, LY.b)}` : ''}</div>${svWmHero(op, mdays, last)}${LY.nc ? `<div class="sub">今年 ${LY.nc} 家・去年 ${LY.nl} 家；同店（两年都开着的 ${LY.ns} 家）${svDl(LY.sa, LY.sb)}</div>` + svStUpBtn(LY) : ''}${SV.sk ? (tk => tk ? `<div class="sub">其中外卖（Uber・便当）${man(tk)}，占 ${Math.round(100 * tk / msum)}%</div>` : '')(mdays.reduce((a, x) => a + (x.tk || 0), 0)) : ''}</div>`;
+  if (SV.sk) h += svTkCard(mdays, `${om} 月 1〜${last} 日`);
   h += svRangeCmpCard();
   h += '<div class="svtiles">'
     + (fin ? `<button class="svtile" onclick="svGo('day',${jq(fin.d)})"><small>${svMD(fin.d)}（${svWk(fin.d)}）实时最终</small><b>${man(fin.t)}</b><em>${bF ? `比${SV_CMP[svCmpM]}（${svCmpTag(fin.d)}）${man(bF.t)} ${svDl(fin.t, bF.t)}` : '12 点日报后为准'}</em></button>`
@@ -2349,6 +2360,7 @@ function svTabOv(today) {
     h += `<div class="svcard"><div class="svct">${svMD(L.d)}（${svWk(L.d)}）比${SV_CMP[svCmpM]}<small>${svCmpTag(L.d)}，同一家店</small><button class="svmore" onclick="svGo('st',${jq(L.d)})">全部店 ›</button></div>`
       + `<div class="svmv">${up.length ? '<p>涨得最多</p>' + up.map(row).join('') : ''}${dn.length ? '<p>跌得最多</p>' + dn.map(row).join('') : ''}</div></div>`;
   }
+  if (!SV.sk) h += svWmCard(op, mdays);   // 12/1 用户：「外卖卡，放在最下面」
   return h;
 }
 
