@@ -473,6 +473,7 @@ nav button.on{color:var(--brand)}
 .svcmpt td:nth-child(2){color:var(--sub);font-size:12px}
 .svcmpt td small{color:var(--sub);font-size:11.5px}
 .svcmpt tr.on td{font-weight:700}
+.tbrk td,.tbrk th{white-space:nowrap;padding-left:6px}.tbrk td{font-size:12.5px}.tbrk td:nth-child(2){color:var(--ink);font-size:12.5px}.svcmpt.tbrk td.up{color:var(--free)}.svcmpt.tbrk td.dn{color:var(--over)}.tbst td,.tbst th{padding-left:8px}.tbst td:first-child,.tbst th:first-child{padding-left:0}.tbrk td:first-child{white-space:nowrap;color:var(--ink);font-size:12.5px;min-width:8.5em}.tbrk th:first-child{min-width:8.5em}.tbrk{table-layout:auto}.tbst td:nth-child(2){text-align:right}.tbst tr{cursor:pointer}
 .svlinks{display:flex;gap:8px;margin-top:10px}
 .svlinks button{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px;font-size:14px;font-weight:600}
 .svmon{margin:4px 0}
@@ -642,7 +643,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v178';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v179';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1707,7 +1708,7 @@ function svMonAct(y, m) {
 // 分页：总览（最重要的几个数）｜每日（月历・某天对比）｜时段（每小时对比）｜各店（排名・增减）｜预测
 // 全页一个「对比」开关（svCmpM：去年同期／上个月同期／上周同日），所有增减都跟着它
 let svTab = LS.get('svTab', 'ov'), svStSort = LS.get('svStSort', 'amt');
-const SV_TABS = [['ov', '总览'], ['day', '每日'], ['hr', '时段'], ['st', '各店'], ['fc', '预测'], ['lab', '人工'], ['so', '品切れ']];   // so＝三幸園才有（11/16）
+const SV_TABS = [['ov', '总览'], ['day', '每日'], ['hr', '时段'], ['st', '各店'], ['fc', '预测'], ['lab', '人工'], ['tb', '⭐ T排名'], ['so', '品切れ']];   // tb＝11/30 食べログ 分数＋T排名（集团才有）   // so＝三幸園才有（11/16）
 function svGo(tab, ds) { { const pt = svTab, pd = svDay, pm = svMon; if (pt !== tab || ds) navPush('sv', () => { svDay = pd; svMon = pm; svTab = pt; LS.set('svTab', pt); renderSales(); }); } if (ds) { svDay = ds; svMon = ds.slice(0, 7); svRg = null; svRgCal = null; } svTab = tab; LS.set('svTab', tab); renderSales(); const v = document.getElementById('salesView'); if (v) v.scrollTop = 0; }
 function svStep(n) { const d = svAdd(svDay, n); if (d <= svToday()) svPick(d); }
 function svSetSort(s) { svStSort = s; LS.set('svStSort', s); renderSales(); }
@@ -2109,16 +2110,86 @@ function renderSales() {
   if (SV.sk && svTab === 'st') svTab = 'ov';
   if (svTab === 'lab' && !svHasLab()) svTab = 'ov';
   if (svTab === 'so' && !SV.sk) svTab = 'ov';
+  if (svTab === 'tb' && SV.sk) svTab = 'ov';
   if (SV_AC) svTab = 'lab';
   document.getElementById('svTitle').textContent = SV_AC ? '👷 人工（会计部）' : SV.sk ? '🥩 三幸園 营业额' : '💴 集团总营业额';
   let h = (SVK && SVK.days.length && SVG && SVG.days.length ? `<div class="svco"><button class="${SV.sk ? '' : 'on'}" onclick="svSetCo('')">💴 集团</button><button class="${SV.sk ? 'on' : ''}" onclick="svSetCo('sk')">🥩 三幸園</button></div>` : '')
-    + '<div class="svtabs">' + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
-  if (svTab !== 'fc' && svTab !== 'lab' && svTab !== 'so') h += svCmpBar();
-  h += ({ ov: svTabOv, day: svTabDay, hr: svTabHr, st: svTabSt, fc: svTabFc, lab: SV.sk ? svTabLabSk : svTabLab, so: svTabSo }[svTab] || svTabOv)(today);
+    + '<div class="svtabs">' + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !(k === 'tb' && SV.sk) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
+  if (svTab !== 'fc' && svTab !== 'lab' && svTab !== 'so' && svTab !== 'tb') h += svCmpBar();
+  h += ({ ov: svTabOv, day: svTabDay, hr: svTabHr, st: svTabSt, fc: svTabFc, lab: SV.sk ? svTabLabSk : svTabLab, tb: svTabTb, so: svTabSo }[svTab] || svTabOv)(today);
   h += SV.sk ? `<div class="foot">三幸園（麻布十番，コーズ经营）：每天的数字来自三幸園 ダイニー 后台（含税，取消的单不算），不算进集团合计；今天是实时程序读的（折扣前，以第二天日报为准）。营业额含外卖（Uber・便当）；外卖单都是晚上集中补登的，所以组数・客数・客单价・时段只算堂食。最后更新：${esc(SV.at || '')}</div>`
     : SV_AC ? `<div class="foot">会计部看的人工页：和股东的「人工」同一份数据（指纹打卡・各店工资表），营业额金额不显示。最后更新：${esc(SV.at || '')}</div>`
+    : svTab === 'tb' ? `<div class="foot">食べログ 分数・口コミ数来自 KA广告部 每日评分表（工作日 10 点读）；T排名＝食べログ 各市「居酒屋 予約人気ランキング」（每天 9:10 读）。电脑每天 10:50 传上来。最后更新：${esc(TB && TB.at || '')}</div>`
     : `<div class="foot">每天的数字来自 12 点日报（收银台下载，含税）；今天是实时程序读的，晚上会变。集团不含三幸園（三幸園单独看）。最后更新：${esc(SV.at || '')}</div>`;
   el.innerHTML = SV_AC ? svAcStrip(h) : h;
+}
+
+// ===== 11/30 用户：「人工旁边加个键。T排名，ka云端有T食べログ內每日評價。明天早上3点会更新分数，2点半・3点・3点半…每半小时搜到6点」=====
+// 后台 what=tb（股东）：电脑 T排名\食べログ分数\tb_score.py 写「T食べログ」表：k=s 每家店分数历史 [日, 分数, 口コミ数]（KA 月表 26.6 起）、k=t T排名、k=w 半夜分数监视（每半小时一轮）
+let TB = null, TBerr = '', TBing = false, tbSort = 'row', tbWho = 'me', tbOpen = '';
+function tbLoad(force) {
+  if (TBing || (TB && !force)) return; TBing = true; TBerr = '';
+  fetch(API + '?fmt=json&what=tb' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
+    if (d.error) throw new Error(d.error === 'what' ? '后台还没部署新版本' : d.error === 'owner' ? '这个密码看不到' : d.error);
+    const o = { at: d.at, s: [], t: [], w: [] }; (d.rows || []).forEach(r => { if (o[r.k]) o[r.k].push(r); }); TB = o;
+  }).catch(e => { TBerr = e.message; }).finally(() => { TBing = false; if (svTab === 'tb') renderSales(); });
+}
+const tbF = v => v == null ? '—' : (+v).toFixed(2);
+const tbD = v => !v || Math.abs(v) < 0.005 ? '<span class="dl">±0</span>' : `<span class="dl ${v > 0 ? 'up' : 'dn'}">${v > 0 ? '▲' : '▼'}${Math.abs(v).toFixed(2)}</span>`;
+function tbStat(x) {   // 最新・前一次・30 天前・分数变化点
+  const h = x.h || [], L = h[h.length - 1]; if (!L) return null;
+  const P = h[h.length - 2], cut = svAdd(L[0], -30), M = h.filter(e => e[0] <= cut).pop() || h[0];
+  const chg = []; for (let i = 1; i < h.length; i++) if (Math.abs(h[i][1] - h[i - 1][1]) > 0.004) chg.push([h[i][0], h[i - 1][1], h[i][1]]);
+  return { d: L[0], sc: L[1], ct: L[2], dp: P ? L[1] - P[1] : 0, dm: M ? L[1] - M[1] : 0, md: M && M[0], cp: P && L[2] != null && P[2] != null ? L[2] - P[2] : null, chg };
+}
+function tbWatchCard() {
+  const W = TB.w[TB.w.length - 1]; if (!W) return '';
+  const R = W.rounds || [], nm = {}, me = {}; TB.s.forEach(x => { nm[x.r] = x.n; me[x.r] = x.me; });
+  const diff = (a, b) => Object.keys(b.s).filter(k => b.s[k] != null && a.s[k] != null && Math.abs(a.s[k] - b.s[k]) > 0.004);
+  let first = '', h = `<div class="svcard"><div class="svct">🌙 半夜分数更新监视 ${svMD(W.d)}<small>每半小时读一次全部 食べログ 店（自家＋竞品）</small></div>`;
+  h += `<table class="svcmpt"><tr><th>时间</th><th>读到</th><th>自家变了</th><th>竞品变了</th></tr>` + R.map((r, i) => {
+    const n = Object.values(r.s).filter(v => v != null).length;
+    if (!i) return `<tr><td>${r.slot}</td><td>${n} 家</td><td colspan="2" style="text-align:right">第一次（基准）</td></tr>`;
+    const c = diff(R[i - 1], r), cm = c.filter(k => me[k]).length; if (c.length && !first) first = r.slot;
+    return `<tr${c.length ? ' class="on"' : ''}><td>${r.slot}</td><td>${n} 家${r.bad ? `<small>（${r.bad} 没读到）</small>` : ''}</td><td>${cm || '—'}</td><td>${c.length - cm || '—'}</td></tr>`;
+  }).join('') + '</table>';
+  const tot = R.length > 1 ? diff(R[0], R[R.length - 1]).filter(k => me[k]) : [];
+  h += `<div class="svnote">${R.length < 2 ? '还在读，等下一轮再看。' : first ? `<b>${first} 那一轮开始看到分数变化</b>。${R[0].slot}→${R[R.length - 1].slot} 自家变了 ${tot.length} 家：` : `${R[0].slot}〜${R[R.length - 1].slot} 分数都没变。`}</div>`;
+  if (tot.length) h += `<table class="svcmpt"><tr><th>店</th><th></th><th>之前</th><th>现在</th><th>变化</th></tr>` + tot.map(k => { const a = R[0].s[k], b = R[R.length - 1].s[k]; return `<tr><td>${esc(nm[k] || k)}</td><td></td><td>${tbF(a)}</td><td><b>${tbF(b)}</b></td><td>${tbD(b - a)}</td></tr>`; }).join('') + '</table>';
+  return h + '</div>';
+}
+function tbRankCard() {
+  if (!TB.t.length) return '';
+  const ds = [...new Set(TB.t.flatMap(x => x.v.map(e => e[0])))].sort().slice(-5);
+  const sh = t => !t ? '' : String(t).replace(/位上升(\d+)位/, ' ↑$1').replace(/位下降(\d+)位/, ' ↓$1').replace('位进入排名', ' 新进').replace('掉出前20名', '掉出').replace('无排名', '—').replace(/位$/, '');
+  const cl = t => /上升|进入/.test(t || '') ? 'up' : /下降|掉出|无排名/.test(t || '') ? 'dn' : '';
+  return `<div class="svcard"><div class="svct">🏆 T排名<small>食べログ 各市「居酒屋 予約人気ランキング」TOP20 里第几位（最近 5 天；↑↓＝比前一天）</small></div><div style="overflow-x:auto"><table class="svcmpt tbrk"><tr><th>店</th>${ds.map(d => `<th>${svMD(d)}</th>`).join('')}</tr>`
+    + TB.t.map(x => { const m = Object.fromEntries(x.v); return `<tr><td>${esc(x.n)}</td>${ds.map(d => `<td class="dl ${cl(m[d])}">${esc(sh(m[d]))}</td>`).join('')}</tr>`; }).join('') + '</table></div></div>';
+}
+function svTabTb() {
+  if (!TB) { tbLoad(); return `<div id="msg">${TBerr ? '读不到（' + esc(TBerr) + '）<br><button class="chip" onclick="tbLoad(1)">再读一次</button>' : '读取中…'}</div>`; }
+  const all = TB.s.map(x => ({ x, t: tbStat(x) })).filter(o => o.t), mine = all.filter(o => o.x.me);
+  const Ld = mine.reduce((a, o) => o.t.d > a ? o.t.d : a, ''), cur = mine.filter(o => o.t.d === Ld);
+  const avg = cur.length ? cur.reduce((a, o) => a + o.t.sc, 0) / cur.length : 0;
+  const up = cur.filter(o => o.t.dp > 0.004).length, dn = cur.filter(o => o.t.dp < -0.004).length;
+  const up30 = cur.filter(o => o.t.dm > 0.004).length, dn30 = cur.filter(o => o.t.dm < -0.004).length;
+  let h = `<div class="svcard svhero"><div class="lab">食べログ 分数（自家 ${cur.length} 个页面，${Ld ? svMD(Ld) : '—'} 读）</div><div class="val">平均 ${avg.toFixed(2)}</div>`
+    + `<div class="sub">比前一次：<span class="dl up">▲${up} 家</span>　<span class="dl dn">▼${dn} 家</span>　其余不变｜比 30 天前：<span class="dl up">▲${up30}</span>　<span class="dl dn">▼${dn30}</span></div>`
+    + `<div class="sub">3.5 以上 ${cur.filter(o => o.t.sc >= 3.5).length} 家・3.1〜3.49 ${cur.filter(o => o.t.sc >= 3.1 && o.t.sc < 3.5).length} 家・3.09 以下 ${cur.filter(o => o.t.sc < 3.1).length} 家</div></div>`;
+  h += tbWatchCard();
+  h += tbRankCard();
+  const L = (tbWho === 'me' ? mine : all.filter(o => !o.x.me)).slice();
+  if (tbSort === 'sc') L.sort((a, b) => b.t.sc - a.t.sc); else if (tbSort === 'chg') L.sort((a, b) => Math.abs(b.t.dm) - Math.abs(a.t.dm) || b.t.dm - a.t.dm); else L.sort((a, b) => a.x.r - b.x.r);
+  h += `<div class="svcard"><div class="svct">⭐ 各店 食べログ 分数<small>点一家看分数什么时候变过</small></div>`
+    + `<div class="svseg2 wide">${[['me', '自家'], ['co', '竞品']].map(([k, l]) => `<button class="${tbWho === k ? 'on' : ''}" onclick="tbWho=${jq(k)};renderSales()">${l}</button>`).join('')}</div><div class="svseg2 wide">${[['row', '按地区'], ['sc', '分数高→低'], ['chg', '30 天变化大']].map(([k, l]) => `<button class="${tbSort === k ? 'on' : ''}" onclick="tbSort=${jq(k)};renderSales()">${l}</button>`).join('')}</div>`
+    + `<table class="svcmpt tbst"><tr><th>店</th><th>口コミ</th><th>分数</th><th>前一次</th><th>30天前</th></tr>`
+    + L.map(({ x, t }) => {
+      const open = tbOpen === String(x.r);
+      return `<tr onclick="tbOpen=${jq(open ? '' : String(x.r))};renderSales()"><td>${esc(x.n)}${x.a ? `<br><small>${esc(x.a)}${t.d !== Ld ? `・${svMD(t.d)} 读` : ''}</small>` : ''}</td><td>${t.ct != null ? t.ct : '—'}${t.cp ? `<br><small>+${t.cp}</small>` : ''}</td><td><b>${tbF(t.sc)}</b></td><td>${tbD(t.dp)}</td><td>${tbD(t.dm)}</td></tr>`
+        + (open ? `<tr><td colspan="5" style="text-align:left"><small>${t.chg.length ? '分数变过：' + t.chg.slice(-12).reverse().map(c => `${svMD(c[0])} ${tbF(c[1])}→<b>${tbF(c[2])}</b>`).join('・') : '记录里分数没变过'}（记录从 ${svMD(x.h[0][0])} 起）　<a href="${esc(x.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">打开 食べログ 页面 ›</a></small></td></tr>` : '');
+    }).join('') + '</table>'
+    + `<div class="svnote">比前一次＝和 KA 表上一次记录（工作日）比；比 30 天前＝和 30 天前那次记录比。分数来自 KA广告部 每日评分表（26.6 起）。</div></div>`;
+  return h;
 }
 
 // ---- 总览 ----
