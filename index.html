@@ -474,6 +474,8 @@ nav button.on{color:var(--brand)}
 .svcmpt td small{color:var(--sub);font-size:11.5px}
 .svcmpt tr.on td{font-weight:700}
 .tbrk td,.tbrk th{white-space:nowrap;padding-left:6px}.tbrk td{font-size:12.5px}.tbrk td:nth-child(2){color:var(--ink);font-size:12.5px}.svcmpt.tbrk td.up{color:var(--free)}.svcmpt.tbrk td.dn{color:var(--over)}.tbst td,.tbst th{padding-left:8px}.tbst td:first-child,.tbst th:first-child{padding-left:0}.tbrk td:first-child{white-space:nowrap;color:var(--ink);font-size:12.5px;min-width:8.5em}.tbrk th:first-child{min-width:8.5em}.tbrk{table-layout:auto}.tbst td:nth-child(2){text-align:right;font-size:13.5px}
+.wmbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.wmbig b{font-size:26px}.wmbig span{font-size:13px;color:var(--sub)}
+.wmbars{margin-top:8px}.wmbars div{display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0}.wmbars span{width:5.5em;flex:none;color:var(--sub)}.wmbars span small{margin-left:2px;font-size:10.5px}.wmbars i{height:12px;border-radius:6px;background:#f59e0b;display:block}.wmbars em{font-style:normal;font-weight:600;white-space:nowrap;width:4.2em;flex:none;text-align:right}.wmbars .wbw{flex:1;min-width:0}
 .tbrg{display:flex;align-items:center;gap:6px;margin:4px 0}.tbrg input{flex:1;min-width:0;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line,#444);background:transparent;color:inherit}.tbst tr{cursor:pointer}
 .svlinks{display:flex;gap:8px;margin-top:10px}
 .svlinks button{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px;font-size:14px;font-weight:600}
@@ -644,7 +646,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v182';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v183';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1329,6 +1331,8 @@ function svMk(d, sk) { const LB = {}, isD = x => /^\d/.test(x.d || '');   // 11/
   const FR = d.days.find(x => x.d === 'F'); o.fcs = {}; if (FR && FR.fc) Object.entries(FR.fc).forEach(([k, v]) => { const a = v && v[sk ? 'sk' : 'g']; if (a) o.fcs[k] = a; });
   // 11/24：C 行＝KA「当月成本预估」每月一行（营业额历史.py ← 成本预估.py），各店的预估利益・AI 月底利润用
   o.cost = {}; if (!sk) d.days.forEach(x => { if (x.cost && x.cost.m) o.cost[x.cost.m] = x.cost; });
+  // 12/1：W 行＝外卖每月一行（营业额历史.py ← 外卖营业额.py：各店日报「外卖」栏＋收银台「デリバリー」）
+  o.wm = {}; if (!sk) d.days.forEach(x => { if (x.wm && x.wm.m) o.wm[x.wm.m] = x.wm; });
   return o; }
 function svUse(d) { SVG = svMk(d, false); SVK = svMk(d, true); SV = (svCo === 'sk' || !SVG.days.length) && SVK.days.length ? SVK : SVG; svFcMemo = {}; svBt = {}; svErr = ''; }   // mon＝云端月报（收银台还没补到的店×月，11/14）
 function svSetCo(c) { svCo = c; if (SVG) SV = (c === 'sk' || !SVG.days.length) && SVK.days.length ? SVK : SVG; svFcMemo = {}; if (c === 'sk' && (svTab === 'st' || (svTab === 'lab' && !svHasLab()))) svTab = 'ov'; renderSales(); document.getElementById('salesView').scrollTop = 0; }   // mon＝云端月报（收银台还没补到的店×月，11/14）
@@ -1506,6 +1510,32 @@ function svTkCmp(days, mode) {
   return r;
 }
 const svPctT = (a, b) => b ? svDl(a, b) : (a ? '<span class="dl up">新</span>' : '—');
+// ===== 12/1 用户：「作为老板的视角和 CEO 的视角，外卖的营业额也需要登记的…看一下放在哪一处更合适」=====
+// 总览月累计下面放「🛵 外卖」卡：外卖大多不在收银台（只有 錦糸町・赤坂・有楽町2・新宿・本厚木 部分用「デリバリー」付款记进去），
+// 店长在日报「外卖」栏填 → 收银台外的部分 APP 营业额里没有，这里单独登记，并算「含外卖营业额」。跟着总览 ‹ › 选的月份走。
+let wmOpen = false;
+function svWmSum(W, upto) { let t = 0, p = 0; Object.values(W.st).forEach(v => Object.entries(v.d).forEach(([d, x]) => { if (+d <= upto) { t += x[0]; p += x[1] || 0; } })); return { t, p }; }
+function svWmCard(op, mdays) {
+  const W = SV.wm && SV.wm[op]; if (!W) return '';
+  const up = W.upto, A = svWmSum(W, up), T = A.t, P = A.p, out = T - P, full = W.pk === 1;
+  const ms = mdays.filter(x => +x.d.slice(8) <= up).reduce((a, x) => a + x.t, 0), all = ms + (full ? out : 0);
+  const [y, m] = op.split('-').map(Number), pm = svStr(new Date(y, m - 2, 1)).slice(0, 7), PW = SV.wm[pm];
+  const pT = PW ? svWmSum(PW, up).t : 0;
+  const st = Object.entries(W.st).map(([n, v]) => ({ n, t: v.t, pos: v.pos, p: v.p || {}, nd: Object.keys(v.d).length, pd: PW && PW.st[n] ? Object.entries(PW.st[n].d).reduce((a, [d, x]) => a + (+d <= up ? x[0] : 0), 0) : 0 })).sort((a, b) => b.t - a.t);
+  const plat = {}; st.forEach(x => Object.entries(x.p).forEach(([k, v]) => { plat[k] = (plat[k] || 0) + v; }));
+  const pn = T - Object.values(plat).reduce((a, b) => a + b, 0); if (pn > 1000) plat['没写平台'] = pn;
+  const pl = Object.entries(plat).sort((a, b) => b[1] - a[1]), mx = pl.length ? pl[0][1] : 1;
+  const ms6 = Object.keys(SV.wm).sort().filter(k => k <= op).slice(-6), m6 = ms6.map(k => [k, Object.values(SV.wm[k].st).reduce((a, v) => a + v.t, 0), SV.wm[k].upto]), mx6 = Math.max(1, ...m6.map(x => x[1]));
+  let h = `<div class="svcard"><div class="svct">🛵 外卖<small>${m} 月 1〜${up} 日・各店日报「外卖」栏（店长填）</small></div>`
+    + `<div class="wmbig"><b>${man(T)}</b><span>${pT ? `比上月同期 ${man(pT)} ${svDl(T, pT)}` : ''}</span></div>`
+    + `<div class="sub">${full ? `收银台已含 ${man(P)}・<b>收银台外 ${man(out)}</b>（APP 营业额里没有）` : `收银台「デリバリー」${W.pk ? `${m}/${W.pk} 起才查得到（已含 ${man(P)}）` : '这个月查不到'}，含外卖营业额不算`}</div>`
+    + (full && ms ? `<div class="sub">含外卖营业额 <b>${cnBig(all)}</b>（收银台 ${cnBig(ms)} ＋ 收银台外外卖 ${man(out)}），外卖占 <b>${Math.round(100 * T / all)}%</b></div>` : '')
+    + `<div class="wmbars">${pl.map(([k, v]) => `<div><span>${esc(k)}</span><b class="wbw"><i style="width:${Math.max(2, Math.round(100 * v / mx))}%"></i></b><em>${man(v)}</em></div>`).join('')}</div>`
+    + `<button class="chip" style="margin-top:6px" onclick="wmOpen=!wmOpen;renderSales()">${wmOpen ? '收起各店 ▴' : `各店（${st.length} 家有外卖）▾`}</button>`;
+  if (wmOpen) h += `<table class="svcmpt"><tr><th>店</th><th>外卖</th><th>上月同期</th><th>收银台外</th></tr>` + st.map(x => `<tr><td>${esc(x.n)}<br><small>${x.nd} 天有外卖${Object.keys(x.p).length ? '・' + Object.entries(x.p).sort((a, b) => b[1] - a[1]).map(([k, v]) => esc(k)).join('/') : ''}</small></td><td><b>${man(x.t)}</b></td><td>${x.pd ? man(x.pd) + '<br>' + svDl(x.t, x.pd) : '—'}</td><td>${full ? (x.t - x.pos > 0 ? man(x.t - x.pos) : '全在收银台') : '—'}</td></tr>`).join('') + '</table>';
+  if (m6.length > 1) h += `<div class="svnote" style="margin-top:10px">最近 ${m6.length} 个月外卖：</div><div class="wmbars">${m6.map(([k, v, u]) => `<div><span>${+k.slice(5)} 月${u < new Date(+k.slice(0, 4), +k.slice(5), 0).getDate() ? `<small>到${u}日</small>` : ''}</span><b class="wbw"><i style="width:${Math.max(2, Math.round(100 * v / mx6))}%"></i></b><em>${man(v)}</em></div>`).join('')}</div>`;
+  return h + `<div class="svnote">外卖＝各店日报「外卖」栏和 Uber・rocket・熊猫・出前館・menu 栏（取大的）；收银台已含＝收银台「デリバリー」付款（10/18 起查得到，已经算在上面的营业额里）。日报每天 13:00 读一次（这次 ${esc(W.at || '')}），店长晚填的日子会晚一天出来。</div></div>`;
+}
 function svTkCard(mdays, lab) {
   if (!mdays.length) return '';
   const tk = mdays.reduce((s, x) => s + (x.tk || 0), 0), all = mdays.reduce((s, x) => s + x.t, 0), di = all - tk;
@@ -2278,7 +2308,7 @@ function svTabOv(today) {
   let h = `<div class="svcard svhero"><div class="svovm"><button class="iconbtn" onclick="svOvMove(-1)" ${op <= firstM ? 'disabled' : ''} aria-label="上个月">‹</button><div class="lab" style="flex:1">${oy !== y ? oy + ' 年 ' : ''}${om} 月${past ? '合计' : '累计'}（${mdays.length ? `1〜${last} 日，${mdays.length} 天${!past && fin && fin.d.startsWith(mp) ? `，${+fin.d.slice(8)} 日是实时数` : ''}` : '还没有日报'}）</div><button class="iconbtn" onclick="svOvMove(1)" ${past ? '' : 'disabled'} aria-label="下个月">›</button></div>`
     + `<div class="val">${yen(msum)}</div>`
     + `<div class="sub">日均 ${man(mdays.length ? msum / mdays.length : 0)}${LY.n ? `　去年同期 ${man(LY.b)} ${svDl(LY.a, LY.b)}` : ''}</div>${LY.nc ? `<div class="sub">今年 ${LY.nc} 家・去年 ${LY.nl} 家；同店（两年都开着的 ${LY.ns} 家）${svDl(LY.sa, LY.sb)}</div>` + svStUpBtn(LY) : ''}${SV.sk ? (tk => tk ? `<div class="sub">其中外卖（Uber・便当）${man(tk)}，占 ${Math.round(100 * tk / msum)}%</div>` : '')(mdays.reduce((a, x) => a + (x.tk || 0), 0)) : ''}</div>`;
-  if (SV.sk) h += svTkCard(mdays, `${om} 月 1〜${last} 日`);
+  if (SV.sk) h += svTkCard(mdays, `${om} 月 1〜${last} 日`); else h += svWmCard(op, mdays);
   h += svRangeCmpCard();
   h += '<div class="svtiles">'
     + (fin ? `<button class="svtile" onclick="svGo('day',${jq(fin.d)})"><small>${svMD(fin.d)}（${svWk(fin.d)}）实时最终</small><b>${man(fin.t)}</b><em>${bF ? `比${SV_CMP[svCmpM]}（${svCmpTag(fin.d)}）${man(bF.t)} ${svDl(fin.t, bF.t)}` : '12 点日报后为准'}</em></button>`
