@@ -668,20 +668,37 @@ function tjOur(o) {
     + `<div class="note">饮放套餐中位 <b>${tjY(o.med)}</b>（${o.nc || 0} 个，${tjY(o.min)}〜${tjY(o.max)}${o.nomi ? '，饮放' + o.nomi + 'h' : ''}${o.pin ? '，' + o.pin + '品' : ''}）　口コミ客单价 ${tjY(o.kc)}</div>`
     + `<div style="margin-top:4px"><span class="tjb ${tjCls(o.adv)}">${esc(o.adv)}</span>${o.to ? ` 主力套餐建议 <b>${tjY(o.to)}</b>` : ''}</div>`
     + `<div class="note">${esc(o.why)}</div>`
+    + (o.tmn != null && (!o.tmp || (o.tmis || []).length) ? `<div class="note" style="color:var(--bad)">⚠ 食べログ 菜单${!o.tmp ? `写了 ${o.tmn} 样，<b>一个价都没写</b>（客人比价看不到我们的价）` : `有 ${o.tmis.length} 样价格和收银台不一样：` + o.tmis.slice(0, 5).map(x => `${esc(x[0])} ${tjY(x[1])}→收银 ${tjY(x[2])}`).join('、')}</div>` : '')
     + `<a class="undo" style="margin:0" onclick="tjTog(${jq(id)})">${tjOpen.has(id) ? '收起套餐' : '看我们的套餐（' + ((o.cs || []).length) + '）'}</a>${tjOpen.has(id) ? tjCs(o.cs) : ''}</div>`;
+}
+// 11/30 用户：「单点料理和单点酒水也要对比的」——TOP20 读 食べログ 菜单页（税込），我们用收银台近 30 天实际卖的价
+function tjMenu(ar, ps, bk) {
+  const m = ar.m;
+  if (!m) return '';
+  let h = `<div class="tjs"><div class="h">🍢 单点料理・酒水</div><div class="note">TOP20 单品中位：料理 <b>${tjY(m.f_p50)}</b>（中间一半 ${tjY(m.f_p25)}〜${tjY(m.f_p75)}，${m.n_f} 家有价）　酒水 <b>${tjY(m.d_p50)}</b>（${tjY(m.d_p25)}〜${tjY(m.d_p75)}，${m.n_d} 家）${m.otoshi ? '　お通し ' + tjY(m.otoshi[0]) : ''}</div>`;
+  if (!ps.length) return h + '<div class="note">这个区域没有收银台数据</div></div>';
+  const rows = [['料理单品中位', m.f_p50, p => p.f], ['酒水单品中位', m.d_p50, p => p.d]]
+    .concat((bk || []).map(b => [b[1], ((m.bench || {})[b[0]] || [])[0], p => (p.b || {})[b[0]]]))
+    .concat([['お通し', (m.otoshi || [])[0], p => p.ot]]);
+  h += `<div style="overflow-x:auto"><table class="tjt"><tr><th>项目</th><th>TOP20<br>中位</th>${ps.map(p => `<th>${esc(p.s)}</th>`).join('')}</tr>`
+    + rows.map(([n, a, f]) => `<tr><td>${esc(n)}</td><td>${tjY(a)}</td>${ps.map(p => { const v = f(p), c = v && a ? (a - v >= 30 ? 'color:var(--good);font-weight:700' : v - a >= 30 ? 'color:var(--bad)' : '') : ''; return `<td style="${c}">${tjY(v)}</td>`; }).join('')}</tr>`).join('')
+    + '</table></div><div class="note">我们＝收银台近 30 天实际卖的价（税込）。<b style="color:var(--good)">绿字</b>＝比 TOP20 中位低 30 円以上（有涨价空间），<span style="color:var(--bad)">红字</span>＝高 30 円以上。</div>';
+  h += ps.map(p => `<div class="note" style="margin-top:4px"><b>${esc(p.s)}</b>　料理 <span class="tjb ${p.af === '可涨' ? 'up' : p.af === '偏贵' ? 'hi' : ''}">${esc(p.af)}</span> 酒水 <span class="tjb ${p.ad === '可涨' ? 'up' : p.ad === '偏贵' ? 'hi' : ''}">${esc(p.ad)}</span><br>${esc(p.why)}</div>`).join('');
+  return h + '</div>';
 }
 function renderTj() {
   $('at').innerHTML = (TJ && TJ.at ? esc(TJ.at.slice(5)) + (tjBusy ? ' 读取中…' : ' 读取') : (tjBusy ? '读取中…' : '')) + (TJ && !tjBusy ? ' <a class="undo" style="margin:0" onclick="loadTj(true)">重新读</a>' : '');
   let h = tabsHtml();
   if (tjErr) h += `<div class="msg e">${esc(tjErr)}</div>`;
   if (!TJ || !TJ.rows || !TJ.rows.length) { paint(h + `<div class="empty">${tjBusy ? '读取中…' : '还没有数据'}</div>`); return; }
-  const R = TJ.rows, meta = R.find(r => r.k === 'meta') || {}, areas = R.filter(r => r.k === 'area'), ours = R.filter(r => r.k === 'our'), tops = R.filter(r => r.k === 'top'), chg = R.filter(r => r.k === 'chg');
+  const R = TJ.rows, meta = R.find(r => r.k === 'meta') || {}, areas = R.filter(r => r.k === 'area'), ours = R.filter(r => r.k === 'our'), tops = R.filter(r => r.k === 'top'), chg = R.filter(r => r.k === 'chg'), poss = R.filter(r => r.k === 'pos');
   if (tjArea && !areas.some(a => a.a === tjArea)) tjArea = '';
   const cnt = k => ours.filter(o => k.test(o.adv)).length;
   h += `<div class="card"><div class="ct">💴 T榜价格（${esc((meta.month || '').replace('-', '年'))}月）</div><div class="note">我们开店的 ${areas.length} 个区域，各看 食べログ「居酒屋 予約人気ランキングTOP20」（按网上预约数排），读每家的套餐价・口コミ客单价，和我们同区域的店比，给明年套餐定价参考。`
-    + `电脑每月 1 日自动读一次（那天没开机就之后每天补，不会漏），每家店的套餐页・料理页截图存档在电脑「广告部\\T排名竞品价格\\存档\\截图」。${meta.prev ? '和 ' + esc(meta.prev) + ' 比的价格变化在各区域里。' : '下个月起会显示和上月比的价格变化。'}</div>`
-    + `<div class="note">${esc(meta.note || '')}</div></div>`;
+    + `电脑每月 1 日自动读一次（那天没开机就之后每天补，不会漏），每家店的套餐页・料理页・酒水页截图存档在电脑「广告部\\T排名竞品价格\\存档\\截图」。${meta.prev ? '和 ' + esc(meta.prev) + ' 比的价格变化在各区域里。' : '下个月起会显示和上月比的价格变化。'}</div>`
+    + `<div class="note">${esc(meta.note || '')}${meta.mnote ? '<br>' + esc(meta.mnote) : ''}</div></div>`;
   h += `<div class="kp"><div class="g"><small>建议涨价</small><b>${cnt(/建议涨价|看客单价可涨/)}</b> 家</div><div><small>可小幅涨</small><b>${cnt(/小幅/)}</b> 家</div><div><small>维持</small><b>${cnt(/^维持/)}</b> 家</div><div class="r"><small>偏贵／数据不够</small><b>${cnt(/偏贵|数据不够/)}</b> 家</div></div>`;
+  if (poss.length) h += `<div class="kp"><div class="g"><small>单点料理可涨</small><b>${poss.filter(p => p.af === '可涨').length}</b> 店</div><div class="g"><small>单点酒水可涨</small><b>${poss.filter(p => p.ad === '可涨').length}</b> 店</div><div class="r"><small>单点偏贵</small><b>${poss.filter(p => p.af === '偏贵' || p.ad === '偏贵').length}</b> 店</div><div class="r"><small>T菜单没写价</small><b>${ours.filter(o => o.tmn && !o.tmp).length}</b> 页</div></div>`;
   h += '<div class="chips">' + [['', '全部区域']].concat(areas.map(a => [a.a, a.a])).map(([k, n]) => `<button class="${k === tjArea ? 'on' : ''}" onclick="tjSetA(${jq(k)})">${esc(n)}</button>`).join('') + '</div>';
   const show = tjArea ? areas.filter(a => a.a === tjArea) : areas;
   show.forEach(ar => {
@@ -690,14 +707,15 @@ function renderTj() {
       + `<div class="note">TOP20 饮放套餐中位 <b>${tjY(ar.p50)}</b>（中间一半 ${tjY(ar.p25)}〜${tjY(ar.p75)}，${ar.n} 家有套餐价）　口コミ客单价中位 ${tjY(ar.kc)}${ar.nomi ? '　饮放 ' + ar.nomi + 'h' : ''}${ar.pin ? '・' + ar.pin + '品' : ''}</div>`
       + tjBar(ar, os.length === 1 ? os[0].med : null)
       + `<div class="note" style="margin-top:6px">📌 2027 套餐三档参考：入门 <b>${tjY(pl['入门'])}</b>　主力 <b>${tjY(pl['主力'])}</b>　高档 <b>${tjY(pl['高档'])}</b></div>`
-      + os.map(tjOur).join('');
+      + os.map(tjOur).join('')
+      + tjMenu(ar, poss.filter(p => p.a === ar.a), meta.bk);
     if (tjArea) {
       const ch = chg.filter(c => c.a === ar.a || c.area === ar.a);
       if (ch.length) h += `<div class="tjs"><div class="h">📈 和上月比价格变了（${ch.length}）</div>` + ch.map(c => `<div class="note">${c.ours ? '★' : ''}${esc(c.store)}　${esc(c.course)}：${tjY(c.old)} → <b style="color:var(--${c.chg > 0 ? 'good' : 'bad'})">${tjY(c.new)}</b>（${c.chg > 0 ? '+' : ''}${Number(c.chg).toLocaleString('ja-JP')}）</div>`).join('') + '</div>';
       const ts = tops.filter(t => t.a === ar.a).sort((x, y) => x.r - y.r);
       h += `<div class="tjs"><div class="h">🏆 TOP20（点一行看套餐）</div><table class="tjt"><tr><th>名次・店</th><th>饮放中位</th><th>口コミ</th><th>分数</th></tr>`
         + ts.map(t => { const id = 't' + ar.a + t.r; return `<tr class="${t.me ? 'tjme' : ''}" onclick="tjTog(${jq(id)})"><td>${t.r}. ${esc(t.s)}<br><small style="color:var(--faint)">${esc(t.g || '')}</small></td><td>${tjY(t.med)}</td><td>${tjY(t.kc)}</td><td>${t.sc || '—'}</td></tr>`
-          + (tjOpen.has(id) ? `<tr class="${t.me ? 'tjme' : ''}"><td colspan="4">${t.nc ? tjCs(t.cs) : '<div class="tjc">食べログ 上没有饮放套餐</div>'}<div class="note">店家预算 ${esc(t.bud || '—')}・口コミ ${esc(t.kcr || '—')}・口コミ ${t.rv || 0} 条・保存 ${(t.sv || 0).toLocaleString('ja-JP')} 人 <a href="${esc(t.url)}party/" target="_blank" rel="noopener">食べログ ↗</a></div></td></tr>` : ''); }).join('') + '</table></div>';
+          + (tjOpen.has(id) ? `<tr class="${t.me ? 'tjme' : ''}"><td colspan="4">${t.nc ? tjCs(t.cs) : '<div class="tjc">食べログ 上没有饮放套餐</div>'}<div class="note">店家预算 ${esc(t.bud || '—')}・口コミ ${esc(t.kcr || '—')}・口コミ ${t.rv || 0} 条・保存 ${(t.sv || 0).toLocaleString('ja-JP')} 人 <a href="${esc(t.url)}party/" target="_blank" rel="noopener">食べログ ↗</a></div><div class="note">单点：料理中位 ${tjY(t.fm)}・酒水中位 ${tjY(t.dm)}${t.ot ? '・お通し ' + tjY(t.ot) : ''}${(meta.bk || []).filter(b => (t.b || {})[b[0]]).map(b => '・' + esc(b[1]) + ' ' + tjY(t.b[b[0]])).join('')} <a href="${esc(t.url)}dtlmenu/" target="_blank" rel="noopener">菜单 ↗</a>${t.src && /^http/.test(t.src.f + t.src.d) ? `<br>食べログ 菜单没写价，${['f', 'd'].filter(k => /^http/.test(t.src[k])).map(k => (k === 'f' ? '料理' : '酒水') + '价来自 <a href="' + esc(t.src[k]) + '" target="_blank" rel="noopener">' + esc(t.src[k].replace(/^https?:\/\/(www\.)?/, '').slice(0, 30)) + ' ↗</a>').join('，')}` : ''}</div></td></tr>` : ''); }).join('') + '</table></div>';
     } else h += `<div class="note" style="margin-top:6px"><a class="undo" style="margin:0" onclick="tjSetA(${jq(ar.a)})">看 ${esc(ar.a)} TOP20 明细 ›</a></div>`;
     h += '</div>';
   });
