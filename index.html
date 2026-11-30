@@ -473,7 +473,8 @@ nav button.on{color:var(--brand)}
 .svcmpt td:nth-child(2){color:var(--sub);font-size:12px}
 .svcmpt td small{color:var(--sub);font-size:11.5px}
 .svcmpt tr.on td{font-weight:700}
-.tbrk td,.tbrk th{white-space:nowrap;padding-left:6px}.tbrk td{font-size:12.5px}.tbrk td:nth-child(2){color:var(--ink);font-size:12.5px}.svcmpt.tbrk td.up{color:var(--free)}.svcmpt.tbrk td.dn{color:var(--over)}.tbst td,.tbst th{padding-left:8px}.tbst td:first-child,.tbst th:first-child{padding-left:0}.tbrk td:first-child{white-space:nowrap;color:var(--ink);font-size:12.5px;min-width:8.5em}.tbrk th:first-child{min-width:8.5em}.tbrk{table-layout:auto}.tbst td:nth-child(2){text-align:right;font-size:13.5px}.tbst tr{cursor:pointer}
+.tbrk td,.tbrk th{white-space:nowrap;padding-left:6px}.tbrk td{font-size:12.5px}.tbrk td:nth-child(2){color:var(--ink);font-size:12.5px}.svcmpt.tbrk td.up{color:var(--free)}.svcmpt.tbrk td.dn{color:var(--over)}.tbst td,.tbst th{padding-left:8px}.tbst td:first-child,.tbst th:first-child{padding-left:0}.tbrk td:first-child{white-space:nowrap;color:var(--ink);font-size:12.5px;min-width:8.5em}.tbrk th:first-child{min-width:8.5em}.tbrk{table-layout:auto}.tbst td:nth-child(2){text-align:right;font-size:13.5px}
+.tbrg{display:flex;align-items:center;gap:6px;margin:4px 0}.tbrg input{flex:1;min-width:0;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line,#444);background:transparent;color:inherit}.tbst tr{cursor:pointer}
 .svlinks{display:flex;gap:8px;margin-top:10px}
 .svlinks button{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px;font-size:14px;font-weight:600}
 .svmon{margin:4px 0}
@@ -643,7 +644,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v181';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v182';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2127,6 +2128,21 @@ function renderSales() {
 // ===== 11/30 用户：「人工旁边加个键。T排名，ka云端有T食べログ內每日評價。明天早上3点会更新分数，2点半・3点・3点半…每半小时搜到6点」=====
 // 后台 what=tb（股东）：电脑 T排名\食べログ分数\tb_score.py 写「T食べログ」表：k=s 每家店分数历史 [日, 分数, 口コミ数]（KA 月表 26.6 起）、k=t T排名、k=w 半夜分数监视（每半小时一轮）
 let TB = null, TBerr = '', TBing = false, tbSort = 'row', tbWho = 'me', tbOpen = '';
+// 12/1 用户：「这里可以加入选择区间的变化。口コミ 小字 209，每个月或者选择区间也会有变化，也加入」→ tbRg：7天／30天／本月／上月／自选（tbA〜tbB），最后一列＝区间分数变化，店名下小字＝口コミ 区间多了几条
+let tbRg = '30', tbA = '', tbB = '';
+function tbRange(LD) {
+  const m1 = LD.slice(0, 8) + '01', [y, m] = LD.split('-').map(Number);
+  if (tbRg === '7') return [svAdd(LD, -6), LD, '7天'];
+  if (tbRg === 'm') return [m1, LD, m + '月'];
+  if (tbRg === 'pm') { const a = svStr(new Date(y, m - 2, 1)); return [a, svAdd(m1, -1), +a.slice(5, 7) + '月']; }
+  if (tbRg === 'c') { let a = tbA || svAdd(LD, -29), b = tbB || LD; if (b < a) [a, b] = [b, a]; return [a, b, '区间']; }
+  return [svAdd(LD, -29), LD, '30天'];
+}
+function tbPer(x, a, b) {   // 区间变化：区间开始前最后一次记录（没有就用区间里第一次）→ 区间里最后一次记录；口コミ 一样（只看有条数的记录）
+  const h = x.h || [], pick = H => [H.filter(e => e[0] < a).pop() || H.find(e => e[0] >= a && e[0] <= b), H.filter(e => e[0] <= b).pop()];
+  const [S, E] = pick(h), hc = h.filter(e => e[2] != null), [Sc, Ec] = pick(hc);
+  return { ds: S && E ? E[1] - S[1] : null, s0: S && S[1], dc: Sc && Ec ? Ec[2] - Sc[2] : null };
+}
 function tbLoad(force) {
   if (TBing || (TB && !force)) return; TBing = true; TBerr = '';
   fetch(API + '?fmt=json&what=tb' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
@@ -2179,19 +2195,24 @@ function svTabTb() {
   h += tbWatchCard();
   h += tbRankCard();
   const L = (tbWho === 'me' ? mine : all.filter(o => !o.x.me)).slice();
-  if (tbSort === 'sc') L.sort((a, b) => b.t.sc - a.t.sc); else if (tbSort === 'chg') L.sort((a, b) => Math.abs(b.t.dm) - Math.abs(a.t.dm) || b.t.dm - a.t.dm); else L.sort((a, b) => a.x.r - b.x.r);
+  const allD = all.map(o => o.x.h[0][0]).sort()[0] || '', [RA, RB, RL] = tbRange(Ld || svToday());
+  L.forEach(o => { o.p = tbPer(o.x, RA, RB); });
+  if (tbSort === 'chg') L.sort((a, b) => Math.abs(b.p.ds || 0) - Math.abs(a.p.ds || 0) || (b.p.ds || 0) - (a.p.ds || 0)); else if (tbSort === 'sc') L.sort((a, b) => b.t.sc - a.t.sc); else L.sort((a, b) => a.x.r - b.x.r);
   // 11/30 用户：「明天分数要是有变化在这里显示：3.09 是今天的分数，明天比如 3.15 要有一列，然后增长了 0.06 分」→ 前一次分数｜最新分数｜增减 三列，表头写日期
   const mode = a => { const c = {}; a.forEach(v => { if (v) c[v] = (c[v] || 0) + 1; }); return Object.keys(c).sort((x, y) => c[y] - c[x])[0] || ''; };
   const PD = mode(L.map(o => o.t.pd)), LD = mode(L.map(o => o.t.d));
   h += `<div class="svcard"><div class="svct">⭐ 各店 食べログ 分数<small>${PD ? svMD(PD) + ' → ' : ''}${LD ? svMD(LD) : ''}　点一家看分数什么时候变过</small></div>`
-    + `<div class="svseg2 wide">${[['me', '自家'], ['co', '竞品']].map(([k, l]) => `<button class="${tbWho === k ? 'on' : ''}" onclick="tbWho=${jq(k)};renderSales()">${l}</button>`).join('')}</div><div class="svseg2 wide">${[['row', '按地区'], ['sc', '分数高→低'], ['chg', '30 天变化大']].map(([k, l]) => `<button class="${tbSort === k ? 'on' : ''}" onclick="tbSort=${jq(k)};renderSales()">${l}</button>`).join('')}</div>`
-    + `<table class="svcmpt tbst"><tr><th>店</th><th>${PD ? svMD(PD) : '前一次'}</th><th>${LD ? svMD(LD) : '最新'}</th><th>增减</th><th>30天前</th></tr>`
-    + L.map(({ x, t }) => {
+    + `<div class="svseg2 wide">${[['me', '自家'], ['co', '竞品']].map(([k, l]) => `<button class="${tbWho === k ? 'on' : ''}" onclick="tbWho=${jq(k)};renderSales()">${l}</button>`).join('')}</div><div class="svseg2 wide">${[['row', '按地区'], ['sc', '分数高→低'], ['chg', RL + '变化大']].map(([k, l]) => `<button class="${tbSort === k ? 'on' : ''}" onclick="tbSort=${jq(k)};renderSales()">${l}</button>`).join('')}</div>`
+    + `<div class="svseg2 wide">${[['7', '7天'], ['30', '30天'], ['m', '本月'], ['pm', '上月'], ['c', '自选']].map(([k, l]) => `<button class="${tbRg === k ? 'on' : ''}" onclick="tbRg=${jq(k)};renderSales()">${l}</button>`).join('')}</div>`
+    + (tbRg === 'c' ? `<div class="tbrg"><input type="date" value="${RA}" min="${allD}" max="${Ld}" onchange="tbA=this.value;renderSales()" aria-label="区间开始"> 〜 <input type="date" value="${RB}" min="${allD}" max="${Ld}" onchange="tbB=this.value;renderSales()" aria-label="区间结束"></div>` : '')
+    + `<div class="svnote" style="margin:2px 0 6px">区间 ${svMD(RA)}〜${svMD(RB)}：最后一列＝这段时间分数涨跌，店名下＝口コミ 这段时间多了几条</div>`
+    + `<table class="svcmpt tbst"><tr><th>店</th><th>${PD ? svMD(PD) : '前一次'}</th><th>${LD ? svMD(LD) : '最新'}</th><th>增减</th><th>${RL}</th></tr>`
+    + L.map(({ x, t, p }) => {
       const open = tbOpen === String(x.r);
-      return `<tr onclick="tbOpen=${jq(open ? '' : String(x.r))};renderSales()"${Math.abs(t.dp || 0) > 0.004 ? ' class="on"' : ''}><td>${esc(x.n)}<br><small>${x.a ? esc(x.a) + '・' : ''}口コミ ${t.ct != null ? t.ct : '—'}${t.cp ? `（+${t.cp}）` : ''}</small></td><td>${tbF(t.ps)}${t.pd && t.pd !== PD ? `<br><small>${svMD(t.pd)}</small>` : ''}</td><td><b>${tbF(t.sc)}</b>${t.d !== LD ? `<br><small>${svMD(t.d)}</small>` : ''}</td><td>${tbD(t.dp)}</td><td>${tbD(t.dm)}</td></tr>`
+      return `<tr onclick="tbOpen=${jq(open ? '' : String(x.r))};renderSales()"${Math.abs(t.dp || 0) > 0.004 ? ' class="on"' : ''}><td>${esc(x.n)}<br><small>${x.a ? esc(x.a) + '・' : ''}口コミ ${t.ct != null ? t.ct : '—'}${p.dc != null ? `<span class="dl ${p.dc > 0 ? 'up' : p.dc < 0 ? 'dn' : ''}">（${RL} ${p.dc > 0 ? '+' : ''}${p.dc}）</span>` : ''}</small></td><td>${tbF(t.ps)}${t.pd && t.pd !== PD ? `<br><small>${svMD(t.pd)}</small>` : ''}</td><td><b>${tbF(t.sc)}</b>${t.d !== LD ? `<br><small>${svMD(t.d)}</small>` : ''}</td><td>${tbD(t.dp)}</td><td>${p.ds == null ? '—' : tbD(p.ds)}</td></tr>`
         + (open ? `<tr><td colspan="5" style="text-align:left"><small>${t.chg.length ? '分数变过：' + t.chg.slice(-12).reverse().map(c => `${svMD(c[0])} ${tbF(c[1])}→<b>${tbF(c[2])}</b>`).join('・') : '记录里分数没变过'}（记录从 ${svMD(x.h[0][0])} 起）　<a href="${esc(x.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">打开 食べログ 页面 ›</a></small></td></tr>` : '');
     }).join('') + '</table>'
-    + `<div class="svnote">两列分数＝上一次记录和最新记录（工作日 KA 表；周末・早上 9:15 以前用电脑自己读的；半夜分数监视读到的也算当天），增减＝最新减上一次，有变化的店字加粗；30天前＝和 30 天前那次比。分数来自 KA广告部 每日评分表（26.6 起）。</div></div>`;
+    + `<div class="svnote">两列分数＝上一次记录和最新记录（工作日 KA 表；周末・早上 9:15 以前用电脑自己读的；半夜分数监视读到的也算当天），增减＝最新减上一次，有变化的店字加粗；最后一列＝选的区间里分数涨跌（区间开始前最后一次记录→区间里最后一次），口コミ 也一样算（条数只有工作日 KA 表有）。分数来自 KA广告部 每日评分表（26.6 起）。</div></div>`;
   return h;
 }
 
