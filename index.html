@@ -646,7 +646,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v183';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v184';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1534,6 +1534,12 @@ function svWmCard(op, mdays) {
     + `<button class="chip" style="margin-top:6px" onclick="wmOpen=!wmOpen;renderSales()">${wmOpen ? '收起各店 ▴' : `各店（${st.length} 家有外卖）▾`}</button>`;
   if (wmOpen) h += `<table class="svcmpt"><tr><th>店</th><th>外卖</th><th>上月同期</th><th>收银台外</th></tr>` + st.map(x => `<tr><td>${esc(x.n)}<br><small>${x.nd} 天有外卖${Object.keys(x.p).length ? '・' + Object.entries(x.p).sort((a, b) => b[1] - a[1]).map(([k, v]) => esc(k)).join('/') : ''}</small></td><td><b>${man(x.t)}</b></td><td>${x.pd ? man(x.pd) + '<br>' + svDl(x.t, x.pd) : '—'}</td><td>${full ? (x.t - x.pos > 0 ? man(x.t - x.pos) : '全在收银台') : '—'}</td></tr>`).join('') + '</table>';
   if (m6.length > 1) h += `<div class="svnote" style="margin-top:10px">最近 ${m6.length} 个月外卖：</div><div class="wmbars">${m6.map(([k, v, u]) => `<div><span>${+k.slice(5)} 月${u < new Date(+k.slice(0, 4), +k.slice(5), 0).getDate() ? `<small>到${u}日</small>` : ''}</span><b class="wbw"><i style="width:${Math.max(2, Math.round(100 * v / mx6))}%"></i></b><em>${man(v)}</em></div>`).join('')}</div>`;
+  // 12/1 用户：「但是收银台的数据也有不准的时候」→ 两边都有的日子对一对：一致・不一致・只有收银台（店长漏填）・只有日报（收银台漏打，用这家店有用デリバリー的才算）
+  if (W.pk) { let same = 0, diff = 0, po = 0, pr = 0; const bad = [];
+    Object.entries(W.st).forEach(([n, v]) => { const useP = Object.values(v.d).some(x => x.length > 1); Object.entries(v.d).forEach(([d, x]) => { if (+d > up || +d < W.pk) return;
+      if (x.length > 2) { if (!x[2]) { po++; bad.push(`${esc(n)} ${m}/${d} 只有收银台 ${man(x[1])}`); } else if (Math.abs(x[2] - x[1]) > 1) { diff++; bad.push(`${esc(n)} ${m}/${d} 日报 ${man(x[2])}・收银台 ${man(x[1])}`); } else same++; }
+      else if (useP) pr++; }); });
+    h += `<div class="svnote" style="margin-top:8px">🔎 <b>日报和收银台核对</b>（${W.pk > 1 ? `${m}/${W.pk} 起，` : ''}只有用「デリバリー」付款的店能对）：两边都有的 ${same + diff} 天，<b>${diff ? `${diff} 天对不上` : '全部一致'}</b>；只有收银台 ${po} 天（店长没填）、只有日报 ${pr} 天（收银台没打）——这些天按有数的那边算。${bad.length ? '<br>' + bad.slice(0, 8).join('<br>') : ''}<br>熊猫等只在日报里的外卖，要和平台的结算单／入账对才知道准不准。</div>`; }
   return h + `<div class="svnote">外卖＝各店日报「外卖」栏和 Uber・rocket・熊猫・出前館・menu 栏（取大的）；收银台已含＝收银台「デリバリー」付款（10/18 起查得到，已经算在上面的营业额里）。日报每天 13:00 读一次（这次 ${esc(W.at || '')}），店长晚填的日子会晚一天出来。</div></div>`;
 }
 function svTkCard(mdays, lab) {
