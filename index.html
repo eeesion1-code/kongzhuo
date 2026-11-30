@@ -474,6 +474,7 @@ nav button.on{color:var(--brand)}
 .svcmpt td small{color:var(--sub);font-size:11.5px}
 .svcmpt tr.on td{font-weight:700}
 .tbrk td,.tbrk th{white-space:nowrap;padding-left:6px}.tbrk td{font-size:12.5px}.tbrk td:nth-child(2){color:var(--ink);font-size:12.5px}.svcmpt.tbrk td.up{color:var(--free)}.svcmpt.tbrk td.dn{color:var(--over)}.tbst td,.tbst th{padding-left:8px}.tbst td:first-child,.tbst th:first-child{padding-left:0}.tbrk td:first-child{white-space:nowrap;color:var(--ink);font-size:12.5px;min-width:8.5em}.tbrk th:first-child{min-width:8.5em}.tbrk{table-layout:auto}.tbst td:nth-child(2){text-align:right;font-size:13.5px}
+.svhrq{margin:6px 0 8px}.svhrq input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}#svhrqr button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;padding:9px 12px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}#svhrqr button.on{border-color:#3b82f6}
 .wmhero{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 2px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.wmhero>div{display:flex;flex-direction:column}.wmhero small{font-size:12px;color:var(--sub)}.wmhero b{font-size:19px}.wmhero .wmh2{flex-basis:100%}
 .wmbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.wmbig b{font-size:26px}.wmbig span{font-size:13px;color:var(--sub)}
 .wmbars{margin-top:8px}.wmbars div{display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0}.wmbars span{width:5.5em;flex:none;color:var(--sub)}.wmbars span small{margin-left:2px;font-size:10.5px}.wmbars i{height:12px;border-radius:6px;background:#f59e0b;display:block}.wmbars em{font-style:normal;font-weight:600;white-space:nowrap;width:4.2em;flex:none;text-align:right}.wmbars .wbw{flex:1;min-width:0}
@@ -647,7 +648,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v185';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v186';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2434,7 +2435,17 @@ function svHrStSel(a, b) {
   for (let d = svAdd(b, -30) < a ? svAdd(b, -30) : a; d <= b; d = svAdd(d, 1)) { const x = SV.map[d]; if (x) x.s.forEach(r => { tot[r[1]] = (tot[r[1]] || 0) + r[2]; stn[r[1]] = r[0]; }); }
   const ns = Object.keys(tot).sort((p, q) => tot[q] - tot[p]);
   if (svHrSt && !ns.includes(svHrSt)) ns.unshift(svHrSt);
-  return `<select class="svsel" onchange="svSetHrSt(this.value)"><option value="">🏬 全部店（集团合计）</option>${ns.map(n => `<option value="${esc(n)}"${n === svHrSt ? ' selected' : ''}>${stn[n] ? esc(stn[n]) + '｜' : ''}${esc(n)}</option>`).join('')}</select>`;
+  svHrNs = ns.map(n => [n, stn[n] || '']);
+  return `<select class="svsel" onchange="svSetHrSt(this.value)"><option value="">🏬 全部店（集团合计）</option>${ns.map(n => `<option value="${esc(n)}"${n === svHrSt ? ' selected' : ''}>${stn[n] ? esc(stn[n]) + '｜' : ''}${esc(n)}</option>`).join('')}</select>`
+    + `<div class="svhrq"><input type="search" placeholder="🔍 搜店：打「赤坂」「渋谷」「権兵衛」…" oninput="svHrQ(this)" aria-label="搜店铺"><div id="svhrqr"></div></div>`;
+}
+// 12/1 用户：「（选店下拉）下面要有个店铺搜索打字框，比如打赤坂，就会出来赤坂的选择」→ 打字就在下面列出名字里有这几个字的店，点一下就选（不重画整页，打字不会断）
+let svHrNs = [];
+function svHrQ(el) {
+  const q = el.value.trim().toLowerCase(), box = document.getElementById('svhrqr'); if (!box) return;
+  if (!q) { box.innerHTML = ''; return; }
+  const L = svHrNs.filter(([n, st]) => (st + '｜' + n).toLowerCase().includes(q));
+  box.innerHTML = L.length ? L.slice(0, 12).map(([n, st]) => `<button class="${n === svHrSt ? 'on' : ''}" onclick="svSetHrSt(${jq(n)})">${st ? `<b>${esc(st)}</b>｜` : ''}${esc(n)}</button>`).join('') : '<div class="svnote">没有名字里有「' + esc(el.value.trim()) + '」的店</div>';
 }
 function svHrStBlock(n, a, b) {   // 一家店 a〜b 的每小时（a＝b 就是一天）；对比＝每一天各自和它的对比日比
   const ix = svIX(), add = (A, B) => { if (!B) return A; if (!A) return B.slice(); B.forEach((v, i) => A[i] = (A[i] || 0) + (v || 0)); return A; };
