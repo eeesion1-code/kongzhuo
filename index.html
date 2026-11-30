@@ -643,7 +643,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v179';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v180';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2140,7 +2140,7 @@ function tbStat(x) {   // 最新・前一次・30 天前・分数变化点
   const h = x.h || [], L = h[h.length - 1]; if (!L) return null;
   const P = h[h.length - 2], cut = svAdd(L[0], -30), M = h.filter(e => e[0] <= cut).pop() || h[0];
   const chg = []; for (let i = 1; i < h.length; i++) if (Math.abs(h[i][1] - h[i - 1][1]) > 0.004) chg.push([h[i][0], h[i - 1][1], h[i][1]]);
-  return { d: L[0], sc: L[1], ct: L[2], dp: P ? L[1] - P[1] : 0, dm: M ? L[1] - M[1] : 0, md: M && M[0], cp: P && L[2] != null && P[2] != null ? L[2] - P[2] : null, chg };
+  return { d: L[0], sc: L[1], ct: (h.filter(e => e[2] != null).pop() || [])[2], dp: P ? L[1] - P[1] : 0, dm: M ? L[1] - M[1] : 0, md: M && M[0], cp: P && L[2] != null && P[2] != null ? L[2] - P[2] : null, chg };
 }
 function tbWatchCard() {
   const W = TB.w[TB.w.length - 1]; if (!W) return '';
