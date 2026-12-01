@@ -478,6 +478,13 @@ nav button.on{color:var(--brand)}
 .wmhero{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 2px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.wmhero>div{display:flex;flex-direction:column}.wmhero small{font-size:12px;color:var(--sub)}.wmhero b{font-size:19px}.wmhero .wmh2{flex-basis:100%}
 .wmbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.wmbig b{font-size:26px}.wmbig span{font-size:13px;color:var(--sub)}
 .wmbars{margin-top:8px}.wmbars div{display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0}.wmbars span{width:5.5em;flex:none;color:var(--sub)}.wmbars span small{margin-left:2px;font-size:10.5px}.wmbars i{height:12px;border-radius:6px;background:#f59e0b;display:block}.wmbars em{font-style:normal;font-weight:600;white-space:nowrap;width:4.2em;flex:none;text-align:right}.wmbars .wbw{flex:1;min-width:0}
+.tb2w{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}.tb2t{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tb2t th,.tb2t td{padding:4px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}.tb2t th{font-size:11px;font-weight:500;color:var(--faint)}.tb2t th.we{color:var(--over)}
+.tb2t .nm{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;box-shadow:1px 0 0 var(--line)}
+.tb2t tr.me .nm{font-weight:700;color:var(--ink)}.tb2t tr.co .nm{color:var(--sub)}.tb2t .nm i{font-style:normal;font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 3px;margin-right:3px}
+.tb2t td.up{color:var(--free);font-weight:700;background:var(--freeBg)}.tb2t td.dn{color:var(--over);font-weight:700}.tb2t td.cf{color:var(--faint)}.tb2t sup{font-size:8px;color:var(--faint)}
+.tb2t tr.gh td{background:var(--soft);text-align:left;padding:6px 0}.tb2t tr.gh div{position:sticky;left:0;display:inline-block;padding:0 8px;font-size:12.5px;color:var(--ink);font-weight:600}
+.tb2t td.sm{font-size:12px}.tb2sum b{font-size:15px}
 .tbrg{display:flex;align-items:center;gap:6px;margin:4px 0}.tbrg input{flex:1;min-width:0;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line,#444);background:transparent;color:inherit}.tbst tr{cursor:pointer}
 .svlinks{display:flex;gap:8px;margin-top:10px}
 .svlinks button{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px;font-size:14px;font-weight:600}
@@ -648,7 +655,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v187';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v188';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2261,8 +2268,73 @@ function svTabTb() {
       return `<tr onclick="tbOpen=${jq(open ? '' : String(x.r))};renderSales()"${Math.abs(t.dp || 0) > 0.004 ? ' class="on"' : ''}><td>${esc(x.n)}<br><small>${x.a ? esc(x.a) + '・' : ''}口コミ ${t.ct != null ? t.ct : '—'}${p.dc != null ? `<span class="dl ${p.dc > 0 ? 'up' : p.dc < 0 ? 'dn' : ''}">（${RL} ${p.dc > 0 ? '+' : ''}${p.dc}）</span>` : ''}</small></td><td>${tbF(t.ps)}${t.pd && t.pd !== PD ? `<br><small>${svMD(t.pd)}</small>` : ''}</td><td><b>${tbF(t.sc)}</b>${t.d !== LD ? `<br><small>${svMD(t.d)}</small>` : ''}</td><td>${tbD(t.dp)}</td><td>${p.ds == null ? '—' : tbD(p.ds)}</td></tr>`
         + (open ? `<tr><td colspan="5" style="text-align:left"><small>${t.chg.length ? '分数变过：' + t.chg.slice(-12).reverse().map(c => `${svMD(c[0])} ${tbF(c[1])}→<b>${tbF(c[2])}</b>`).join('・') : '记录里分数没变过'}（记录从 ${svMD(x.h[0][0])} 起）　<a href="${esc(x.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">打开 食べログ 页面 ›</a></small></td></tr>` : '');
     }).join('') + '</table>'
-    + `<div class="svnote">两列分数＝上一次记录和最新记录（工作日 KA 表；周末・早上 9:15 以前用电脑自己读的；半夜分数监视读到的也算当天），增减＝最新减上一次，有变化的店字加粗；最后一列＝选的区间里分数涨跌（区间开始前最后一次记录→区间里最后一次），口コミ 也一样算（条数只有工作日 KA 表有）。分数来自 KA广告部 每日评分表（26.6 起）。</div></div>`;
+    + `<div class="svnote">两列分数＝上一次记录和最新记录（工作日 KA 表；周末・早上 9:15 以前用电脑自己读的；半夜分数监视读到的也算当天），增减＝最新减上一次，有变化的店字加粗；最后一列＝选的区间里分数涨跌（区间开始前最后一次记录→区间里最后一次），口コミ 也一样算（条数只有工作日 KA 表有）。分数来自 KA广告部 每日评分表（2025/7 起；旧页里店名和数字对不上现在页面的不用），更早的用网页存档（archive.org）同一页面的旧快照。</div></div>`;
+  h += tb2Card();
   return h;
+}
+// ===== 12/1 用户：「T食べログ每日評價，有之前的數據，然後再最下面添加一個 2 個禮拜的對比，可以選擇跨月份對比，然後往右拉可以對比自己店舖和競品…評價條數的記錄也要有對比」=====
+// 选一段 14 天（结束日随便选，可以跨月；‹ › 一次挪一周）→ 表格每天一列（往右拉），行＝按 食べログ 地区（网址里的 A130501 这种）分组：自家在上、同地区竞品在下；
+// 最后两列＝这两周变化、对比期（前两周／上月同期）变化。分数・口コミ条数 两种切换。没读的日子（周末・KA 没记）用前一次的数，灰字。
+let tb2E = '', tb2K = 'sc', tb2C = 'prev';
+const TB2W = '日一二三四五六';
+function tb2Ser(h, days, k) {   // 每天的值（那天含以前最后一次记录）→ [[值, 当天有记录?, 网上?] | null]；o[0]＝区间前一天
+  const o = []; let i = 0, cur = null;
+  for (const d of [svAdd(days[0], -1), ...days]) {
+    while (i < h.length && h[i][0] <= d) { const v = k === 'ct' ? h[i][2] : h[i][1]; if (v != null) cur = [v, h[i][0], h[i][3] === 1]; i++; }
+    o.push(cur ? [cur[0], cur[1] === d, cur[2]] : null);
+  }
+  return o;
+}
+function tb2Lm(ds) { const [y, m, d] = ds.split('-').map(Number), last = new Date(y, m - 1, 0).getDate(); return svStr(new Date(y, m - 2, Math.min(d, last))); }
+function tb2Groups() {
+  const code = u => String(u || '').match(/\/(A\d{4})\/(A\d{6})\//) || [];
+  const own6 = {}, own4 = {}, G = {};
+  TB.s.forEach(x => { if (x.me) { const c = code(x.u); if (c[2]) { own6[c[2]] = 1; if (!own4[c[1]]) own4[c[1]] = c[2]; } } });
+  TB.s.forEach(x => { const c = code(x.u), k = c[2] && own6[c[2]] ? c[2] : c[1] && own4[c[1]] ? own4[c[1]] : 'zz'; (G[k] = G[k] || []).push(x); });
+  const lab = L => [...new Set(L.map(x => String(x.a || '').replace(/(旧|新)?\d+F?$/, '').replace(/路面$/, '')).filter(Boolean))].join('・');
+  return Object.entries(G).map(([k, L]) => ({ k, me: L.filter(x => x.me), co: L.filter(x => !x.me), lab: k === 'zz' ? '其他地区（附近没有自家店）' : lab(L.filter(x => x.me)) || k, r: Math.min(...L.map(x => x.r)) }))
+    .sort((a, b) => (a.k === 'zz') - (b.k === 'zz') || a.r - b.r);
+}
+function tb2Last() { let L = ''; TB.s.forEach(x => { const e = x.h && x.h[x.h.length - 1]; if (e && e[0] > L) L = e[0]; }); return L || svToday(); }
+function tb2Mv(n) { const L = tb2Last(), E = tb2E || L, t = svAdd(E, n); tb2E = t >= L ? '' : t; renderSales(); }
+function tb2Card() {
+  if (!TB || !TB.s.length) return '';
+  const Ld = tb2Last(), E = tb2E && tb2E < Ld ? tb2E : Ld, S = svAdd(E, -13), days = []; for (let d = S; d <= E; d = svAdd(d, 1)) days.push(d);
+  const first = TB.s.reduce((a, x) => x.h && x.h[0] && x.h[0][0] < a ? x.h[0][0] : a, Ld);
+  const [CA, CB, CL] = tb2C === 'lm' ? [tb2Lm(S), tb2Lm(E), '上月同期'] : [svAdd(S, -14), svAdd(S, -1), '前两周'];
+  const K = tb2K, F = v => v == null ? '—' : K === 'ct' ? String(v) : (+v).toFixed(2);
+  const dl = v => v == null ? '<span class="cf">—</span>' : K === 'ct' ? `<span class="dl ${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}</span>` : tbD(v);
+  const G = tb2Groups(), R = {};
+  TB.s.forEach(x => { const sr = tb2Ser(x.h || [], days, K), p = tbPer(x, S, E), q = tbPer(x, CA, CB); R[x.r] = { sr, ch: K === 'ct' ? p.dc : p.ds, cc: K === 'ct' ? q.dc : q.ds }; });
+  const agg = L => {   // 分数：平均分（两头都有的店）和两周变化；口コミ：合计多了几条・每家几条
+    if (K === 'ct') { const n = L.filter(x => R[x.r].ch != null), t = n.reduce((a, x) => a + R[x.r].ch, 0); return { n: L.length, txt: n.length ? `口コミ +${t}（每家 +${(t / n.length).toFixed(1)}）` : '没有条数' }; }
+    const ok = L.filter(x => R[x.r].sr[0] && R[x.r].sr[14]);
+    if (!ok.length) return { n: L.length, txt: '没有分数' };
+    const a = ok.reduce((s, x) => s + R[x.r].sr[14][0], 0) / ok.length, b = ok.reduce((s, x) => s + R[x.r].sr[0][0], 0) / ok.length;
+    return { n: L.length, txt: `平均 ${a.toFixed(2)} ${tbD(a - b)}` };
+  };
+  const A1 = agg(TB.s.filter(x => x.me)), A2 = agg(TB.s.filter(x => !x.me));
+  let h = `<div class="svcard"><div class="svct">📊 两周对比<small>${svMD(S)}〜${svMD(E)}（14 天）・往右拉看每天，最后两列＝两周变化和${CL}</small></div>`
+    + `<div class="tbrg"><button class="chip" onclick="tb2Mv(-7)">‹ 前一周</button><input type="date" value="${E}" min="${svAdd(first, 13)}" max="${Ld}" onchange="tb2E=this.value;renderSales()" aria-label="两周的最后一天"><button class="chip" onclick="tb2Mv(7)"${E >= Ld ? ' disabled' : ''}>后一周 ›</button></div>`
+    + `<div class="svseg2 wide">${[['sc', '分数'], ['ct', '口コミ条数']].map(([k, l]) => `<button class="${K === k ? 'on' : ''}" onclick="tb2K=${jq(k)};renderSales()">${l}</button>`).join('')}</div>`
+    + `<div class="svseg2 wide">${[['prev', '和前两周比'], ['lm', '和上月同期比']].map(([k, l]) => `<button class="${tb2C === k ? 'on' : ''}" onclick="tb2C=${jq(k)};renderSales()">${l}</button>`).join('')}</div>`
+    + `<div class="svmini tb2sum"><div>自家 ${A1.n} 页<b>${A1.txt}</b></div><div>竞品 ${A2.n} 家<b>${A2.txt}</b></div></div>`
+    + `<div class="tb2w"><table class="tb2t"><tr><th class="nm">店</th>${days.map(d => { const w = new Date(d + 'T00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}">${svMD(d)}<br><small>${TB2W[w]}</small></th>`; }).join('')}<th>两周</th><th>${CL}<br><small>${svMD(CA)}〜${svMD(CB)}</small></th></tr>`;
+  const row = (x, co) => {
+    const o = R[x.r], sr = o.sr;
+    const sn = String(x.n).replace(/^(完全個室居酒屋|全席個室居酒屋|完全個室完備|完全個室|全席個室|個室居酒屋|個室完備|個室|居酒屋)\s*/, '');   // 前面的「完全個室居酒屋」太长，手机上看不到店名
+    return `<tr class="${co ? 'co' : 'me'}"><td class="nm" title="${esc(x.n)}">${co ? '<i>竞</i>' : ''}${esc(sn)}</td>` + days.map((d, i) => {
+      const c = sr[i + 1], pv = sr[i]; if (!c) return '<td class="cf">—</td>';
+      const df = pv ? c[0] - pv[0] : 0, cls = (!c[1] ? 'cf ' : '') + (Math.abs(df) > 0.004 ? (df > 0 ? 'up' : 'dn') : '');
+      return `<td class="${cls}">${F(c[0])}${c[2] && c[1] ? '<sup>网</sup>' : ''}</td>`;
+    }).join('') + `<td class="sm">${dl(o.ch)}</td><td class="sm">${dl(o.cc)}</td></tr>`;
+  };
+  G.forEach(g => {
+    const a = agg(g.me), b = agg(g.co);
+    h += `<tr class="gh"><td colspan="${days.length + 3}"><div>📍 ${esc(g.lab)}　${g.me.length ? `自家 ${g.me.length}・${a.txt}` : ''}${g.co.length ? `${g.me.length ? '｜' : ''}竞品 ${g.co.length}・${b.txt}` : ''}</div></td></tr>`
+      + g.me.map(x => row(x, 0)).join('') + g.co.map(x => row(x, 1)).join('');
+  });
+  return h + `</table></div><div class="svnote">按 食べログ 的地区分组（同一地区：自家在上、竞品在下；附近没有自家店的竞品放最后）。每天一格：有颜色＝比前一天涨／跌；灰字＝那天没读（周末・KA 没记），用前一次的数；「网」＝网页存档（archive.org）的旧快照。“两周”＝${svMD(S)} 前最后一次记录 → ${svMD(E)}；口コミ条数只有 KA 表（工作日）和网页存档有。</div></div>`;
 }
 
 // ---- 总览 ----
