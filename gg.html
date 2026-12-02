@@ -686,20 +686,35 @@ function tjMenu(ar, ps, bk) {
   h += ps.map(p => `<div class="note" style="margin-top:4px"><b>${esc(p.s)}</b>　料理 <span class="tjb ${p.af === '可涨' ? 'up' : p.af === '偏贵' ? 'hi' : ''}">${esc(p.af)}</span> 酒水 <span class="tjb ${p.ad === '可涨' ? 'up' : p.ad === '偏贵' ? 'hi' : ''}">${esc(p.ad)}</span><br>${esc(p.why)}</div>`).join('');
   return h + '</div>';
 }
+// 12/2 用户：「可以把其他大型连锁品牌的1-5家店铺也做下数据，并每个月追踪」——每品牌在我们区域固定 1〜5 家，每月读同一批店
+function tjChain(chs, chg, bk) {
+  const brands = [...new Set(chs.map(c => c.br))];
+  let h = `<div class="card"><div class="ct">🏢 大型连锁（${brands.length} 个品牌・${chs.length} 家店）</div><div class="note">每个品牌在我们开店的区域里固定追踪 1〜5 家，每月读同一批店：套餐（饮放套餐）・单点料理・单点酒水・お通し・口コミ客单价；套餐页・料理页・酒水页截图存档在电脑「广告部\\T排名竞品价格\\存档\\截图\\月份\\大型连锁」。下个月起显示涨价・降价。点一行看套餐。</div></div>`;
+  const med = (xs, k) => { const v = xs.map(x => x[k]).filter(Boolean).sort((a, b) => a - b); return v.length ? v[Math.floor((v.length - 1) / 2)] : null; };
+  h += `<div class="card"><div class="ct">品牌一览（各店中位）</div><div style="overflow-x:auto"><table class="tjt"><tr><th>品牌</th><th>饮放套餐</th><th>料理</th><th>酒水</th><th>生ビール</th><th>ハイボール</th><th>口コミ</th></tr>`
+    + brands.map(b => { const xs = chs.filter(c => c.br === b), bb = xs.map(x => x.b || {}); return `<tr onclick="tjTog(${jq('cb' + b)})"><td>${esc(b)}<br><small style="color:var(--faint)">${xs.length} 家</small></td><td>${tjY(med(xs, 'med'))}</td><td>${tjY(med(xs, 'fm'))}</td><td>${tjY(med(xs, 'dm'))}</td><td>${tjY(med(bb, 'beer'))}</td><td>${tjY(med(bb, 'hb'))}</td><td>${tjY(med(xs, 'kc'))}</td></tr>`
+      + (tjOpen.has('cb' + b) ? xs.map(c => `<tr><td colspan="7"><div class="note"><b>${esc(c.a)}　${esc(c.s)}</b>　饮放套餐 ${tjY(c.med)}（${c.nc || 0} 个，${tjY(c.min)}〜${tjY(c.max)}${c.nomi ? '，饮放' + c.nomi + 'h' : ''}）・料理 ${tjY(c.fm)}・酒水 ${tjY(c.dm)}${c.ot ? '・お通し ' + tjY(c.ot) : ''}・口コミ ${esc(c.kcr || '—')}<br>${(bk || []).filter(x => (c.b || {})[x[0]]).map(x => esc(x[1]) + ' ' + tjY(c.b[x[0]])).join('・')} <a href="${esc(c.url)}" target="_blank" rel="noopener">食べログ ↗</a></div>${tjCs(c.cs)}</td></tr>`).join('') : ''); }).join('')
+    + '</table></div></div>';
+  const cc = chg.filter(c => c.a === '大型连锁' || c.area === '大型连锁');
+  if (cc.length) h += `<div class="card"><div class="ct">📈 和上月比价格变了（${cc.length}）</div>` + cc.map(c => `<div class="note">${esc(c.store)}　${esc(c.course)}：${tjY(c.old)} → <b style="color:var(--${c.chg > 0 ? 'good' : 'bad'})">${tjY(c.new)}</b>（${c.chg > 0 ? '+' : ''}${Number(c.chg).toLocaleString('ja-JP')}）</div>`).join('') + '</div>';
+  return h;
+}
 function renderTj() {
   $('at').innerHTML = (TJ && TJ.at ? esc(TJ.at.slice(5)) + (tjBusy ? ' 读取中…' : ' 读取') : (tjBusy ? '读取中…' : '')) + (TJ && !tjBusy ? ' <a class="undo" style="margin:0" onclick="loadTj(true)">重新读</a>' : '');
   let h = tabsHtml();
   if (tjErr) h += `<div class="msg e">${esc(tjErr)}</div>`;
   if (!TJ || !TJ.rows || !TJ.rows.length) { paint(h + `<div class="empty">${tjBusy ? '读取中…' : '还没有数据'}</div>`); return; }
   const R = TJ.rows, meta = R.find(r => r.k === 'meta') || {}, areas = R.filter(r => r.k === 'area'), ours = R.filter(r => r.k === 'our'), tops = R.filter(r => r.k === 'top'), chg = R.filter(r => r.k === 'chg'), poss = R.filter(r => r.k === 'pos');
-  if (tjArea && !areas.some(a => a.a === tjArea)) tjArea = '';
+  const chs = R.filter(r => r.k === 'chain');
+  if (tjArea && tjArea !== '__chain' && !areas.some(a => a.a === tjArea)) tjArea = '';
   const cnt = k => ours.filter(o => k.test(o.adv)).length;
   h += `<div class="card"><div class="ct">💴 T榜价格（${esc((meta.month || '').replace('-', '年'))}月）</div><div class="note">我们开店的 ${areas.length} 个区域，各看 食べログ「居酒屋 予約人気ランキングTOP20」（按网上预约数排），读每家的套餐价・口コミ客单价，和我们同区域的店比，给明年套餐定价参考。`
     + `电脑每月 1 日自动读一次（那天没开机就之后每天补，不会漏），每家店的套餐页・料理页・酒水页截图存档在电脑「广告部\\T排名竞品价格\\存档\\截图」。${meta.prev ? '和 ' + esc(meta.prev) + ' 比的价格变化在各区域里。' : '下个月起会显示和上月比的价格变化。'}</div>`
     + `<div class="note">${esc(meta.note || '')}${meta.mnote ? '<br>' + esc(meta.mnote) : ''}</div></div>`;
   h += `<div class="kp"><div class="g"><small>建议涨价</small><b>${cnt(/建议涨价|看客单价可涨/)}</b> 家</div><div><small>可小幅涨</small><b>${cnt(/小幅/)}</b> 家</div><div><small>维持</small><b>${cnt(/^维持/)}</b> 家</div><div class="r"><small>偏贵／数据不够</small><b>${cnt(/偏贵|数据不够/)}</b> 家</div></div>`;
   if (poss.length) h += `<div class="kp"><div class="g"><small>单点料理可涨</small><b>${poss.filter(p => p.af === '可涨').length}</b> 店</div><div class="g"><small>单点酒水可涨</small><b>${poss.filter(p => p.ad === '可涨').length}</b> 店</div><div class="r"><small>单点偏贵</small><b>${poss.filter(p => p.af === '偏贵' || p.ad === '偏贵').length}</b> 店</div><div class="r"><small>T菜单没写价</small><b>${ours.filter(o => o.tmn && !o.tmp).length}</b> 页</div></div>`;
-  h += '<div class="chips">' + [['', '全部区域']].concat(areas.map(a => [a.a, a.a])).map(([k, n]) => `<button class="${k === tjArea ? 'on' : ''}" onclick="tjSetA(${jq(k)})">${esc(n)}</button>`).join('') + '</div>';
+  h += '<div class="chips">' + [['', '全部区域']].concat(chs.length ? [['__chain', '🏢 大型连锁']] : []).concat(areas.map(a => [a.a, a.a])).map(([k, n]) => `<button class="${k === tjArea ? 'on' : ''}" onclick="tjSetA(${jq(k)})">${esc(n)}</button>`).join('') + '</div>';
+  if (tjArea === '__chain') { paint(h + tjChain(chs, chg, meta.bk)); return; }
   const show = tjArea ? areas.filter(a => a.a === tjArea) : areas;
   show.forEach(ar => {
     const os = ours.filter(o => o.a === ar.a), pl = ar.plan || {};
