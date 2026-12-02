@@ -102,7 +102,7 @@ textarea{min-height:120px;resize:vertical}
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v43';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
+const APPV = 'kuaiji-v44';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
 // 11/19 自检：提需求「测试版 → 老板确认 → 正式版」流程跑通（这一行就是自检时上线的改动）
 const TEST = /\/test\//.test(location.pathname);
 const IN_KZ = /\/kongzhuo\//.test(location.pathname);   // 11/19 用户：「会计部跟运营部一样，不是 2 个网页」→ 空桌一览「🧾 会计」打开的是这份网页的副本 kongzhuo/kj.html（内容完全一样）   // 11/19 测试版（kuaiji/test/）：Claude 按需求改好先放这里，老板确认后才换成正式版   // 版本号：和 sw.js 的 V 一起改
@@ -889,7 +889,7 @@ async function gzDo(i, undo) {
 function renderGz() {
   const n = v => v == null ? '—' : Math.round(Number(v) || 0).toLocaleString('ja-JP');
   const ck = ok => ok == null ? '<span class="pill">还不能对</span>' : ok ? '<b style="color:var(--ok)">✅ 一致</b>' : '<b style="color:var(--bad)">⚠ 对不上</b>';
-  let h = `<div class="card"><div class="ct">💰 工资・社内对账</div><div class="note">按<b>付款月</b>对（例：10 月 26 日发的＝9 月份的工资）。电脑每天 <b>13:30</b> 重算。<br>① <b>每店现金工资</b>：「工资统计」表（G 盘 2026給料明細，10 月付的看「26.09」页）每店合计 ＝ KA 云端<b>现金出纳账</b>各店「给料」。<br>② <b>社内</b>：银行取现金・现金存银行・集团银行互转，残高新 ＝ 银行流水 ＝ 现金出纳账。<br>本部工资（社长・本部給料）不在这里对；工资合计（银行＋现金↔残高新）只在电脑上看。<br><b>闭环</b>：对不上的列在「要处理」，只在源头改（工资统计／出纳账／残高新），第二天重算对上了就<b>自动消失</b>；两边都对的（例：另外发的钱）签名写清楚。</div></div>`;
+  let h = `<div class="card"><div class="ct">💰 工资・社内对账</div><div class="note">按<b>付款月</b>对（例：10 月 26 日发的＝9 月份的工资）。电脑每天 <b>13:30</b> 重算。<br>① <b>每店现金工资</b>：「工资统计」表（G 盘 2026給料明細，10 月付的看「26.09」页）每店合计 ＝ <b>现金出纳账</b>各店「给料」＋店长・料理长・平社员奖金。<br>② <b>社内</b>：银行取现金・现金存银行・集团银行互转，残高新 ＝ 银行流水 ＝ 现金出纳账。<br>本部工资（社长・本部給料）不在这里对；工资合计（银行＋现金↔残高新）只在电脑上看。<br><b>闭环</b>：对不上的列在「要处理」，只在源头改（工资统计／出纳账／残高新），第二天重算对上了就<b>自动消失</b>；两边都对的（例：另外发的钱）签名写清楚。</div></div>`;
   if (!PT) return h + `<div class="card"><div class="note">${ptBusy ? '读取中…' : esc(ptErr || '还没有数据')}</div></div>`;
   if (ptErr) h += `<div class="miss">${esc(ptErr)}（显示的是上次读到的）</div>`;
   const rows = PT.rows || [], hs = rows.filter(x => x && x.k === 'gzh');
@@ -898,7 +898,11 @@ function renderGz() {
   if (ms.indexOf(gzM) < 0) gzM = ms[ms.length - 1];
   const hd = hs.find(x => x.ym === gzM), sn = rows.find(x => x && x.k === 'gzn' && x.ym === gzM), mo = Number(gzM.slice(5));
   const sts = rows.filter(x => x && x.k === 'gzs' && x.ym === gzM), cos = rows.filter(x => x && x.k === 'gzc' && x.ym === gzM);
-  if (ms.length > 1) h += `<div class="tabs" style="position:static;margin:0 0 6px;padding:0">${ms.map(m => `<button class="${m === gzM ? 'on' : ''}" onclick="gzPickM(${jq(m)})">${Number(m.slice(5))}月付款</button>`).join('')}</div>`;
+  // 12/02 用户：「选择月份可以点击用的。因为可以看10月或者11月」→ 按钮写清几月份的工资＋那个月还有几条要处理
+  if (ms.length > 1) h += `<div class="note" style="margin:0 2px 4px">点月份切换：</div><div class="tabs" style="position:static;margin:0 0 6px;padding:0">${ms.map(m => {
+    const k = rows.filter(x => x && x.k === 'gzi' && x.ym === m && !(PT.sg || {})[x.id]).length, pm = (Number(m.slice(5)) + 10) % 12 + 1;
+    return `<button class="${m === gzM ? 'on' : ''}" onclick="gzPickM(${jq(m)})">${Number(m.slice(5))}月付款<small>（${pm}月份工资）</small>${k ? ` <b style="color:var(--bad)">🔴${k}</b>` : ''}</button>`;
+  }).join('')}</div>`;
   h += `<div class="note" style="margin:2px 2px 6px">${esc(hd.at || '')} 算・${mo} 月付款</div>`;
   (hd.why || []).forEach(w => { h += `<div class="miss">⚠ ${esc(w)}</div>`; });
   // 11/25 用户：「我说的3个文档应该就可以闭环了」→ 对不上的每一条：证据＋去哪改；源头改好第二天就不再出现（自动消失），两边都对的签名写清楚（签名和积分对账共用 what=ptdo，编号 pt|gz|…）
