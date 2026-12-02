@@ -46,6 +46,7 @@ textarea{min-height:120px;resize:vertical}
 #keybox .btn{max-width:260px;margin:12px auto 0}
 
 /* 11/19 📋 事项汇报 */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal b{text-align:center;font-size:12px;color:var(--sub);font-weight:600;padding:2px 0}.cal button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 1px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;line-height:1.2;cursor:pointer}.cal button:disabled{opacity:.35;cursor:default}.cal button.on{background:var(--brand);border-color:var(--brand);color:#fff}.cal button.on .a,.cal button.on .m,.cal button.on .k{color:#fff}.cal button.td{border-color:var(--brand)}.cal .n{font-size:15px;font-weight:700}.cal .a{font-size:13px;font-weight:800;color:#d97706}.cal .k{font-size:12px;color:var(--ok)}.cal .m{font-size:11px;font-weight:600;color:var(--bad)}.cal .z{font-size:11px}.calnav{margin:0!important;width:auto!important;padding:7px 10px!important;font-size:13.5px!important}.calnav.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .seg2{display:flex;gap:6px;margin:0 0 6px}.seg2 button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px;font:inherit;font-weight:600}.seg2 button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.who button{padding:16px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;font-weight:700}
 .me{display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:15px}.me b{font-size:18px}.me a{color:var(--brand);cursor:pointer;font-size:13.5px}
@@ -101,7 +102,7 @@ textarea{min-height:120px;resize:vertical}
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v42';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
+const APPV = 'kuaiji-v43';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
 // 11/19 自检：提需求「测试版 → 老板确认 → 正式版」流程跑通（这一行就是自检时上线的改动）
 const TEST = /\/test\//.test(location.pathname);
 const IN_KZ = /\/kongzhuo\//.test(location.pathname);   // 11/19 用户：「会计部跟运营部一样，不是 2 个网页」→ 空桌一览「🧾 会计」打开的是这份网页的副本 kongzhuo/kj.html（内容完全一样）   // 11/19 测试版（kuaiji/test/）：Claude 按需求改好先放这里，老板确认后才换成正式版   // 版本号：和 sw.js 的 V 一起改
@@ -500,7 +501,7 @@ function renderCy() {
 const NH_KINDS = ['未发单据', '限店商品', '商品待确认', '供应商不明', '看不清', '店名不明', '非登记供应商', '合计对不上', '疑似重复'];
 const NH_TIP = { '未发单据': '这一天没发照片也没报「无」', '限店商品': '进了只许指定店订的商品', '商品待确认': '商品名・规格和供应商 Master 对不上（不等于违规）', '供应商不明': '照片看不出供应商', '看不清': '金额看不清／不是納品書', '店名不明': '对不上 31 家', '非登记供应商': '不在供应商名单（整月合计，没有日期）', '合计对不上': '明细加起来不等于合计', '疑似重复': '同一张单可能拍了两次' };
 function nhPick(d) {
-  const rows = (d && d.rows) || [], ok = new Set(NH_KINDS), is = rows.filter(x => x && x.t === 'is' && ok.has(x.kind)), sg = {};
+  const rows = (d && d.rows) || [], ok = new Set(NH_KINDS), is = rows.filter(x => x && (x.t === 'is' || x.t === 'nhp') && ok.has(x.kind)), sg = {};   // 12/02：nhp＝上个月的（月初换月后上个月的日子照样能看）
   const sub = rows.filter(x => x && x.t === 'sub'), nm = rows.filter(x => x && x.t === 'nm');
   is.forEach(x => { if (d.sg && d.sg[x.id]) sg[x.id] = d.sg[x.id]; });
   Object.keys(d.sg || {}).forEach(id => { if (/^kc\|\d{4}-\d{2}\|mon\|/.test(id)) sg[id] = d.sg[id]; });
@@ -508,7 +509,7 @@ function nhPick(d) {
   return { at: d.at || '', head: { ym: hd.ym || '', at: hd.at || '', ana: (hd.ana || []).filter(t => /^📷/.test(t)) }, is, sg, sub, nm };
 }
 let NH = (() => { try { return JSON.parse(LS.get('acnh', 'null')); } catch (e) { return null; } })(), nhBusy = false, nhErr = '', nhAt = 0, nhMsg = {};
-let nhSt = '', nhKd = '', nhS = 'open', nhLv = '', nhQ = '', nhN = 60, nhT = 0, nhD = '', nhV = LS.get('acnhv', 'list'), nhM = '';
+let nhSt = '', nhKd = '', nhS = 'open', nhLv = '', nhQ = '', nhN = 60, nhT = 0, nhD = '', nhV = LS.get('acnhv', 'list'), nhM = '', nhCM = '';
 async function loadNh(force) {
   if (nhBusy || (!force && Date.now() - nhAt < 20000)) return; nhBusy = true; nhAt = Date.now();
   try {
@@ -554,7 +555,7 @@ function nhSet(k, v) {
 function nhDay(step) {   // ‹ › 前一天・后一天（在有数据的日子里走）
   const ds = nhDays(); if (!ds.length) return;
   const i = ds.indexOf(nhD);
-  nhD = i < 0 ? ds[0] : (ds[i + step] || ds[i]); nhN = 60; render();
+  nhD = i < 0 ? ds[0] : (ds[i + step] || ds[i]); nhCM = nhD.slice(0, 7); nhN = 60; render();
 }
 function nhDays() { const s = new Set(); ((NH && NH.sub) || []).forEach(x => s.add(x.d)); ((NH && NH.is) || []).forEach(x => { if (x.d) s.add(x.d); }); return [...s].sort().reverse(); }
 function nhMore() { nhN += 100; render(); }
@@ -578,27 +579,65 @@ function renderNh() {
   h += '<button class="btn sub" onclick="loadNh(1)">🔄 重新读取</button>';
   return h;
 }
+// 11/30 用户：「当天的异常总结没有了，补好」→ 选了哪天（或全部日期＝本月）都出一段总结：几条・红黄・未处理，按类型、按店（点店名只看这家）
+function nhSum(all, sg, label) {
+  if (!all.length) return '';
+  const open = all.filter(x => !sg[x.id]), r = open.filter(x => x.lv === 'r').length;
+  const by = (L, f) => { const m = {}; L.forEach(x => [].concat(f(x)).forEach(k => { if (k) m[k] = (m[k] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const L = open.length ? open : all;
+  const kinds = by(L, x => x.kind), stores = by(L, x => [...new Set(nhStores(x))].map(n => n === '@多' ? '' : n));
+  return `<div class="card" style="overflow-wrap:anywhere;min-width:0"><div class="ct" style="font-size:15.5px">📊 ${esc(label)} 异常总结</div>`
+    + `<div style="font-size:14.5px;line-height:1.7">共 <b>${all.length}</b> 条，还没处理 <b>${open.length}</b> 条`
+    + (open.length ? `（🔴 <b style="color:var(--bad)">${r}</b>・🟡 <b style="color:#d97706">${open.length - r}</b>）` : '，<b style="color:var(--ok)">都处理完了</b>') + '。</div>'
+    + `<div style="font-size:14px;line-height:1.7;margin-top:4px"><b>${open.length ? '没处理的' : ''}按类型：</b>${kinds.map(([k, c]) => `<a onclick="nhSet('Kd',${jq(k)})" style="cursor:pointer;color:var(--brand)">${esc(k)} ${c}</a>`).join('、')}</div>`
+    + (stores.length ? `<div style="font-size:14px;line-height:1.7;margin-top:2px"><b>按店：</b>${stores.slice(0, 12).map(([n, c]) => `<a onclick="nhSet('St',${jq(n)})" style="cursor:pointer;color:var(--brand)">${esc(n)} ${c}</a>`).join('、')}${stores.length > 12 ? `…等 ${stores.length} 家` : ''}</div>` : '')
+    + '<div class="note" style="margin-top:4px">点类型或店名，下面只看那些。</div></div>';
+}
 function renderNhList() {
   let h = '';
   const sg = NH.sg || {}, hd = NH.head || {}, subs = NH.sub || [], days = nhDays();
   if (nhD && !days.includes(nhD)) nhD = '';
-  const all = (NH.is || []).filter(x => !nhD || x.d === nhD);
+  // 12/02：云端带上个月（nhp）→「全部日期」＝月历现在显示的那个月；没日期的整月项（非登记供应商等）算它自己的月
+  const mons = [...new Set(days.map(d => d.slice(0, 7)).concat(hd.ym ? [hd.ym] : []))].sort();
+  if (nhD) nhCM = nhD.slice(0, 7);
+  if (!nhCM || !mons.includes(nhCM)) nhCM = mons.includes(hd.ym) ? hd.ym : (mons[mons.length - 1] || '');
+  const monOf = x => x.d ? x.d.slice(0, 7) : (x.ym || hd.ym), inView = x => nhD ? x.d === nhD : monOf(x) === nhCM;
+  const all = (NH.is || []).filter(inView);
   h += `<div class="note" style="margin:2px 2px 6px">${esc(hd.ym || '')} 月・电脑 ${esc(hd.at || NH.at || '')} 上传${nhBusy ? '・读取中…' : ''}</div>`;
   // 📅 选日期：全部日期／某一天（‹ › 前后一天）
   const subOf = d => subs.find(s => s.d === d), cntOf = d => (NH.is || []).filter(x => x.d === d && !sg[x.id]).length;
-  h += '<div class="card fm" style="padding-top:6px"><label>📅 日期</label><div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center">'
-    + `<button class="btn sub" style="margin:4px 0 0;width:auto;padding:10px 14px" onclick="nhDay(1)">‹</button>`
-    + '<select style="max-width:100%" onchange="nhSet(\'D\',this.value)"><option value="">全部日期</option>'
-    + days.map(d => { const s = subOf(d); return `<option value="${esc(d)}"${d === nhD ? ' selected' : ''}>${esc(nhMD(d))}${s ? ` 未发${s.miss.length}` : ''}${cntOf(d) ? ` 异常${cntOf(d)}` : ''}</option>`; }).join('') + '</select>'
-    + `<button class="btn sub" style="margin:4px 0 0;width:auto;padding:10px 14px" onclick="nhDay(-1)">›</button></div>`
-    + (nhD ? '<div class="note">只看这一天的单据和提交（「非登记供应商」等整月合计的没有日期，要选「全部日期」看）。</div>' : '') + '</div>';
+  // 11/30 用户：「像日历一样的选择，然后也在日历上面显示那天有几条异常」→ 月历格子：日子＋未处理异常数＋没发单据店数，点一天看那天，再点一次回到全部日期
+  const totOf = d => (NH.is || []).filter(x => x.d === d).length;
+  const mi = mons.indexOf(nhCM), [cy, cm] = (nhCM || '2000-01').split('-').map(Number);
+  const first = (new Date(cy, cm - 1, 1).getDay() + 6) % 7, last = new Date(cy, cm, 0).getDate();
+  const td = new Date(), today = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`;
+  let cal = '<div class="cal">' + ['一', '二', '三', '四', '五', '六', '日'].map(w => `<b>${w}</b>`).join('') + '<i></i>'.repeat(first);
+  for (let i = 1; i <= last; i++) {
+    const d = `${nhCM}-${String(i).padStart(2, '0')}`, s = subOf(d), c = cntOf(d), t = totOf(d), has = days.includes(d);
+    cal += `<button class="${d === nhD ? 'on' : ''}${d === today ? ' td' : ''}"${has ? ` onclick="nhSet('D',${jq(d === nhD ? '' : d)})"` : ' disabled'}>`
+      + `<span class="n">${i}</span>`
+      + (c ? `<span class="a">${c}</span>` : (t ? '<span class="k">✓</span>' : '<span class="z">&nbsp;</span>'))
+      + (s && s.miss.length ? `<span class="m">未${s.miss.length}</span>` : '<span class="z">&nbsp;</span>') + '</button>';
+  }
+  cal += '</div>';
+  h += '<div class="card fm" style="padding-top:6px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
+    + `<label style="flex:1;margin:0">📅 ${esc(nhCM.replace('-', ' 年 '))} 月</label>`
+    + (mons.length > 1 ? `<button class="btn sub calnav"${mi > 0 ? ` onclick="nhCM=${jq(mons[mi - 1] || '')};nhD='';render()"` : ' disabled'}>‹ 上月</button><button class="btn sub calnav"${mi < mons.length - 1 ? ` onclick="nhCM=${jq(mons[mi + 1] || '')};nhD='';render()"` : ' disabled'}>下月 ›</button>` : '')
+    + `<button class="btn sub calnav${nhD ? '' : ' on'}" onclick="nhSet('D','')">全部日期</button></div>`
+    + cal
+    + '<div class="note" style="margin-top:6px">格子里：<b style="color:#d97706">橙色数字</b>＝这天还没处理的异常条数（✓＝都处理了）；<b style="color:var(--bad)">未N</b>＝这天 N 家没发单据。点一天只看那天，再点一次回到全部日期。</div>'
+    + (nhD ? `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;margin-top:6px"><button class="btn sub calnav" onclick="nhDay(1)">‹ 前一天</button><div style="text-align:center;font-weight:700">${esc(nhMD(nhD))}</div><button class="btn sub calnav" onclick="nhDay(-1)">后一天 ›</button></div>`
+      + '<div class="note">只看这一天的单据和提交（「非登记供应商」等整月合计的没有日期，要选「全部日期」看）。</div>' : '') + '</div>';
   if (nhD) {
     const s = subOf(nhD);
-    h += s ? `<div class="miss" style="font-weight:600">${esc(nhSubLine(s))}</div>` : `<div class="note" style="margin:2px">${esc(nhMD(nhD))} 没有 31 家提交检查（11/26 起才查），下面是这一天单据上查出来的异常。</div>`;
+    const lastSub = subs.map(x => x.d).sort().pop() || '';
+    h += s ? `<div class="miss" style="font-weight:600">${esc(nhSubLine(s))}</div>`
+      : `<div class="note" style="margin:2px">${esc(nhMD(nhD))} ${nhD > lastSub ? '有没有发单据，第二天 12:15 才查（查完这里会显示 31 家提交）' : '没有 31 家提交检查（11/26 起才查）'}。</div>`;
   } else (hd.ana || []).forEach(t => { h += `<div class="miss" style="font-weight:600">${esc(t)}</div>`; });
+  h += nhSum(all, sg, nhD ? nhMD(nhD) : nhCM.replace('-', ' 年 ') + ' 月');
   const open = all.filter(x => !sg[x.id]), nr = open.filter(x => x.lv === 'r').length;
   h += `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div class="r"><b>${nr}</b><small>🔴 未处理</small></div><div><b style="color:#d97706">${open.length - nr}</b><small>🟡 未处理</small></div><div><b style="color:var(--ok)">${all.length - open.length}</b><small>✅ 已处理</small></div></div>`;
-  const pr = (NH.is || []).map((x, i) => [x, i]).filter(([x]) => !nhD || x.d === nhD), stOk = x => !nhSt || nhStores(x).includes(nhSt);
+  const pr = (NH.is || []).map((x, i) => [x, i]).filter(([x]) => inView(x)), stOk = x => !nhSt || nhStores(x).includes(nhSt);
   const q = nhQ.trim().toLowerCase(), hit = x => !q || [x.store, x.kind, x.title, x.why, x.fix, x.d, (sg[x.id] || []).join(' ')].join(' ').toLowerCase().includes(q);
   const base = pr.filter(([x]) => (nhS === 'all' || (nhS === 'done') === !!sg[x.id]) && (!nhLv || x.lv === nhLv) && hit(x));
   const kc = {}, sc = {};
