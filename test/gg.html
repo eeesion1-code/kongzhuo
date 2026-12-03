@@ -987,6 +987,7 @@ let s16M = LS.get('ggS16M', ''), s16V = LS.get('ggS16V', 'gp');
 const S16_SHOP = (() => { const o = {}; Object.values(YK_SHOP).forEach(v => { if (v[2] && !o[v[2]]) o[v[2]] = v; }); return Object.keys(o).map(Number).sort((a, b) => a - b).map(n => o[n]); })();
 function s16Set(k, v) { if (k === 'm') { s16M = v; LS.set('ggS16M', v); } else { s16V = v; LS.set('ggS16V', v); } render(); }
 function s16Cell(x, cls) {
+  if (x === null) return `<td class="${cls || ''} z" title="那天这家电脑没读全，不算进合计">—</td>`;
   const g = (x && x[0]) || 0, p = (x && x[1]) || 0, z = !g && !p ? ' z' : '';
   const t = s16V === 'p' ? p : s16V === 'g' ? g : `${g}<small>组</small> ${p}<small>人</small>`;
   return `<td class="${cls || ''}${z}">${t}</td>`;
@@ -1022,7 +1023,7 @@ function renderS16() {
     return `<tr>${lab}${s16Cell(tot(o.s), 't')}${nos.map(n => s16Cell((o.s || {})[n])).join('')}</tr>`;
   }).join('');
   t += `<tr class="sum"><td>${mo} 月合计</td>${s16Cell(MT, 't')}${nos.map(n => s16Cell(MS[n])).join('')}</tr>`;
-  t += '</table></div><div class="note">左右滑看各店（日子那一列固定）。周六蓝字、周日红字。「快照时刻」＝电脑那天 16 点前后读 レストランボード 的时间；「没读到」＝那天 16 点前后电脑没读到，不算进合计。'
+  t += '</table></div><div class="note">左右滑看各店（日子那一列固定）。周六蓝字、周日红字。「快照时刻」＝电脑那天 16 点前后读 レストランボード 的时间；「没读到」＝那天 16 点前后电脑没读到；某家店是「—」＝那天电脑没读全这家（11/20 以前常见），都不算进合计。'
     + (row.at ? '最后算：' + esc(row.at) : '') + '</div></div>';
   paint(h + t);
 }
