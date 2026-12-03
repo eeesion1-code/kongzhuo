@@ -215,6 +215,8 @@ button,.hd,.mini,.tile,.svd,.chip{touch-action:manipulation}
 .big{text-align:right;white-space:nowrap;line-height:1.1}
 .big b{font-size:28px;font-variant-numeric:tabular-nums}
 .big small{display:block;font-size:12px;color:var(--sub)}
+.big .pwlv{display:block;font-size:15px;font-weight:700;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.big .pwst{display:block;font-size:12px;color:var(--sub);margin-top:2px}.big .pwst b{font-size:13px;color:var(--ink)}
 .g{color:var(--free)} .m{color:var(--remind)} .rr{color:var(--over)}
 .pwp{font-size:17px;font-weight:700}.pwp b{font-size:19px}   /* 11/25 繁忙日排位：预约组数・人数放大，20 人以下红・以上绿（用户要求） */
 .seg{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--usedBg);margin-top:8px}
@@ -657,7 +659,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v203';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v204';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1270,7 +1272,7 @@ function pwView() {
   else if (!list.length) h += pwDate < td && !rows.some(r => r.date === pwDate) ? '<div id="msg">这一天没有排位读数（排位检查 11/13 起才开始读，中间有几天没读）；上面「全店时段总预约」是预约台账的整天总数</div>' : '<div id="msg">这一天没有符合的店（或还没有预约）</div>';
   else if (pwDate < td) h += '<div class="svnote">以前的日子：各店是那天开店前（17:00 以前）最后一次读到的排位（多半是 16:00 那次；之后才订的・直接来店的不在里面，所以组数比上面「全店时段总预约」少），只看不改。</div>';
   h += '<div class="grid">' + list.map(pwCard).join('') + '</div>';
-  h += '<div class="foot">排位率＝已经指定桌号的预约组数 ÷ 全部预约组数（90% 以上算排好）。最大＝各店座位表格（11/13 股东发的）：席位数＝最多几组、人数＝最多几人（坐一轮；2 回转可以再多接）。<br>点店名看还没排的预约和「建议排法」——是程序按桌子大小、2 回转叠在同一张桌自动算的参考，请店长在 レストランボード 里自己确认后排桌。列表里没有的店＝那天还没有预约，或店名还没对上。</div>';
+  h += '<div class="foot">排位率＝已经指定桌号的预约组数 ÷ 全部预约组数（90% 以上算排好）。最大＝各店座位表格（11/13 股东发的）：席位数＝最多几组、人数＝最多几人（坐一轮；2 回转可以再多接）。<br>' + (pwDate === td ? `今天各店右上：${D.owner ? '实时营业额（含税，和首页同一次刷新）・' : ''}现在在班的社员・小时工人数（指纹打卡后台，${esc(D.staffAt || '还没读到')} 读；打了上班卡还没打下班卡＝在班；⚠＝考勤机没连上，人数可能不准）。<br>` : '') + '点店名看还没排的预约和「建议排法」——是程序按桌子大小、2 回转叠在同一张桌自动算的参考，请店长在 レストランボード 里自己确认后排桌。列表里没有的店＝那天还没有预约，或店名还没对上。</div>';
   return h;
 }
 // 11/19 用户：「店铺的 1-31 编号全部编辑进去」→ 按「全部店」的顺序（地区五十音、同地区按表格顺序）编 1〜31；立川两台收银算 1 家＝23；三幸園（コーズ经营，集团外）不编号。
@@ -1308,8 +1310,18 @@ function pwCard(x) {
         <div class="area"><span class="pwp ${(r.people || 0) < 20 ? 'rr' : 'g'}">预约 <b>${r.groups}</b> 组 <b>${r.people}</b> 人</span> ${capTxt}</div>
         <div class="area">${r.fin ? '<span>事后读的，看不到当时排位</span>' : un ? '<span class="rr">没排桌 ' + un + ' 组</span>' : '<span class="g">全部排好</span>'}</div>
         ${bd.length ? '<div class="badges">' + bd.join('') + '</div>' : ''}</div>
-      <div class="big">${r.fin ? '<b>—</b><small>排位</small>' : `<b class="${pwRateCls(r.rate || 0)}">${r.rate || 0}</b><small>% 已排</small>`}</div>
+      <div class="big">${r.fin ? '<b>—</b><small>排位</small>' : `<b class="${pwRateCls(r.rate || 0)}">${r.rate || 0}</b><small>% 已排</small>`}${pwLive(r, s)}</div>
     </div>${body}</div>`;
+}
+// 12/3 用户：「刷新营业额的时候，实时的营业额也在繁忙排位子的这个位置显示营业额，和下一行有社员上班人数和小时工上班人数」
+//   只在今天：第一行＝这家店今天的实时营业额（含税，只有老板密码时后台才给 s.sales）；第二行＝现在在班的社员・小时工（指纹打卡，电脑 上班人数.py 每轮写）
+function pwLive(r, s) {
+  if (!s || r.date !== pwTodayStr()) return '';
+  let h = D.owner && s.sales ? `<span class="pwlv">${esc(s.sales)}</span>` : '';
+  const t = s.staff;
+  if (t && (t.sy !== '' || t.xs !== '')) h += `<span class="pwst" title="${esc(t.note)}">社员 <b>${esc(t.sy)}</b>・小时工 <b>${esc(t.xs)}</b>${/考勤机没连上/.test(t.note) ? ' ⚠' : ''}</span>`;
+  else if (t && t.note) h += `<span class="pwst">${esc(t.note.split('；')[0])}</span>`;
+  return h;
 }
 function pwToggle(id) { pwOpen.has(id) ? pwOpen.delete(id) : pwOpen.add(id); render(); }
 
