@@ -115,6 +115,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 .tjbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint)}
 .tjt td,.tjt th{font-size:13px;padding:6px 3px}.tjt tr.tjme td{background:var(--warnBg)}.tjt tr{cursor:pointer}
 .tjc{font-size:12.5px;color:var(--sub);background:var(--soft);border-radius:8px;padding:6px 8px;margin:4px 0;white-space:normal;text-align:left}
+/* 12/3 G5 「T榜价格电脑端是竖长的。变框」：电脑宽屏时 T榜价格 页面变宽，各区域卡片排成几列 */
+@media (min-width:1000px){body.tjw main,body.tjw .top{max-width:1500px}body.tjw .tjg{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:0 14px;align-items:start}body.tjw .kp{grid-template-columns:repeat(4,1fr)}body.tjw .tabs{grid-template-columns:repeat(4,1fr)}body.tjw .tabs button:last-child:nth-child(odd){grid-column:auto}}
 </style>
 </head>
 <body>
@@ -774,6 +776,7 @@ function renderTj() {
   h += '<div class="chips">' + [['', '全部区域']].concat(chs.length ? [['__chain', '🏢 大型连锁']] : []).concat(areas.map(a => [a.a, a.a])).map(([k, n]) => `<button class="${k === tjArea ? 'on' : ''}" onclick="tjSetA(${jq(k)})">${esc(n)}</button>`).join('') + '</div>';
   if (tjArea === '__chain') { paint(h + tjChain(chs, chg, meta.bk)); return; }
   const show = tjArea ? areas.filter(a => a.a === tjArea) : areas;
+  h += '<div class="tjg">';
   show.forEach(ar => {
     const os = ours.filter(o => o.a === ar.a), pl = ar.plan || {};
     h += `<div class="card"><div class="ct">📍 ${esc(ar.a)}　<small style="font-weight:400;color:var(--sub)">自家 ${ar.ours} 家，在 TOP20 ${ar.in20} 家</small></div>`
@@ -792,6 +795,7 @@ function renderTj() {
     } else h += `<div class="note" style="margin-top:6px"><a class="undo" style="margin:0" onclick="tjSetA(${jq(ar.a)})">看 ${esc(ar.a)} TOP20 明细 ›</a></div>`;
     h += '</div>';
   });
+  h += '</div>';
   if ((meta.bad || []).length) h += `<details><summary>⚠ 读不到的网页（${meta.bad.length}）</summary><div class="note">${meta.bad.map(esc).join('<br>')}</div></details>`;
   paint(h);
 }
@@ -945,6 +949,7 @@ function ykRange(rg, td) {
 }
 
 function render() {
+  document.body.classList.toggle('tjw', !!K && tab === 'tj');
   if (!K) return showKey('');
   $('back').style.display = (NS || WC) && (NS || WC).role !== 'gg' ? '' : 'none';   // 广告预约部密码只看这一页，不显示「‹ 空桌一览」
   if (tab === 'tj') return renderTj();
