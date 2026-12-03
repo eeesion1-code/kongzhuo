@@ -116,7 +116,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 .tjt td,.tjt th{font-size:13px;padding:6px 3px}.tjt tr.tjme td{background:var(--warnBg)}.tjt tr{cursor:pointer}
 .tjc{font-size:12.5px;color:var(--sub);background:var(--soft);border-radius:8px;padding:6px 8px;margin:4px 0;white-space:normal;text-align:left}
 /* 12/3 G5 「T榜价格电脑端是竖长的。变框」：电脑宽屏时 T榜价格 页面变宽，各区域卡片排成几列 */
-@media (min-width:1000px){body.tjw main,body.tjw .top{max-width:1500px}body.tjw .tjg{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:0 14px;align-items:start}body.tjw .kp{grid-template-columns:repeat(4,1fr)}body.tjw .tabs{grid-template-columns:repeat(4,1fr)}body.tjw .tabs button:last-child:nth-child(odd){grid-column:auto}}
+/* 12/3 G5 补充「无端取消和每日上报，网页检查各店预约也变成适应电脑版本和手机版本的宽度」：除了提需求，各页电脑宽屏都变宽（900px 起），卡片排成几列；手机不变 */
+@media (min-width:900px){body.wide main,body.wide .top{max-width:1500px}body.wide .tjg,body.wide .cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:0 14px;align-items:start}body.wide .kp{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}body.wide .kp .w{grid-column:auto}body.wide .tabs{grid-template-columns:repeat(6,1fr)}body.wide .tabs button:last-child:nth-child(odd){grid-column:auto}body.wide .ykcal{max-width:640px}body.wide .cgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 </style>
 </head>
 <body>
@@ -346,14 +347,14 @@ function renderChk() {
     return `<div class="cg ${c}"><b>No.${esc(o['店No'])}</b> ${esc(String(o['店']).replace(/^(まとめ[ｘx×]?|まとめX)/, '').slice(0, 9))}<br><small>${esc(o['结果'])}</small></div>`; }).join('') + '</div>';
   const todo = rows.filter(o => CHK_BAD(o['结果']));
   h += `<div class="me">✍ 签名用的名字<input id="cwho" placeholder="例：预约中心 王" maxlength="20" value="${esc(LS.get('ggWho', ''))}"></div>`;
-  h += `<div class="sec">⚠ 异常（${todo.length}）</div>` + (todo.length ? todo.map(o => {
+  h += `<div class="sec">⚠ 异常（${todo.length}）</div>` + (todo.length ? '<div class="cl">' + todo.map(o => {
     const id = o['编号'], m = msgs[id], done = !!o['处理・谁'];
     return `<div class="case ${done ? 'done' : 'todo'}"><div class="h">No.${esc(o['店No'])} ${esc(o['店'])}　<span class="${o['结果'] === '未报' ? 'no' : 'wt'}">${esc(o['结果'])}</span></div>`
       + (o['说明'] ? `<div class="m">${esc(o['说明'])}</div>` : '') + (o['Slack链接'] ? `<div class="m"><a href="${esc(o['Slack链接'])}" target="_blank" style="color:var(--brand)">Slack 原文</a></div>` : '')
       + '<div class="step">' + (done ? `<span class="ok">✓ 已处理</span>　${esc(o['处理・谁'])}　<small>${esc(o['处理・时间'].slice(5))}</small><div class="note">怎么处理：${esc(o['怎么处理'])}</div><a class="undo" onclick="chkAct(${jq(id)},'&act=chkundo','已撤销')">撤销</a>`
         : `<div class="row2"><input id="ch_${esc(id)}" placeholder="怎么处理的（必填，例：已提醒店长补报）" maxlength="200"><button class="go" onclick="chkSign(${jq(id)})">✍ 签名</button></div>`) + '</div>'
       + (m ? `<div class="msg ${m[0]}">${esc(m[1])}</div>` : '') + '</div>';
-  }).join('') : '<div class="note">这天没有异常。</div>');
+  }).join('') + '</div>' : '<div class="note">这天没有异常。</div>');
   h += `<div class="note" style="margin-top:10px">检查时间：${esc((rows[0] || {})['检查时间'] || '')}。No.12 大宮 群里还没有账号，先算未报。</div>`;
   paint(h);
 }
@@ -532,18 +533,19 @@ function renderWc() {
   h += '<div class="chips">' + ['', ...WCF].filter(x => !x || x === wcField || pa.some(o => wcTodo(o) && o['项目'] === x)).map(x => { const n = pa.filter(o => wcTodo(o) && (!x || o['项目'] === x)).length;
     return `<button class="${x === wcField ? 'on' : ''}" onclick="wcSetField(${jq(x)})">${x || '全部'}${n ? ' ' + n : ''}</button>`; }).join('') + '</div>';
   h += `<div class="me">✍ 签名用的名字<input id="who" placeholder="例：广告部 李" maxlength="20" value="${esc(LS.get('ggWho', ''))}"></div>`;
-  h += `<div class="sec">🔴 要更改（${todo.length} 项）</div>` + (todo.length ? groupBy(todo).map(l => wcStore(l, 'todo')).join('') : '<div class="note">没有要改的。</div>');
-  h += `<div class="sec">🟡 已签名「已更改完成」，等下次检查确认（${wait.length}）</div>` + (wait.length ? groupBy(wait).map(l => wcStore(l, 'wait')).join('') : '<div class="note">没有。</div>');
-  if (apply.length) h += `<div class="sec">🟠 已申请修改，等网站审核（${apply.length}）</div><div class="note" style="margin:0 4px 6px">签名说明写了「申请中」的。网站审核通过、下次检查一致了会自动进 🟢；还不一样也不变红。</div>` + groupBy(apply).map(l => wcStore(l, 'wait')).join('');
+  const wcList = (list, mode) => '<div class="cl">' + groupBy(list).map(l => wcStore(l, mode)).join('') + '</div>';   // 12/3 G5：电脑宽屏一家店一格，排成几列
+  h += `<div class="sec">🔴 要更改（${todo.length} 项）</div>` + (todo.length ? wcList(todo, 'todo') : '<div class="note">没有要改的。</div>');
+  h += `<div class="sec">🟡 已签名「已更改完成」，等下次检查确认（${wait.length}）</div>` + (wait.length ? wcList(wait, 'wait') : '<div class="note">没有。</div>');
+  if (apply.length) h += `<div class="sec">🟠 已申请修改，等网站审核（${apply.length}）</div><div class="note" style="margin:0 4px 6px">签名说明写了「申请中」的。网站审核通过、下次检查一致了会自动进 🟢；还不一样也不变红。</div>` + wcList(apply, 'wait');
   // 🟢 改好了：一行一项（店・项目・谁签的・哪次检查确认一致），点店名展开看各平台的值
-  h += `<div class="sec">🟢 改好了（签名后检查确认一致）（${fixed.length}）</div>` + (fixed.length ? groupBy(fixed).map(l => { const k = 'fx|' + l[0]['店名'];
+  h += `<div class="sec">🟢 改好了（签名后检查确认一致）（${fixed.length}）</div>` + (fixed.length ? '<div class="cl">' + groupBy(fixed).map(l => { const k = 'fx|' + l[0]['店名'];
     return `<div class="case wcs done"><div class="h" onclick="wcTogStore(${jq(k)})" style="cursor:pointer">✓ ${esc(l[0]['店名'])}　<small style="color:var(--sub);font-weight:400">${esc(l[0]['店区'])}・${l.length} 项 ${wcOpen.has(k) ? '▲' : '▼'}</small></div>`
       + (wcOpen.has(k) ? l.map(o => wcItem(o, 'done')).join('') : l.map(o => { const cn = o['项目'] === '套餐' ? ((Object.values(o.vals).find(v => v && v.v) || {}).v || '') : '';
-        return `<div class="fx"><b>${esc(o['项目'])}</b>${cn ? `「${esc(cn.length > 24 ? cn.slice(0, 24) + '…' : cn)}」` : ''}<span>${esc(o['签名・谁'])} ${esc((o['签名・时间'] || '').slice(5))} 签 → ${esc(((o['复查'] || '').match(/（(\d\d-\d\d \d\d:\d\d)/) || [])[1] || '')} 检查一致</span></div>`; }).join('')) + '</div>'; }).join('') : '<div class="note">还没有。签名后下次检查各平台一致了，会显示在这里。</div>');
-  if (gone.length) h += `<details><summary>⚪ 签过名、这次检查找不到的项（${gone.length}）</summary><div class="note" style="margin:0 4px 6px">一般是套餐名改了或删掉了（改名后会变成新的一项重新比）。保留 7 天。</div>${groupBy(gone).map(l => wcStore(l, 'done')).join('')}</details>`;
+        return `<div class="fx"><b>${esc(o['项目'])}</b>${cn ? `「${esc(cn.length > 24 ? cn.slice(0, 24) + '…' : cn)}」` : ''}<span>${esc(o['签名・谁'])} ${esc((o['签名・时间'] || '').slice(5))} 签 → ${esc(((o['复查'] || '').match(/（(\d\d-\d\d \d\d:\d\d)/) || [])[1] || '')} 检查一致</span></div>`; }).join('')) + '</div>'; }).join('') + '</div>' : '<div class="note">还没有。签名后下次检查各平台一致了，会显示在这里。</div>');
+  if (gone.length) h += `<details><summary>⚪ 签过名、这次检查找不到的项（${gone.length}）</summary><div class="note" style="margin:0 4px 6px">一般是套餐名改了或删掉了（改名后会变成新的一项重新比）。保留 7 天。</div>${wcList(gone, 'done')}</details>`;
   const skip = f.filter(wcSkip);
-  if (skip.length) h += `<details><summary>🔵 确认不用改（${skip.length}）</summary><div class="note" style="margin:0 4px 6px">按「不用改」签的，和说明写「正确不予修改／无需修改」的。</div>${groupBy(skip).map(l => wcStore(l, 'done')).join('')}</details>`;
-  if (fail.length) h += `<div class="sec">⚠ 这次读不到的网页（${fail.length} 家）</div>` + groupBy(fail).map(l => wcStore(l, 'done')).join('');
+  if (skip.length) h += `<details><summary>🔵 确认不用改（${skip.length}）</summary><div class="note" style="margin:0 4px 6px">按「不用改」签的，和说明写「正确不予修改／无需修改」的。</div>${wcList(skip, 'done')}</details>`;
+  if (fail.length) h += `<div class="sec">⚠ 这次读不到的网页（${fail.length} 家）</div>` + wcList(fail, 'done');
   h += `<details><summary>✅ 全部一致的店（${okStores.length} 家）</summary><div class="note" style="margin:0 4px 8px">${okStores.map(esc).join('、') || '没有'}</div></details>`;
   if (NS && NS.role === 'gg') h += '<div class="foot"><a onclick="changeKey()">🔑 换密码</a></div>';
   paint(h);
@@ -563,10 +565,27 @@ async function loadXq() {
   xqBusy = true; if (tab === 'xq') render();
   try {
     const d = await api('&what=acreq&app=gg');
-    if (d && d.rows && d.app === 'gg') { XQ = d; xqErr = ''; LS.set('ggxq', JSON.stringify(d)); }
+    if (d && d.rows && d.app === 'gg') { XQ = d; xqErr = ''; LS.set('ggxq', JSON.stringify(d)); upNotice(d.rows, 'ggUpSeen', () => setTab('xq')); }
     else xqErr = d && d.error === 'device' ? '这台设备还没登记' : d && d.error === 'owner' ? '这个密码不能提需求' : d && d.rows ? '后台还没更新' : '读不到（' + ((d && d.error) || '') + '）';
   } catch (e) { xqErr = '读不到（' + e.message + '）'; }
   xqBusy = false; if (tab === 'xq') render();
+}
+/* 12/3 用户：「上线时候他们会有什么提醒他们是上线了？」「加，四个部门都加」（G6）→ 部门提的需求 3 天内刚上线、这台手机还没看过：
+   底部出一条「🎉 新功能已上线」，点文字去「💡 提需求」、点 ✕ 关掉，看过的记在手机里（ggUpSeen）不再提醒。对话（【对话】）不算。和会计部 K5 同一个函数。 */
+function upNotice(rows, key, open) {
+  let seen = [];
+  try { seen = JSON.parse(LS.get(key, '[]')) || []; } catch (e) { seen = []; }
+  const ts = r => Date.parse(String(r.up || r.t || '').replace(/\//g, '-').replace(' ', 'T') + ':00+09:00') || 0;
+  const fresh = (rows || []).filter(r => r.st === '已上线' && String(r.v || '').indexOf('【对话】') !== 0 && seen.indexOf(r.id) < 0 && Date.now() - ts(r) < 3 * 864e5);
+  let el = document.getElementById('upban');
+  if (!fresh.length) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'upban'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:16px;z-index:60;max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center;padding:12px 14px;border-radius:14px;background:#16a34a;color:#fff;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+  const txt = fresh.map(r => r.id + ' ' + String(r.v || '').replace(/^【[^】]*】/, '').split('\n')[0].slice(0, 30)).join('；');
+  el.innerHTML = `<span style="flex:1;cursor:pointer">🎉 新功能已上线：${esc(txt)}</span><b style="cursor:pointer;padding:0 6px;font-size:18px">✕</b>`;
+  const done = () => { LS.set(key, JSON.stringify(seen.concat(fresh.map(r => r.id)).slice(-200))); el.remove(); };
+  el.firstChild.onclick = () => { done(); open(); };
+  el.lastChild.onclick = done;
 }
 function xqWho() {
   const w = (($('xqw') || {}).value || LS.get('ggWho', '')).trim(), dp = (($('xqd') || {}).value || LS.get('ggDept', '')).trim();
@@ -905,7 +924,7 @@ function renderYk() {
     + (CP ? `<div class="note">全部店最多 <b>${CT}</b> 桌 <b>${CP}</b> 位（坐一轮）　已订人数占 <b>${F}%</b>　还空约 <b>${Math.max(0, CT - TG)}</b> 桌 <b>${Math.max(0, CP - TP)}</b> 位</div>` : '')
     + (c ? cm('全店时段总预约（预约台账）', c.cur) + cm('上周同星期', c.lw) + cm('去年同星期', c.ly) : '') + '</div>';
   h += `<div class="card" style="padding:8px 12px"><input id="ykq" value="${esc(ykQ)}" oninput="ykQ=this.value;clearTimeout(window._ykT);window._ykT=setTimeout(()=>{render();const e=$('ykq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)" placeholder="🔍 搜店名・地区"></div>`;
-  h += `<div class="note" style="margin:0 4px">${L.length} 家，预约人数多→少（立川两台收银算 1 家）。点卡片看还没排桌的预约。</div>` + L.map(x => ykCard(x)).join('');
+  h += `<div class="note" style="margin:0 4px">${L.length} 家，预约人数多→少（立川两台收银算 1 家）。点卡片看还没排桌的预约。</div><div class="cl">` + L.map(x => ykCard(x)).join('') + '</div>';
   paint(h);
 }
 function ykCard(x) {
@@ -949,7 +968,7 @@ function ykRange(rg, td) {
 }
 
 function render() {
-  document.body.classList.toggle('tjw', !!K && tab === 'tj');
+  document.body.classList.toggle('wide', !!K && tab !== 'xq');
   if (!K) return showKey('');
   $('back').style.display = (NS || WC) && (NS || WC).role !== 'gg' ? '' : 'none';   // 广告预约部密码只看这一页，不显示「‹ 空桌一览」
   if (tab === 'tj') return renderTj();
@@ -995,10 +1014,10 @@ function render() {
       + `<br>会计 ${esc(o['到账・谁'])} ${esc(String(o['到账・时间']).slice(5))}：${esc(ngWhy(o))}　<a onclick="var e=document.getElementById(${jq('case_' + o['编号'])});e&&e.scrollIntoView({behavior:'smooth',block:'start'})">去处理 ↓</a></div>`).join('') + '</div>';
   const wait = all.filter(o => stOf(o) === 'wait').sort((a, b) => (b['预约日'] + b['时间']).localeCompare(a['预约日'] + a['时间']));
   h += `<div class="me">✍ 签名用的名字<input id="who" placeholder="例：预约中心 王" maxlength="20" value="${esc(LS.get('ggWho', ''))}"></div>`;
-  h += `<div class="sec">🔴 预约中心要处理（${todo.length}${urg.length ? '，其中 🚨 紧急 ' + urg.length : ''}）</div>` + (todo.length ? todo.map(caseCard).join('') : '<div class="note">都处理完了。</div>');
-  h += `<div class="sec">🟡 等会计部确认到账（${wait.length}）</div>` + (wait.length ? wait.map(caseCard).join('') : '<div class="note">没有。</div>');
+  h += `<div class="sec">🔴 预约中心要处理（${todo.length}${urg.length ? '，其中 🚨 紧急 ' + urg.length : ''}）</div>` + (todo.length ? '<div class="cl">' + todo.map(caseCard).join('') + '</div>' : '<div class="note">都处理完了。</div>');
+  h += `<div class="sec">🟡 等会计部确认到账（${wait.length}）</div>` + (wait.length ? '<div class="cl">' + wait.map(caseCard).join('') + '</div>' : '<div class="note">没有。</div>');
   const done = ms.filter(o => stOf(o) === 'done');
-  h += `<details><summary>🟢 ${esc(PL)} 已完成（${done.length}）</summary>${done.map(caseCard).join('') || '<div class="note">没有。</div>'}</details>`;
+  h += `<details><summary>🟢 ${esc(PL)} 已完成（${done.length}）</summary>${done.length ? '<div class="cl">' + done.map(caseCard).join('') + '</div>' : '<div class="note">没有。</div>'}</details>`;
   if (NS.role === 'gg') h += '<div class="foot"><a onclick="changeKey()">🔑 换密码</a></div>';
   if (NS.owner) h += `<div class="card"><div class="ct">🔐 广告预约部密码（只有股东看得到）</div><div class="note">给广告部・预约中心用的密码。用这个密码只能看这一页；最开始登录的 2 台手机・2 台电脑能用（第 3 台起挡住、发邮件给你）。至少 6 个字，不能和别的密码一样。</div>`
     + `<div class="row2"><input id="gp1" type="password" autocomplete="new-password" placeholder="新密码"><input id="gp2" type="password" autocomplete="new-password" placeholder="再输一次"></div>`
