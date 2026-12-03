@@ -117,7 +117,16 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 .tjc{font-size:12.5px;color:var(--sub);background:var(--soft);border-radius:8px;padding:6px 8px;margin:4px 0;white-space:normal;text-align:left}
 /* 12/3 G5 「T榜价格电脑端是竖长的。变框」：电脑宽屏时 T榜价格 页面变宽，各区域卡片排成几列 */
 /* 12/3 G5 补充「无端取消和每日上报，网页检查各店预约也变成适应电脑版本和手机版本的宽度」：除了提需求，各页电脑宽屏都变宽（900px 起），卡片排成几列；手机不变 */
-@media (min-width:900px){body.wide main,body.wide .top{max-width:1500px}body.wide .tjg,body.wide .cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:0 14px;align-items:start}body.wide .kp{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}body.wide .kp .w{grid-column:auto}body.wide .tabs{grid-template-columns:repeat(6,1fr)}body.wide .tabs button:last-child:nth-child(odd){grid-column:auto}body.wide .ykcal{max-width:640px}body.wide .cgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+@media (min-width:900px){body.wide main,body.wide .top{max-width:1500px}body.wide .tjg,body.wide .cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:0 14px;align-items:start}body.wide .kp{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}body.wide .kp .w{grid-column:auto}body.wide .tabs{grid-template-columns:repeat(7,1fr)}body.wide .tabs button:last-child:nth-child(odd){grid-column:auto}body.wide .ykcal{max-width:640px}body.wide .cgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+/* 12/3 G10 「🕓 16点预约」：一个月每天一行、各店一列，左右滑；日子那一列固定 */
+.s16w{overflow-x:auto;margin:0 -4px}
+.s16t{border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+.s16t th,.s16t td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.s16t th{font-size:11.5px;font-weight:600;color:var(--sub);vertical-align:bottom;white-space:normal;min-width:4.6em;line-height:1.25}
+.s16t th:first-child,.s16t td:first-child{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;min-width:5.4em}
+.s16t td.t,.s16t th.t{background:var(--soft);font-weight:700}
+.s16t td.z{color:var(--faint)}.s16t td small{color:var(--sub);font-size:11px}
+.s16t tr.sum td{font-weight:700;border-top:2px solid var(--line);background:var(--soft)}
 </style>
 </head>
 <body>
@@ -184,7 +193,7 @@ async function load() {
   busy = false; render();
   if (tab === 'wc' && K && NS) loadWc();   // 11/19 网页检查（密码・设备先由上面无断取消那次确认）
   if (tab === 'tj' && K && NS) loadTj();
-  if (tab === 'yk' && K && NS) loadYk();
+  if ((tab === 'yk' || tab === 's16') && K && NS) loadYk();
   else if (K && NS && !tjPf) { tjPf = 1; setTimeout(() => (window.requestIdleCallback || (f => f()))(() => loadTj(), { timeout: 5000 }), 2500); }   // 11/26：T榜价格先在后台读好
 }
 let tjPf = 0;
@@ -363,7 +372,7 @@ function renderChk() {
 // 用户：「在广告预约部 APP 点击进去后多一个按键，网页检查的键生成更新上传；检查这些网页的信息内容一致性，不同的需要标注，然后需要签名这个，说已经更改完成」
 // 电脑 广告部\网页检查\网页检查.py 每天 9 点后查一次（APP 按「🔄 现在检查」也会查）：各店 食べログ・ホットペッパー・ぐるなび・谷歌 店铺页的
 //   住所・电话・营业时间・定休日・席数・最大宴会人数 互相比 → 上传后台（what=wc 读・wcdo 签名／请求检查）。
-let tab = ['wc', 'chk', 'xq', 'tj', 'yk'].includes(LS.get('ggTab', 'ns')) ? LS.get('ggTab', 'ns') : 'ns';
+let tab = ['wc', 'chk', 'xq', 'tj', 'yk', 's16'].includes(LS.get('ggTab', 'ns')) ? LS.get('ggTab', 'ns') : 'ns';
 let WC = (() => { try { return JSON.parse(LS.get('ggwc', 'null')); } catch (e) { return null; } })(), wcErr = '', wcBusy = false, wcField = '', wcOpen = new Set();
 const WCP = { T: '食べログ', H: 'ホットペッパー', R: 'ぐるなび', G: '谷歌' };
 // 11/23 用户：「像套餐，内容等所有网页信息哦」→ 加 套餐（每个套餐一项：价格・几道菜・饮放时间，哪个网站没有）＋ 禁烟吸烟・包间・包场・信用卡・扫码支付・停车场
@@ -377,10 +386,10 @@ const wcApply = o => o['结果'] === '不一致' && !!o['签名・谁'] && wcApp
 const wcFixed = o => o['结果'] === '一致' && /^✓/.test(o['复查'] || '');
 const wcGone = o => o['结果'] === '没有了' && !!o['签名・谁'];
 const wcPN = o => o.odd.map(p => WCP[p]).join('・');
-function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk') loadYk(); else load(); window.scrollTo(0, 0); }
+function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk' || t === 's16') loadYk(); else load(); window.scrollTo(0, 0); }
 function tabsHtml() {
   const nBad = WC ? wcObjs().filter(o => wcTodo(o)).length : 0;
-  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button></div>`;
+  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 's16' ? 'on' : ''}" onclick="setTab('s16')">🕓 16点预约</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button></div>`;
 }
 function paint(h) {   // 重画时保留已经写的字・选的结果
   const keep = {}, picked = {};
@@ -835,17 +844,17 @@ function ykAdd(ds, n) { const [y, m, d] = ds.split('-').map(Number), t = new Dat
 function ykMd(ds) { const [y, m, d] = ds.split('-').map(Number), t = new Date(y, m - 1, d); return (ds.slice(0, 4) !== ykToday().slice(0, 4) ? String(y).slice(2) + '/' : '') + m + '/' + d + '(' + YWD[t.getDay()] + ')'; }
 const ykNm = n => String(n || '').replace(/[◆★]/g, '').trim();
 async function loadYk(force) {
-  if (ykBusy || (!force && YK && Date.now() - (YK._got || 0) < 5 * 60e3)) { if (tab === 'yk') render(); return; }
-  ykBusy = true; if (tab === 'yk') render();
+  if (ykBusy || (!force && YK && Date.now() - (YK._got || 0) < 5 * 60e3)) { if (ykTab()) render(); return; }
+  ykBusy = true; if (ykTab()) render();
   try {
     const d = await api('&what=pw');
     if (d && d.rows) { YK = d; YK._got = Date.now(); ykErr = ''; YKO = null; }
     else ykErr = d && d.error === 'what' ? '后台还没部署新版本' : d && (d.error === 'owner' || d.error === 'key') ? '这个密码看不到各店预约' : '读不到（' + ((d && d.error) || '') + '）';
   } catch (e) { ykErr = '网络不通'; }
-  ykBusy = false; if (tab === 'yk') render();
-  if (YK && YKO === null) { try { const o = await api('&what=pwold'); YKO = (o && o.list) || []; } catch (e) { YKO = []; } if (tab === 'yk') render(); }
+  ykBusy = false; if (ykTab()) render();
+  if (YK && YKO === null) { try { const o = await api('&what=pwold'); YKO = (o && o.list) || []; } catch (e) { YKO = []; } if (ykTab()) render(); }
 }
-async function ykLoad(key, q) { if (ykGo[key]) return; ykGo[key] = 1; try { const d = await api('&what=pwold' + q); if (key[0] === 'd') YKD[key.slice(1)] = (d && d.day) || { stores: [] }; else YKR[key.slice(1)] = (d && d.list) || []; } catch (e) { } delete ykGo[key]; if (tab === 'yk') render(); }
+async function ykLoad(key, q) { if (ykGo[key]) return; ykGo[key] = 1; try { const d = await api('&what=pwold' + q); if (key[0] === 'd') YKD[key.slice(1)] = (d && d.day) || { stores: [] }; else YKR[key.slice(1)] = (d && d.list) || []; } catch (e) { } delete ykGo[key]; if (ykTab()) render(); }
 function ykRows(ds) {   // 那天各店：[{store, key, groups, people, rate, big_unassigned, unassigned, clash, over, cannot, tight, fin}]
   const r = (YK.rows || []).filter(x => !x.kind && x.date === ds);
   if (r.length) return r;
@@ -967,12 +976,64 @@ function ykRange(rg, td) {
   return h;
 }
 
+// ================= 12/3 G10 「🕓 16点预约」 =================
+// 广告部陈（G9 对话 → G10）：每天 16:00 那一刻 レストランボード 已登记、当天 16:00 以后开始（含 16:00 整）的预约，按店算组数・人数（只排除取消，已来店・已结账都算）；
+//   按月看，一整个月每天一行，可以切以前的月份，不比较。31 家（立川 2 个账号合 1 家、町田 2 家分开；三幸園不在 レストランボード，不含）。
+// 数据：电脑 实时桌位程序 用 历史\营业日.jsonl.gz 每天 16:00 前后那次快照算好，跟「排位检查」表一起上传（what=pw 里 kind:'s16' 的行，一个月一行）：
+//   {kind:'s16', m:'2026-12', at:'2026-12-03 16:05', d:{'2026-12-01':{t:'16:02', s:{'1':[组,人], …, '31':[组,人]}}, …}}
+//   s 的 key＝空桌一览 No.（YK_SHOP 第 3 个值）；那天没有 16 点前后的快照就不放那天。
+function ykTab() { return tab === 'yk' || tab === 's16'; }
+let s16M = LS.get('ggS16M', ''), s16V = LS.get('ggS16V', 'gp');
+const S16_SHOP = (() => { const o = {}; Object.values(YK_SHOP).forEach(v => { if (v[2] && !o[v[2]]) o[v[2]] = v; }); return Object.keys(o).map(Number).sort((a, b) => a - b).map(n => o[n]); })();
+function s16Set(k, v) { if (k === 'm') { s16M = v; LS.set('ggS16M', v); } else { s16V = v; LS.set('ggS16V', v); } render(); }
+function s16Cell(x, cls) {
+  const g = (x && x[0]) || 0, p = (x && x[1]) || 0, z = !g && !p ? ' z' : '';
+  const t = s16V === 'p' ? p : s16V === 'g' ? g : `${g}<small>组</small> ${p}<small>人</small>`;
+  return `<td class="${cls || ''}${z}">${t}</td>`;
+}
+function renderS16() {
+  const R = ((YK && YK.rows) || []).filter(x => x.kind === 's16' && /^\d{4}-\d\d$/.test(x.m || ''));
+  $('at').textContent = YK && YK.at ? YK.at.slice(5) + (ykBusy ? ' 读取中…' : ' 读取') : (ykBusy ? '读取中…' : '');
+  let h = tabsHtml();
+  if (ykErr) h += `<div class="msg e">${esc(ykErr)}</div>`;
+  h += `<div class="card"><div class="ct">🕓 16点预约统计</div><div class="note">每天 <b>16:00 那一刻</b> レストランボード 里已经登记、当天 <b>16:00 以后开始（含 16:00 整）</b>的预约，按店算组数・人数。只排除取消（已来店・已结账都算）；16 点以后才进来的预约不算。`
+    + `31 家：立川 2 个账号合成 1 家、町田 2 家分开；三幸園不在 レストランボード，不含。电脑存档 11/12 起才有，所以从 11/12 开始。</div></div>`;
+  if (!YK) { paint(h + `<div class="empty">${ykBusy ? '读取中…' : '还没有数据'}</div>`); return; }
+  if (!R.length) { paint(h + '<div class="empty">📊 电脑程序正在准备这份数据（每天 16 点的快照统计），做好后这里会自动出现。</div>'); return; }
+  const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
+  if (!ms.includes(s16M)) s16M = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
+  const row = R.find(x => x.m === s16M) || { d: {} }, D = row.d || {};
+  h += '<div class="chips">' + ms.map(m => `<button class="${m === s16M ? 'on' : ''}" onclick="s16Set('m',${jq(m)})">${m.slice(0, 4) !== td.slice(0, 4) ? m.slice(2, 4) + '年' : ''}${+m.slice(5)}月</button>`).join('') + '</div>';
+  h += '<div class="chips">' + [['gp', '组＋人'], ['p', '只看人数'], ['g', '只看组数']].map(([k, n]) => `<button class="${k === s16V ? 'on' : ''}" onclick="s16Set('v',${jq(k)})">${n}</button>`).join('') + '</div>';
+  const [y, mo] = s16M.split('-').map(Number), nd = new Date(y, mo, 0).getDate(), days = [];
+  for (let i = 1; i <= nd; i++) { const ds = s16M + '-' + String(i).padStart(2, '0'); if (ds <= td || D[ds]) days.push(ds); }
+  const nos = S16_SHOP.map(v => String(v[2])), tot = s => nos.reduce((a, n) => { const x = (s || {})[n] || [0, 0]; return [a[0] + (x[0] || 0), a[1] + (x[1] || 0)]; }, [0, 0]);
+  const got = days.filter(ds => D[ds]), MS = {}; nos.forEach(n => MS[n] = [0, 0]);
+  got.forEach(ds => nos.forEach(n => { const x = (D[ds].s || {})[n]; if (x) { MS[n][0] += x[0] || 0; MS[n][1] += x[1] || 0; } }));
+  const MT = tot(MS), ng = got.length;
+  h += `<div class="kp"><div class="g"><small>${mo} 月合计（${ng} 天有数据）</small><b>${MT[0]}</b> 组 <b>${MT[1]}</b> 人</div><div><small>每天平均</small><b>${ng ? Math.round(MT[0] / ng) : 0}</b> 组 <b>${ng ? Math.round(MT[1] / ng) : 0}</b> 人</div></div>`;
+  const wd = ds => { const [a, b, c] = ds.split('-').map(Number); return new Date(a, b - 1, c).getDay(); };
+  let t = '<div class="card"><div class="s16w"><table class="s16t"><tr><th>日子<br><small>快照时刻</small></th><th class="t">合计</th>'
+    + S16_SHOP.map(v => `<th title="${esc(v[1])}">No.${v[2]}<br>${esc(v[0])}<br>${esc(String(v[1]).replace(/^まとめ[ｘx×]?/, '').slice(0, 8))}</th>`).join('') + '</tr>';
+  t += days.map(ds => {
+    const o = D[ds], w = wd(ds), c = w === 0 ? 'var(--bad)' : w === 6 ? 'var(--brand)' : 'inherit';
+    const lab = `<td><b style="color:${c}">${ykMd(ds)}</b><br><small>${o ? esc(o.t || '') : ds === td ? '16:00 后才有' : '没读到'}</small></td>`;
+    if (!o) return `<tr>${lab}<td class="t z">—</td>${nos.map(() => '<td class="z">—</td>').join('')}</tr>`;
+    return `<tr>${lab}${s16Cell(tot(o.s), 't')}${nos.map(n => s16Cell((o.s || {})[n])).join('')}</tr>`;
+  }).join('');
+  t += `<tr class="sum"><td>${mo} 月合计</td>${s16Cell(MT, 't')}${nos.map(n => s16Cell(MS[n])).join('')}</tr>`;
+  t += '</table></div><div class="note">左右滑看各店（日子那一列固定）。周六蓝字、周日红字。「快照时刻」＝电脑那天 16 点前后读 レストランボード 的时间；「没读到」＝那天 16 点前后电脑没读到，不算进合计。'
+    + (row.at ? '最后算：' + esc(row.at) : '') + '</div></div>';
+  paint(h + t);
+}
+
 function render() {
   document.body.classList.toggle('wide', !!K && tab !== 'xq');
   if (!K) return showKey('');
   $('back').style.display = (NS || WC) && (NS || WC).role !== 'gg' ? '' : 'none';   // 广告预约部密码只看这一页，不显示「‹ 空桌一览」
   if (tab === 'tj') return renderTj();
   if (tab === 'yk') return renderYk();
+  if (tab === 's16') return renderS16();
   if (tab === 'wc') return renderWc();
   if (tab === 'chk') return renderChk();
   if (tab === 'xq') return renderXq();
