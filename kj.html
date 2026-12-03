@@ -102,7 +102,7 @@ textarea{min-height:120px;resize:vertical}
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v45';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
+const APPV = 'kuaiji-v46';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
 // 11/19 自检：提需求「测试版 → 老板确认 → 正式版」流程跑通（这一行就是自检时上线的改动）
 const TEST = /\/test\//.test(location.pathname);
 const IN_KZ = /\/kongzhuo\//.test(location.pathname);   // 11/19 用户：「会计部跟运营部一样，不是 2 个网页」→ 空桌一览「🧾 会计」打开的是这份网页的副本 kongzhuo/kj.html（内容完全一样）   // 11/19 测试版（kuaiji/test/）：Claude 按需求改好先放这里，老板确认后才换成正式版   // 版本号：和 sw.js 的 V 一起改
@@ -367,14 +367,80 @@ function rqDbackGo() { const w = ($('rqdwhy') || {}).value || ''; if (!w.trim())
 function rqYes(id, yes) { rqDo('&act=' + (yes ? 'yes' : 'no') + '&id=' + id, yes ? '同意做，Claude 下次处理。' : '这条不做了。'); }
 function rqReply(id) { const v = ($('rqr_' + id) || {}).value || ''; if (!v.trim()) return; rqDo('&act=reply&id=' + id + '&v=' + encodeURIComponent(v.trim()), '补充好了，Claude 下次一起处理。'); }
 function rqToggle(id) { rqOpen = rqOpen === id ? '' : id; rqMsg = ''; render(); }
+/* 12/3 用户：「也能跟你对话，解决问题」「现在三个部门一起加」。「💬 问 Claude」：单子开头【对话】，电脑每 1 分钟查（需求监视.py --chat），
+   Claude 用 act=reply 回（名字 Claude），回完放「要问你」＝等员工；员工再回一句 → 后台回到「新」→ Claude 接着回；解决了标「已上线」＝已解决。后台不用改。 */
+const CHAT_TAG = '【对话】';
+const isChat = r => String(r.v || '').indexOf(CHAT_TAG) === 0;
+let chatMsg = '', chatOld = false;
+function chatParts(r) {
+  const s = String(r.v || '').slice(CHAT_TAG.length), out = [], re = /\n【补充 ([^】]*)】/g;
+  let m, last = 0, cur = { me: true, who: r.who, t: r.t };
+  while ((m = re.exec(s))) {
+    out.push(Object.assign({}, cur, { v: s.slice(last, m.index) }));
+    const sp = m[1].split(' '), who = sp.slice(2).join(' ');
+    cur = { me: who !== 'Claude', who: who, t: sp.slice(0, 2).join(' ') };
+    last = m.index + m[0].length;
+  }
+  out.push(Object.assign({}, cur, { v: s.slice(last) }));
+  const mg = [];
+  out.forEach(p => { const q = mg[mg.length - 1]; if (q && !q.me && !p.me) q.v += p.v; else mg.push(p); });
+  return mg;
+}
+async function chatDo(q, okText, after) {
+  const w = (($('mw') || {}).value || '').trim();
+  if (w) LS.set('acWho', w);
+  chatMsg = '<div class="note">发送中…</div>'; render();
+  try {
+    const d = await api('&what=acreq' + q + '&who=' + encodeURIComponent(w || LS.get('acWho', '') || (RQ && RQ.owner ? '股东' : '')));
+    if (d.error) throw new Error(d.error === 'device' ? '这台手机没登记' : d.error);
+    RQ = d; LS.set('acrq', JSON.stringify(d)); chatMsg = `<div class="ok">✓ ${okText}</div>`; if (after) after();
+  } catch (e) { chatMsg = `<div class="err">没发出去：${esc(e.message)}</div>`; }
+  render();
+}
+function chatSend() {
+  const v = (($('chv') || {}).value || '').trim();
+  if (!v) { chatMsg = '<div class="err">请先写要问什么</div>'; return render(); }
+  chatDo('&act=add&v=' + encodeURIComponent(CHAT_TAG + v), '发出去了，Claude 一般几分钟内回，回了会显示在这里。', () => { const e = $('chv'); if (e) e.value = ''; });
+}
+function chatReply(id) {
+  const v = (($('chr_' + id) || {}).value || '').trim();
+  if (!v) return;
+  chatDo('&act=reply&id=' + id + '&v=' + encodeURIComponent(v), '发出去了，Claude 一般几分钟内回。');
+}
+function chatHtml(r) {
+  const wait = r.st === '新' || r.st === '处理中', ask = r.st === '要问你', done = r.st === '已上线' || r.st === '不做';
+  const b = chatParts(r).map(p => `<div style="display:flex;justify-content:${p.me ? 'flex-end' : 'flex-start'};margin:6px 0"><div style="max-width:85%;padding:8px 10px;border-radius:12px;white-space:pre-wrap;word-break:break-word;${p.me ? 'background:var(--soft)' : 'background:var(--card);border:1.5px solid var(--brand)'}">`
+    + `<small style="opacity:.7">${p.me ? esc(p.who || '我') : '🤖 Claude'}　${esc(String(p.t || '').slice(5))}</small><br>${esc(p.v.trim())}</div></div>`).join('');
+  const st = wait ? `<div class="note">⏳ Claude 在看，一般几分钟内回（这页会自动刷新）</div>`
+    : done ? `<div class="note">✓ 已解决${r.note ? '：' + esc(r.note.replace(/^已解决：?/, '')) : ''}</div>`
+    : `<div class="stk"><input id="chr_${esc(r.id)}" placeholder="${ask ? '回 Claude' : '再说一句'}" maxlength="500"><button class="btn" style="background:var(--brand)" onclick="chatReply(${jq(r.id)})">发送</button></div>`;
+  return `<div class="row"><small>${esc(r.id)}</small>${b}${st}</div>`;
+}
+setInterval(() => {
+  if (tab !== 'msg' || rqBusy || !RQ || document.visibilityState !== 'visible') return;
+  if (!(RQ.rows || []).some(r => isChat(r) && (r.st === '新' || r.st === '处理中'))) return;
+  const keep = {};
+  document.querySelectorAll('input, textarea').forEach(e => { if (e.id && e.value) keep[e.id] = e.value; });
+  const fid = document.activeElement && document.activeElement.id;
+  loadRq().then(() => { Object.keys(keep).forEach(k => { const e = $(k); if (e && !e.value) e.value = keep[k]; }); if (fid && $(fid)) $(fid).focus(); });
+}, 21000);
+function renderChat() {
+  const chats = RQ ? (RQ.rows || []).filter(isChat) : [], open = chats.filter(r => r.st !== '已上线' && r.st !== '不做'), old = chats.filter(r => open.indexOf(r) < 0);
+  return `<div class="card" style="border:2px solid var(--brand)"><div class="ct">💬 问 Claude：有问题直接问</div><div class="note">像聊天一样：数字不对、表没出来、不知道怎么用、想查什么，都可以问。<b>Claude 一般几分钟内回</b>，可以一直问下去；要改 APP 的，它会帮你转成下面的「💡 提需求」。</div>`
+    + open.map(chatHtml).join('')
+    + `<textarea id="chv" placeholder="开一个新问题：哪一页、哪天、哪家店、看到什么（最多 900 字）" maxlength="900"></textarea>`
+    + `<button class="btn" onclick="chatSend()">发给 Claude</button>${chatMsg}`
+    + (old.length ? `<div class="note"><a onclick="chatOld=!chatOld;render()" style="color:var(--brand);cursor:pointer">${chatOld ? '收起' : '看'}以前的对话（${old.length}）</a></div>` + (chatOld ? old.slice(0, 10).map(chatHtml).join('') : '') : '')
+    + `</div>`;
+}
 function renderRq() {
-  let h = `<div class="card"><div class="ct">💡 想改什么、想加什么，直接写</div><div class="note">例：「事项汇报想加一个“明天提醒我”」「要付的钱想提前 7 天提醒」。<br>`
+  let h = `<div class="card"><input id="mw" placeholder="你的名字（例：王）" value="${esc(LS.get('acWho', ''))}" maxlength="20"></div>` + renderChat()
+    + `<div class="card"><div class="ct">💡 想改什么、想加什么，直接写</div><div class="note">例：「事项汇报想加一个“明天提醒我”」「要付的钱想提前 7 天提醒」。<br>`
     + `提了以后：<b>Claude 一般 30 分钟内做好</b>，先放<b>测试版</b> → <b>你们先看</b>，还要改就写意见、满意就按「交股东」 → <b>股东按「上线」</b> → 大家手机自动更新。写不清楚的，Claude 会在下面问你。</div>`
-    + `<input id="mw" placeholder="你的名字（例：王）" value="${esc(LS.get('acWho', ''))}" maxlength="20">`
     + `<textarea id="mv" placeholder="写在这里（最多 1000 字）：哪一页、想改成什么样" maxlength="1000">${esc(draft)}</textarea>`
     + `<button class="btn" id="msend" onclick="send()">发送</button>${sendMsg}</div>`;
   if (!RQ) return h + `<div class="card"><div class="note">${rqBusy ? '读取中…' : esc(rqErr || '还没有数据')}</div></div>`;
-  const rows = RQ.rows || [], wait = rows.filter(r => r.st === '做好待确认'), boss = rows.filter(r => r.st === '等老板定'), dept = rows.filter(r => r.st === '部门确认中');
+  const rows = (RQ.rows || []).filter(r => !isChat(r)), wait = rows.filter(r => r.st === '做好待确认'), boss = rows.filter(r => r.st === '等老板定'), dept = rows.filter(r => r.st === '部门确认中');
   if (rqErr) h += `<div class="miss">${esc(rqErr)}（显示的是上次读到的）</div>`;
   if (dept.length) {   // 11/20 部门先看测试版
     const url = (dept.find(r => r.test) || {}).test || '../kuaiji/test/';
