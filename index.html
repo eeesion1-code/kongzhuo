@@ -215,7 +215,7 @@ button,.hd,.mini,.tile,.svd,.chip{touch-action:manipulation}
 .big{text-align:right;white-space:nowrap;line-height:1.1}
 .big b{font-size:28px;font-variant-numeric:tabular-nums}
 .big small{display:block;font-size:12px;color:var(--sub)}
-.big .pwlv{display:block;font-size:15px;font-weight:700;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.big .pwlv{display:block;font-size:22px;font-weight:800;margin-top:6px;letter-spacing:-.3px;color:var(--ink);font-variant-numeric:tabular-nums}
 .big .pwst{display:block;font-size:12px;color:var(--sub);margin-top:2px}.big .pwst b{font-size:13px;color:var(--ink)}
 .g{color:var(--free)} .m{color:var(--remind)} .rr{color:var(--over)}
 .pwp{font-size:17px;font-weight:700}.pwp b{font-size:19px}   /* 11/25 繁忙日排位：预约组数・人数放大，20 人以下红・以上绿（用户要求） */
@@ -663,7 +663,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v205';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v206';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
