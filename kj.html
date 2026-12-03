@@ -102,7 +102,7 @@ textarea{min-height:120px;resize:vertical}
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v46';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
+const APPV = 'kuaiji-v47';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
 // 11/19 自检：提需求「测试版 → 老板确认 → 正式版」流程跑通（这一行就是自检时上线的改动）
 const TEST = /\/test\//.test(location.pathname);
 const IN_KZ = /\/kongzhuo\//.test(location.pathname);   // 11/19 用户：「会计部跟运营部一样，不是 2 个网页」→ 空桌一览「🧾 会计」打开的是这份网页的副本 kongzhuo/kj.html（内容完全一样）   // 11/19 测试版（kuaiji/test/）：Claude 按需求改好先放这里，老板确认后才换成正式版   // 版本号：和 sw.js 的 V 一起改
@@ -996,15 +996,15 @@ function renderGz() {
       + `<div class="kp" style="grid-template-columns:repeat(4,1fr)"><div><b>${n(hd.a / 10000)}</b><small>工资统计 万円<br>「${esc(hd.gzsheet)}」页</small></div><div><b>${n(hd.ma / 10000)}</b><small>给料明细 万円<br>KA「${esc(hd.msheet)}」</small></div><div><b>${n(hd.b / 10000)}</b><small>出纳账 万円</small></div><div class="${b3.length ? 'r' : ''}"><b>${n(b3.length)}</b><small>家三方不一致</small></div></div>`
       + (b3.length ? `<div class="miss">三方不一致的店：${b3.map(s => `<b>${esc(s.st)}</b>（${s.dm ? '给料明细' + (s.dm > 0 ? '多' : '少') + ' ' + n(Math.abs(s.dm)) : ''}${s.d ? (s.dm ? '・' : '') + '出纳账' + (s.d > 0 ? '多' : '少') + ' ' + n(Math.abs(s.d)) : ''}）`).join('；')}</div>` : '')
       + `<table class="ptm gzt"><tr><th>店</th><th>工资统计</th><th>给料明细</th><th>出纳账</th></tr>`
-      + sts.map(s => `<tr${s.ok3 === false ? ' style="color:var(--bad)"' : ''}><td>${esc(s.st)}<small>${esc(s.co)}</small></td><td>${n(s.a)}</td><td>${n(s.m)}${s.dm && Math.abs(s.dm) > 1 ? `<small><b>${s.dm > 0 ? '+' : ''}${n(s.dm)}</b></small>` : ''}</td><td>${n(s.b)}${s.d ? `<small><b>${s.d > 0 ? '+' : ''}${n(s.d)}</b></small>` : ''}</td></tr>`).join('')
+      + sts.map(s => `<tr${s.ok3 === false ? ' style="color:var(--bad)"' : ''}><td>${esc(s.st)}</td><td>${n(s.a)}</td><td>${n(s.m)}${s.dm && Math.abs(s.dm) > 1 ? `<small><b>${s.dm > 0 ? '+' : ''}${n(s.dm)}</b></small>` : ''}</td><td>${n(s.b)}${s.d ? `<small><b>${s.d > 0 ? '+' : ''}${n(s.d)}</b></small>` : ''}</td></tr>`).join('')
       + `<tr><td><b>合计</b></td><td><b>${n(hd.a)}</b></td><td><b>${n(hd.ma)}</b></td><td><b>${n(hd.b)}</b></td></tr></table>`
-      + `<div class="note">给料明细＝KA 云端 2026給料明細／${esc(hd.msheet)}／各店「現金合計」（社员備考的现金＋时给员工全额）。差 1 円是工资统计里 0.5 円四舍五入，算一致。汇款部分（差引支給額）合计 ${n(hd.mbank)} 円，等 11 家流水出来再对银行。</div></div>`;
+      + `<div class="note">给料明细＝KA 云端 2026給料明細／${esc(hd.msheet)}／各店「現金合計」（社员備考的现金＋时给员工全额）。差 1 円是工资统计里 0.5 円四舍五入，算一致。${hd.mbank == null ? '「' + esc(hd.msheet) + '」是旧版给料明细：按每人「現金」栏加（时给没填的店按差引支給額全额）。' : `汇款部分（差引支給額）合计 ${n(hd.mbank)} 円，等 11 家流水出来再对银行。`}</div></div>`;
   } else
   h += `<div class="card"><div class="ct">① 每店现金工资：工资统计 ↔ 出纳账　${ck(hd.a && hd.b ? hd.ok1 : null)}</div>`
     + `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><b>${n(hd.a / 10000)}</b><small>工资统计 万円<br>「${esc(hd.gzsheet)}」页</small></div><div><b>${n(hd.b / 10000)}</b><small>出纳账 万円</small></div><div class="${hd.b - hd.a ? 'r' : ''}"><b>${n(hd.b - hd.a)}</b><small>差（円）<br>${n(hd.nd)} 家对不上</small></div></div>`
     + (bad.length ? `<div class="miss">对不上的店：${bad.map(s => `<b>${esc(s.st)}</b> 出纳账比工资统计${s.d > 0 ? '多' : '少'} ${n(Math.abs(s.d))}`).join('；')}</div>` : '')
     + `<table class="ptm gzt"><tr><th>店</th><th>工资统计</th><th>出纳账</th><th>差</th></tr>`
-    + sts.map(s => `<tr><td>${esc(s.st)}<small>${esc(s.co)}</small></td><td>${n(s.a)}</td><td>${n(s.b)}</td><td class="${s.d ? 'bad' : ''}">${s.d ? '<b>' + (s.d > 0 ? '+' : '') + n(s.d) + '</b>' : '0'}</td></tr>`).join('')
+    + sts.map(s => `<tr><td>${esc(s.st)}</td><td>${n(s.a)}</td><td>${n(s.b)}</td><td class="${s.d ? 'bad' : ''}">${s.d ? '<b>' + (s.d > 0 ? '+' : '') + n(s.d) + '</b>' : '0'}</td></tr>`).join('')
     + `<tr><td><b>合计</b></td><td><b>${n(hd.a)}</b></td><td><b>${n(hd.b)}</b></td><td class="${hd.b - hd.a ? 'bad' : ''}"><b>${n(hd.b - hd.a)}</b></td></tr></table></div>`;
   // 11/25 用户：「这2处只先保存在电脑内部我看」→ 工资合计 不上 APP（之后用户「③可以上线变成②」→ 社内重新上 APP，编号 ②），电脑 会计部\工资对账\结果\工资社内对账_本机.xlsx
   if (sn) {
