@@ -1013,6 +1013,7 @@ function renderS16() {
   const got = days.filter(ds => D[ds]), MS = {}; nos.forEach(n => MS[n] = [0, 0]);
   got.forEach(ds => nos.forEach(n => { const x = (D[ds].s || {})[n]; if (x) { MS[n][0] += x[0] || 0; MS[n][1] += x[1] || 0; } }));
   const MT = tot(MS), ng = got.length;
+  h += `<div class="note">统计范围：<b>${mo}/1〜${mo}/${nd}</b>（整个月，每天一行；今天以后的日子，到那天 16 点后电脑算好会自动加上）。上面按月份可以切到以前的月。</div>`;
   h += `<div class="kp"><div class="g"><small>${mo} 月合计（${ng} 天有数据）</small><b>${MT[0]}</b> 组 <b>${MT[1]}</b> 人</div><div><small>每天平均</small><b>${ng ? Math.round(MT[0] / ng) : 0}</b> 组 <b>${ng ? Math.round(MT[1] / ng) : 0}</b> 人</div></div>`;
   const wd = ds => { const [a, b, c] = ds.split('-').map(Number); return new Date(a, b - 1, c).getDay(); };
   let t = '<div class="card"><div class="s16w"><table class="s16t"><tr><th>日子<br><small>快照时刻</small></th><th class="t">合计</th>'
