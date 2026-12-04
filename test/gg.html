@@ -984,6 +984,7 @@ function ykRange(rg, td) {
 //   s 的 key＝空桌一览 No.（YK_SHOP 第 3 个值）；那天没有 16 点前后的快照就不放那天。
 function ykTab() { return tab === 'yk' || tab === 's16'; }
 let s16M = LS.get('ggS16M', ''), s16V = LS.get('ggS16V', 'gp');
+const S16_NAME = {"1":"奥羽本荘×京の里久","2":"もてなし屋×京の里久","3":"権兵衛×いろり屋","4":"団欒×鈴の音","5":"夕凪×鳥一筋","6":"権兵衛×いろり屋","7":"ミート渦潮×八かい","8":"稲ノ和×渦潮","9":"上野商店","10":"鳥一筋×夕凪","11":"寅衛門×もてなし屋","12":"権兵衛のいろり屋","13":"稲ノ和×渦潮","14":"京の里久×もてなし屋","15":"稲ノ和×渦潮","16":"稲ノ和×渦潮","17":"渦潮×稲ノ和","18":"もてなし屋×京の里久","19":"鳥一筋×夕凪","20":"権兵衛×いろり屋","21":"団欒×鈴の音","22":"稲の和×渦潮","23":"渦潮・稲の和＋権兵衛","24":"稲の和×渦潮","25":"腹ペコ本舗×鳥一筋","26":"弥吉×渦潮","27":"京の里久×もてなし屋","28":"京の里久×もてなし屋","29":"権兵衛のいろり屋×権兵衛","30":"いいとこ鷄×魚馬る","31":"稲ノ和"};
 const S16_SHOP = (() => { const o = {}; Object.values(YK_SHOP).forEach(v => { if (v[2] && !o[v[2]]) o[v[2]] = v; }); return Object.keys(o).map(Number).sort((a, b) => a - b).map(n => o[n]); })();
 function s16Set(k, v) { if (k === 'm') { s16M = v; LS.set('ggS16M', v); } else { s16V = v; LS.set('ggS16V', v); } render(); }
 function s16Cell(x, cls) {
@@ -998,7 +999,7 @@ function renderS16() {
   let h = tabsHtml();
   if (ykErr) h += `<div class="msg e">${esc(ykErr)}</div>`;
   h += `<div class="card"><div class="ct">🕓 16点预约统计</div><div class="note">每天 <b>16:00 那一刻</b> レストランボード 里已经登记、当天 <b>16:00 以后开始（含 16:00 整）</b>的预约，按店算组数・人数。只排除取消（已来店・已结账都算）；16 点以后才进来的预约不算。`
-    + `31 家：立川 2 个账号合成 1 家、町田 2 家分开；三幸園不在 レストランボード，不含。电脑存档 11/12 起才有，所以从 11/12 开始。</div></div>`;
+    + `31 家：立川 2 个账号合成 1 家、町田 2 家分开；三幸園不在 レストランボード，不含。<b>只算在用账号</b>：名字前加了 ---／ーーー 的停用账号不算（12/4 起，11/12 起的数都重算过）；同一家店几个在用账号里的同一组只算一次。电脑存档 11/12 起才有，所以从 11/12 开始。</div></div>`;
   if (!YK) { paint(h + `<div class="empty">${ykBusy ? '读取中…' : '还没有数据'}</div>`); return; }
   if (!R.length) { paint(h + '<div class="empty">📊 电脑程序正在准备这份数据（每天 16 点的快照统计），做好后这里会自动出现。</div>'); return; }
   const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
@@ -1015,7 +1016,7 @@ function renderS16() {
   h += `<div class="kp"><div class="g"><small>${mo} 月合计（${ng} 天有数据）</small><b>${MT[0]}</b> 组 <b>${MT[1]}</b> 人</div><div><small>每天平均</small><b>${ng ? Math.round(MT[0] / ng) : 0}</b> 组 <b>${ng ? Math.round(MT[1] / ng) : 0}</b> 人</div></div>`;
   const wd = ds => { const [a, b, c] = ds.split('-').map(Number); return new Date(a, b - 1, c).getDay(); };
   let t = '<div class="card"><div class="s16w"><table class="s16t"><tr><th>日子<br><small>快照时刻</small></th><th class="t">合计</th>'
-    + S16_SHOP.map(v => `<th title="${esc(v[1])}">No.${v[2]}<br>${esc(v[0])}<br>${esc(String(v[1]).replace(/^まとめ[ｘx×]?/, '').slice(0, 8))}</th>`).join('') + '</tr>';
+    + S16_SHOP.map(v => `<th title="${esc(v[0] + ' ' + (S16_NAME[v[2]] || v[1]))}">No.${v[2]}<br>${esc(v[0])}<br>${esc(S16_NAME[v[2]] || String(v[1]).replace(/^まとめ[ｘx×]?/, '').slice(0, 8))}</th>`).join('') + '</tr>';
   t += days.map(ds => {
     const o = D[ds], w = wd(ds), c = w === 0 ? 'var(--bad)' : w === 6 ? 'var(--brand)' : 'inherit';
     const lab = `<td><b style="color:${c}">${ykMd(ds)}</b><br><small>${o ? esc(o.t || '') : ds === td ? '16:00 后才有' : '没读到'}</small></td>`;
