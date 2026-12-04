@@ -663,7 +663,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v208';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
+const APPV = 'kongzhuo-v209';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2076,6 +2076,11 @@ function svCostRates(ym, k) {
   const key = 'CR' + ym + k; if (key in svFcMemo) return svFcMemo[key];
   const C = svCostM(ym), v = C && C.st[k]; if (!v) return svFcMemo[key] = null;
   const [y, m] = ym.split('-').map(Number), pm = svStr(new Date(y, m - 2, 1)).slice(0, 7), P = svCostM(pm), pv = P && P.st[k];
+  // 12/4 用户：12 月初「AI 月底利润」很怪（上野4F・渋谷・新宿 等是负的）——月初 KA 先把整月的食材・酒水进货记进来、营业额才几天，变动费率被放大（渋谷 159%）。
+  //   KA 当月营业额还不到 AI 月底营业额的 1/3、或 KA 营业额只到 10 号以前 → 变动费率改用上个月 KA 同一家店整月的（固定费照用当月 KA）
+  const pvr = pv && pv.e > 0 ? pv.var / pv.e : null, F0 = svStMonFc(ym)[k], S0 = F0 ? F0.a + F0.f : 0, ud = C.upto && C.upto.slice(0, 7) === ym ? +C.upto.slice(8, 10) : 0;
+  if (pvr > 0.2 && pvr < 0.95 && ((ud && ud < 10) || (S0 && v.e < S0 / 3)))
+    return svFcMemo[key] = { v, vr: pvr, fix: [], early: `月初 KA 进货集中，AI 用 ${+pm.slice(5)} 月变动费率 ${svCPct(pvr)}（本月 KA 现在是 ${v.e ? svCPct(v.var / v.e) : '—'}）` };
   let vr = v.e ? v.var / v.e : null; const fix = [];
   [['lab', '人件', 0.05], ['food', '食材', 0.05], ['drink', '酒水', 0.005]].forEach(([f, nm, lo]) => {
     if (!(v[f] < lo)) return;
@@ -2110,23 +2115,25 @@ function svCostLine(r, ym) {
   const k = svCostKey(svCostM(ym), r); if (!k) return '';
   const A = svCostAi(ym, k); if (!A) return '';
   const v = A.R.v, cur = ym === svToday().slice(0, 7);
-  return `<small class="pf">💰 <span class="${v.p >= 0 ? 'g' : 'rr'}">${+ym.slice(5)}月 KA 预估利益 <b>${svPm(v.p)}</b></span>　人件 ${svCPct(v.lab)}・食材 ${svCPct(v.food)}・酒水 ${svCPct(v.drink)}`
+  return `<small class="pf">💰 <span class="${v.p >= 0 ? 'g' : 'rr'}">${+ym.slice(5)}月 KA 预估利益 <b>${svPm(v.p)}</b></span>${A.R.early ? '<span class="m">（月初固定费整月扣、营业额才几天，参考不了）</span>' : ''}　人件 ${svCPct(v.lab)}・食材 ${svCPct(v.food)}・酒水 ${svCPct(v.drink)}`
     + `<br>🤖 AI ${cur ? '月底' : '整月'}利润 ${A.ai == null ? '—' : `<b class="${A.ai >= 0 ? 'g' : 'rr'}">${svPm(A.ai)}</b>（${cur ? '月底营业额约' : '整月营业额'} ${man(A.S)}）`}`
     + `${r.mg && r.mg.length > 1 ? `<br>${r.mg.length} 台收银：${r.mg.map(n => esc(svCln(n))).join('／')}` : ''}`
+    + `${A.R.early ? `<br><span class="m">ⓘ ${esc(A.R.early)}</span>` : ''}`
     + `${A.R.fix.length ? `<br><span class="m">⚠ ${A.R.fix.map(esc).join('；')}</span>` : ''}</small>`;
 }
 function svCostCard(ym, R) {
   if (SV.sk) return '';
   const C = svCostM(ym), [y, m] = ym.split('-').map(Number), cur = ym === svToday().slice(0, 7);
   if (!C) return `<div class="svnote">💰 KA「当月成本预估」没有 ${y} 年 ${m} 月那页（7 月起才有；新的一个月要等会计部建好那页），利润看不了。</div>`;
-  let kp = 0, ai = 0, an = 0, n = 0, aS = 0; const bad = [];
-  Object.keys(C.st).forEach(k => { const A = svCostAi(ym, k); if (!A) return; n++; kp += A.R.v.p; if (A.ai != null) { ai += A.ai; an++; aS += A.S; } if (A.R.fix.length) bad.push(k); });
+  let kp = 0, ai = 0, an = 0, n = 0, aS = 0; const bad = [], early = [];
+  Object.keys(C.st).forEach(k => { const A = svCostAi(ym, k); if (!A) return; n++; kp += A.R.v.p; if (A.ai != null) { ai += A.ai; an++; aS += A.S; } if (A.R.fix.length) bad.push(k); if (A.R.early) early.push(k); });
   const up = C.upto ? svMD(C.upto) : '?';
   return `<div class="svmini"><div>${m}月 KA 预估利益（${n} 家）<b class="${kp >= 0 ? 'g' : 'rr'}">${svPm(kp)}</b>营业额到 ${up}</div>`
     + `<div>🤖 AI ${cur ? '月底' : '整月'}利润（${an} 家）<b class="${ai >= 0 ? 'g' : 'rr'}">${svPm(ai)}</b>${cur ? '月底营业额约' : '营业额'} ${man(aS)}</div>`
     + `<div>AI 利润率<b>${aS ? (100 * ai / aS).toFixed(1) + '%' : '—'}</b>${cur ? '按月底' : '整月'}</div></div>`
     + `<div class="svnote">💰 <b>KA 预估利益</b>＝会计部云端「当月成本预估」${esc(C.sheet)} 页 BC 列（利润＝营业额 E − 支出合計 BB），人件・食材・酒水＝AF・AH・AJ 列（${C.live ? '电脑 ' + esc(C.at) + ' 从 Google 表格读的现算数' : '⚠ 这次没读到网页，用的是文件里存档时的旧数（存档 ' + esc(C.at) + '）'}）。KA 的营业额只到 ${up}，房租・水电・广告月费等却已经按整月扣，所以月中的 KA 利益偏低、月底才准。`
     + `<br>🤖 <b>AI ${cur ? '月底' : '整月'}利润</b>＝这家店${cur ? '月底营业额（到昨天用收银实际，之后每天用「预测」页同一个算法）' : '整月收银营业额'} ×（1 − 变动费率）− 固定费。变动费率＝KA 里跟着营业额走的支出（手续费・H/G/T/R 人头费・人件・食材・酒水・资材・拉客・业绩奖金）÷ KA 营业额；固定费＝房租・管理费・水电煤・广告月费・レビュアー・保险・税理士 等整月费用（都取自 KA 同一页）。`
+    + `${early.length ? `<br><span class="rr">月初（${early.length} 家）：KA 先把整月的食材・酒水进货记进来、营业额才几天，变动费率被放大 → 这几家 AI 用上个月 KA 整月的变动费率（固定费照用本月 KA）；KA 营业额到月底预估的 1/3 以上、且过了 10 号就自动换回本月的。月初的 KA 预估利益参考不了。</span>` : ''}`
     + `${bad.length ? `<br><span class="rr">KA 有比例看起来还没填全（${bad.map(esc).join('、')}），AI 用上个月 KA 的比例补，KA 利益本身会偏高，见各店小字。</span>` : ''}`
     + `${R && R.a.slice(0, 7) !== R.b.slice(0, 7) ? `<br>这段日子跨月，利润按最后一天所在的 ${m} 月。` : ''}立川两台收银合成一家（KA 本来就是一行）。</div>`;
 }
@@ -3654,11 +3661,14 @@ function tile(t, show) {
     ${nxt}${rest.length ? `<div class="x">${rest.map(esc).join('<br>')}</div>` : ''}${bar}</div>`;
 }
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const TEST = /\/test\//.test(location.pathname);   // 12/4 主 APP 也有测试版（kongzhuo/test/index.html）：顶上黄条、不装离线缓存、不自动换版本
+if (TEST) document.body.insertAdjacentHTML('afterbegin', '<div style="position:sticky;top:0;z-index:999;background:#fde047;color:#422006;font-size:13.5px;font-weight:700;padding:calc(7px + env(safe-area-inset-top)) 12px 7px;text-align:center">🧪 测试版（还没上线）　<a href="./index.html" style="color:#1d4ed8">回正式版</a></div>');
+if (!TEST && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // 11/13 自动换新版：手机 APP 从后台切回来不会重新载入网页，改版就一直看不到。
 // 打开 / 切回来时看 sw.js 里的版本号，和这一页的 APPV 不一样就重新载入一次（同一版本只重载一次，防止死循环）。
 // 改版时 sw.js 的 V 和这里的 APPV 要一起改。
 function checkUpdate() {
+  if (TEST) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
     const v = (t.match(/kongzhuo-v\d+/) || [])[0];
     if (!v || v === APPV || LS.get('reloadFor', '') === v) return;
