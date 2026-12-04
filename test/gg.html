@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <base href="../">
-<meta name="test-base" content="f52fdd872c3f">
+<meta name="test-base" content="aa44ea3cdda1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>广告预约部</title>
@@ -133,6 +133,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 <header><div class="top"><a class="back" id="back" href="./" style="display:none">‹ 空桌一览</a><h1>📣 广告预约部</h1><small id="at"></small></div></header>
 <main id="main"><div class="empty">读取中…</div></main>
 <script>
+var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) => `<img class="rqimg" data-img="${id}" alt="图片" onclick="imgBig('${id}')">`);   // 12/4 传图片那段在网页最后才载入，第一次画面先用这个（不然 imgTxt 还没有、整页卡在「读取中」）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const $ = id => document.getElementById(id);
