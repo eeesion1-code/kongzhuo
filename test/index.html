@@ -1622,7 +1622,11 @@ const cnBig = n => n >= 1e8 ? `${Math.floor(n / 1e8)} 亿 ${Math.round((n % 1e8)
 //  一年以后（去年那天也还没到）＝去年那天的预测 × 增减的一半。
 const FC_WIN = 56, FC_K = 21, FC_GMIN = 0.6, FC_GMAX = 1.6;
 // 离今天近的日子：和「最近 4 周同星期几」的水平各一半，21 天内逐渐降到 0（回测 10〜11 月：只用去年同期多算 1〜13%，混合后平均误差 7.0%→5.9%）
-const FC_NEAR = 0.5, FC_NEAR_D = 21;
+// 12/5 用户（选 A）：12 月初平日按去年估多 18〜20%、周五按最近 4 周估少 26% → 改两处（回测 9/26〜12/4 站每一天算以后 4 周：每天误差 13.4%→10.7%，12 月几天 12.9%→4.4%，月底合计 8.8%→7.1%；预测改进\回测_配比2.py）
+//  ① 平日（周日〜周四）和「最近 4 周」混合 7 成、周末组（周五・周六・祝日・祝日前一天）只混 2 成（忘年会这类高峰最近 4 周看不出来），35 天内逐渐降到 0
+//  ② 自我修正：最近 14 天同一组（平日／周末组）实际 ÷ 「去年×增减」，把以后同组的「去年×增减」乘上这个比（限 0.75〜1.3）
+const FC_NEAR = 0.7, FC_NEAR_E = 0.2, FC_NEAR_D = 35, FC_FIX_D = 14, FC_FIX_MIN = 0.75, FC_FIX_MAX = 1.3;
+const svGrpE = ds => { const t = svType(ds); return t === 'H' || t === 'P' || svDow(ds) >= 5; };
 const svWom = ds => Math.min(Math.floor((+ds.slice(8) - 1) / 7) + 1, 4);   // 第几周：1〜7 日第 1 周、8〜14、15〜21（15 日发薪）、22 日〜（25 日发薪）
 const svYend = ds => { const m = +ds.slice(5, 7), d = +ds.slice(8); return (m === 12 && d >= 24) || (m === 1 && d <= 4); };
 const svSpecial = ds => svYend(ds) || svType(ds)[0] !== 'w';
@@ -1698,8 +1702,21 @@ function svFDay(ds, C) {
   M.open.forEach(n => { const v = svFStore(M, n, ds); if (v == null) { nws.push(n); return; } o += v; bo += M.base[n][w]; on++; ly += svFLy(M, n, e) || 0; });
   const ratio = bo ? o / bo : 1; let nw = 0; nws.forEach(n => nw += M.base[n][w] * (SV.sk ? 1 : ratio));   // 11/15 三幸園外卖：去年 12 月外卖没跟着忘年会涨 → 按最近 4 周水平持平，不乘堂食的季节变化
   let rec = 0; M.open.forEach(n => rec += M.base[n][w]);
-  const h = Math.round((svDate(ds) - svDate(M.C)) / 864e5), a = FC_NEAR * Math.max(0, 1 - h / FC_NEAR_D), t0 = o + nw;
-  return M.memo[key] = { t: (1 - a) * t0 + a * rec, t0, o, on, ly, nw, nn: nws.length };
+  // 年末年始（12/24〜1/4）照旧只按去年同一日期×增减（这段和平时不一样，最近 4 周・最近两周的偏差都不适用）
+  const e5 = svGrpE(ds), ye = svYend(ds), h = Math.round((svDate(ds) - svDate(M.C)) / 864e5), a = ye ? 0 : (e5 ? FC_NEAR_E : FC_NEAR) * Math.max(0, 1 - h / FC_NEAR_D);
+  const R = ds >= M.C && !ye ? svFFix(M, e5) : 1, t0 = (o + nw) * R;
+  return M.memo[key] = { t: (1 - a) * t0 + a * rec, t0, o: o * R, on, ly, nw: nw * R, nn: nws.length, R };
+}
+// 12/5 ② 最近 FC_FIX_D 天同一组：实际合计 ÷ 「去年×增减」合计（祝日・年末年始、少店・实时估计的天不算）
+function svFFix(M, e5) {
+  const key = 'R' + e5; if (key in M.memo) return M.memo[key];
+  let a = 0, f = 0;
+  for (let k = 1; k <= FC_FIX_D; k++) {
+    const d = svAdd(M.C, -k), x = SV.map[d];
+    if (!x || svSpecial(d) || svGrpE(d) !== e5 || svShort(x) || x.est) continue;
+    const r = svFDay(d, M.C); if (!r.t0) continue; a += x.t; f += r.t0;
+  }
+  return M.memo[key] = f ? Math.min(FC_FIX_MAX, Math.max(FC_FIX_MIN, a / f)) : 1;
 }
 // ===== 11/21 用户：「今天的 933 下面放上预测，以后也能知道预测准不准，每日都要做」=====
 // 当天的预测＝那天 APP 显示的预测（只用前一天为止的日报，不看当天的数）。
@@ -2089,6 +2106,15 @@ function svCostRates(ym, k) {
     if (pv && pv[f] >= lo && vr != null) { vr += pv[f] - v[f]; fix.push(`KA ${nm} ${svCPct(v[f])} 像没填全，AI 用 ${+pm.slice(5)} 月的 ${svCPct(pv[f])}`); }
     else fix.push(`KA ${nm} ${svCPct(v[f])} 像没填全（上个月也没有可用的），AI 利润会偏高`);
   });
+  // 12/5 用户（利润预测 ①）：KA 比例明显填错（26.12 品川2 人数格填成金额 → 变动费率 2232%；渋谷 食材 72% 等）→ 整个变动费率改用上个月 KA 同一家店的
+  //   填错＝人件 >40%・食材 >45%・酒水 >30%，或（补完没填的以后）变动费率 >90%・<30%。7〜11 月整月数据里这种只有 1〜3 家／月
+  const odd = [];
+  if (v.lab > 0.4) odd.push(`人件 ${svCPct(v.lab)}`);
+  if (v.food > 0.45) odd.push(`食材 ${svCPct(v.food)}`);
+  if (v.drink > 0.3) odd.push(`酒水 ${svCPct(v.drink)}`);
+  if (vr != null && (vr > 0.9 || vr < 0.3)) odd.push(`变动费率 ${svCPct(vr)}`);
+  if (odd.length && pvr > 0.3 && pvr < 0.9) return svFcMemo[key] = { v, vr: pvr, fix: [`KA ${odd.join('・')} 不像真的（多半填错），AI 改用 ${+pm.slice(5)} 月变动费率 ${svCPct(pvr)}；KA 预估利益本身也不准`], odd: 1 };
+  if (odd.length) fix.push(`KA ${odd.join('・')} 不像真的（多半填错），上个月也没有可用的费率，AI 利润不准`);
   return svFcMemo[key] = { v, vr, fix };
 }
 // 每家店（KA 店名）那个月的营业额：到昨天用收银实际（a），今天起用 APP 预测（f，和「预测」页同一个算法）
@@ -2136,7 +2162,7 @@ function svCostCard(ym, R) {
     + `<div class="svnote">💰 <b>KA 预估利益</b>＝会计部云端「当月成本预估」${esc(C.sheet)} 页 BC 列（利润＝营业额 E − 支出合計 BB），人件・食材・酒水＝AF・AH・AJ 列（${C.live ? '电脑 ' + esc(C.at) + ' 从 Google 表格读的现算数' : '⚠ 这次没读到网页，用的是文件里存档时的旧数（存档 ' + esc(C.at) + '）'}）。KA 的营业额只到 ${up}，房租・水电・广告月费等却已经按整月扣，所以月中的 KA 利益偏低、月底才准。`
     + `<br>🤖 <b>AI ${cur ? '月底' : '整月'}利润</b>＝这家店${cur ? '月底营业额（到昨天用收银实际，之后每天用「预测」页同一个算法）' : '整月收银营业额'} ×（1 − 变动费率）− 固定费。变动费率＝KA 里跟着营业额走的支出（手续费・H/G/T/R 人头费・人件・食材・酒水・资材・拉客・业绩奖金）÷ KA 营业额；固定费＝房租・管理费・水电煤・广告月费・レビュアー・保险・税理士 等整月费用（都取自 KA 同一页）。`
     + `${early.length ? `<br><span class="rr">月初（${early.length} 家）：KA 先把整月的食材・酒水进货记进来、营业额才几天，变动费率被放大 → 这几家 AI 用上个月 KA 整月的变动费率（固定费照用本月 KA）；KA 营业额到月底预估的 1/3 以上、且过了 10 号就自动换回本月的。月初的 KA 预估利益参考不了。</span>` : ''}`
-    + `${bad.length ? `<br><span class="rr">KA 有比例看起来还没填全（${bad.map(esc).join('、')}），AI 用上个月 KA 的比例补，KA 利益本身会偏高，见各店小字。</span>` : ''}`
+    + `${bad.length ? `<br><span class="rr">KA 有比例看起来没填全或填错（${bad.map(esc).join('、')}），AI 用上个月 KA 的比例补，这几家 KA 利益本身不准，见各店小字。</span>` : ''}`
     + `${R && R.a.slice(0, 7) !== R.b.slice(0, 7) ? `<br>这段日子跨月，利润按最后一天所在的 ${m} 月。` : ''}立川两台收银合成一家（KA 本来就是一行）。</div>`;
 }
 // 一天的各店：店名＝[车站, 店名, 金额, 组, 客, 进店时段, 结账时段]
@@ -3303,7 +3329,8 @@ function svTabFc(today) {
     + (F.actN ? `<tr><td>已到 ${F.actN} 天（日报实际）${F.miss ? `<br><small>含缺店估计 ${cnBig(F.miss)}</small>` : ''}</td><td></td><td>${cnBig(F.act + F.miss)}</td><td></td></tr>` : '')
     + `<tr><td>${SV.sk ? '堂食' : `老店 ${F.on} 家`}：${far ? '去年同月的预测' : '去年对应日子的营业额'}<br><small>${far ? '再 × 增减的一半' : '× 每家店自己的同店增减'}（全集团同店 ${svDl(M.G, 1)}）</small></td><td></td><td>${cnBig(F.ly)} → ${cnBig(F.o)}</td><td></td></tr>`
     + (F.nn ? `<tr><td>${SV.sk ? '外卖（Uber 等，2026/9 起稳定、去年没有可比）' : `新店・去年这时没有数据的店 ${F.nn} 家`}<br><small>${SV.sk ? '最近 4 周同星期几的水平（不跟堂食的旺季涨）' : '最近 4 周同星期几 × 老店的季节变化'}</small></td><td></td><td>${cnBig(F.nw)}</td><td></td></tr>` : '')
-    + (Math.abs(F.adj) >= 1e5 ? `<tr><td>离今天近的日子<br><small>和最近 4 周的水平各一半（3 周内逐渐过渡）</small></td><td></td><td>${svWan(F.adj)}</td><td></td></tr>` : '')
+    + (Math.abs(F.adj) >= 1e5 ? `<tr><td>离今天近的日子<br><small>平日混 7 成、周五・周六・祝日前混 2 成最近 4 周的水平（5 周内逐渐过渡）</small></td><td></td><td>${svWan(F.adj)}</td><td></td></tr>` : '')
+    + (F.n ? (R0 => `<tr><td>最近两周修正（已算在上面）<br><small>最近 14 天实际比「去年×增减」：平日 ${svDl(R0[0], 1)}、周末组 ${svDl(R0[1], 1)}，以后同类日子跟着调（限 −25%〜＋30%）</small></td><td></td><td></td><td></td></tr>`)([svFFix(M, false), svFFix(M, true)]) : '')
     + `<tr class="on"><td>${m} 月预测</td><td></td><td>约 ${cnBig(F.t)}</td><td></td></tr></table>`
     + `<div class="svnote">去年对应日子＝同一周（1〜7/8〜14/15〜21/22 日〜）同一个星期几；祝日对祝日、祝日前一天对祝日前一天；12/24〜1/4 按日期对（忘年会・年末年始都在里面）。`
     + `同店增减＝最近 ${FC_WIN / 7} 周每家店比去年同期，数据少的店往全集团平均靠。已经关的店不算。${Object.keys(M.usedMon).length ? `去年 ${Object.keys(M.usedMon).sort().map(k => +k.slice(5) + ' 月').join('・')} 有的店收银台数据还没补到，先用云端月报的月合计（按那家店的星期几规律分到每天），补到后自动换成收银台数据。` : ''}${SV.sk ? '三幸園只有一家店，预测和集团用同一套方法，误差会比集团大。外卖 2026/2 起从 3% 涨到 25% 左右，所以堂食、外卖分开算：堂食按自己比去年的增减，外卖按最近 4 周的水平（不然「去年没有 Uber」的涨幅会一直乘下去）。' : svFcAcc}</div></div>`;
