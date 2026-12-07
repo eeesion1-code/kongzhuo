@@ -1069,8 +1069,11 @@ function renderE16(R) {
   const MS = {}; keys.forEach(k => MS[k] = e16Sum(done.map(ds => (D[ds].s || {})[k])));
   const MT = e16Sum(keys.map(k => MS[k])), ng = done.length;
   const miss = done.reduce((a, ds) => a + keys.filter(k => (D[ds].s || {})[k] === null).length, 0);
-  h += `<div class="note">统计范围：<b>${mo}/1〜${mo}/${nd}</b>。月合计只算到今天（${ng} 天有数据）；今天以后的日子是现在已经订了的，会变，颜色淡、不进月合计。电脑每天 16:00 读一次（当天 16 点前的预约那时已开始），第二天 6:00 再读一次定下来。</div>`;
-  h += `<div class="kp"><div class="g"><small>${mo} 月合计（到今天，${ng} 天）</small><b>${MT[0]}</b> 组 <b>${e16Ppl(MT[1], MT[2], MT[4])}</b> 人</div><div><small>读到条数（${ng} 天）${miss ? `・<span style="color:var(--bad)">没读到 ${miss} 店次</span>` : '・没有读失败'}</small><b>${MT[3]}</b> 条</div></div>`;
+  /* 12/7 G12 表下方合计改成整月（1 日〜月底，今天以后的日子按现在已订的算） */
+  const allD = days.filter(ds => D[ds]), MSA = {}; keys.forEach(k => MSA[k] = e16Sum(allD.map(ds => (D[ds].s || {})[k])));
+  const MTA = e16Sum(keys.map(k => MSA[k])), nfut = allD.filter(ds => ds > td).length;
+  h += `<div class="note">统计范围：<b>${mo}/1〜${mo}/${nd}</b>。表最下面是<b>整月合计</b>（${mo}/1〜${mo}/${nd}，有数据的 ${allD.length} 天）；今天以后的日子是现在已经订了的，会变，颜色淡。电脑每天 16:00 读一次（当天 16 点前的预约那时已开始），第二天 6:00 再读一次定下来。</div>`;
+  h += `<div class="kp"><div class="g"><small>${mo} 月整月合计（${mo}/1〜${mo}/${nd}${nfut ? `，含今天以后已订 ${nfut} 天` : ''}）</small><b>${MTA[0]}</b> 组 <b>${e16Ppl(MTA[1], MTA[2], MTA[4])}</b> 人</div><div><small>到今天（${ng} 天）${miss ? `・<span style="color:var(--bad)">没读到 ${miss} 店次</span>` : '・没有读失败'}</small><b>${MT[0]}</b> 组 <b>${e16Ppl(MT[1], MT[2], MT[4])}</b> 人<br><small>读到 ${MT[3]} 条</small></div></div>`;
   const wd = ds => { const [a, b, c] = ds.split('-').map(Number); return new Date(a, b - 1, c).getDay(); };
   let t = '<div class="card"><div class="s16w"><table class="s16t"><tr><th>日子<br><small>读到条数</small></th><th class="t">合计</th>'
     + SH.map(v => `<th title="${esc(v[1] + ' ' + v[2])}">${esc(v[1])}<br>${esc(v[2])}</th>`).join('') + '</tr>';
@@ -1082,7 +1085,7 @@ function renderE16(R) {
     const lab = `<td><b style="color:${c}">${ykMd(ds)}</b><br><small>读到 ${sm[3]} 条${nm ? `・<span style="color:var(--bad)">${nm} 家没读到</span>` : ''}${st ? '<br>' + st : ''}</small></td>`;
     return `<tr${fut ? ' style="opacity:.55"' : ''}>${lab}${e16Cell(sm, 't')}${keys.map(k => e16Cell(S[k])).join('')}</tr>`;
   }).join('');
-  t += `<tr class="sum"><td>${mo} 月合计<br><small>到今天</small></td>${e16Cell(MT, 't')}${keys.map(k => e16Cell(MS[k])).join('')}</tr>`;
+  t += `<tr class="sum"><td>${mo} 月整月合计<br><small>${mo}/1〜${mo}/${nd}</small></td>${e16Cell(MTA, 't')}${keys.map(k => e16Cell(MSA[k])).join('')}</tr>`;
   t += '</table></div><div class="note">左右滑看各店（日子那一列固定）。周六蓝字、周日红字。「—」＝那家那天电脑没读到，<b>不算 0、不进合计</b>。人数「13〜14」＝预约上写的是区间；带「＋」＝有几组只写了「○名〜」（上限不知道，按下限算，手指放上去看几组）。「读到条数」＝那家那天在用账号读到的全部预约（含取消・直接来店・16 点以后，同一组只算一次），可以和 レストランボード 予約リスト 的条数对。'
     + (row.at ? '最后算：' + esc(row.at) : '') + '</div></div>';
   paint(h + t);
