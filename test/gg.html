@@ -127,6 +127,11 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 .s16t td.t,.s16t th.t{background:var(--soft);font-weight:700}
 .s16t td.z{color:var(--faint)}.s16t td small{color:var(--sub);font-size:11px}
 .s16t tr.sum td{font-weight:700;border-top:2px solid var(--line);background:var(--soft)}
+/* 12/7 G14 「这能固定吗，方便我往下拉可以看数据」：表放进上下也能滑的框，店名那一行（表头）往下拉时固定在上面；左上角「日子」格两边都固定 */
+.s16w{overflow:auto;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px)}
+.s16t tr:first-child th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
+.s16t tr:first-child th.t{background:var(--soft)}
+.s16t tr:first-child th:first-child{z-index:3}
 </style>
 </head>
 <body>
@@ -1028,7 +1033,7 @@ function renderS16() {
     return `<tr>${lab}${s16Cell(tot(o.s), 't')}${nos.map(n => s16Cell((o.s || {})[n])).join('')}</tr>`;
   }).join('');
   t += `<tr class="sum"><td>${mo} 月合计</td>${s16Cell(MT, 't')}${nos.map(n => s16Cell(MS[n])).join('')}</tr>`;
-  t += '</table></div><div class="note">左右滑看各店（日子那一列固定）。周六蓝字、周日红字。「快照时刻」＝电脑那天 16 点前后读 レストランボード 的时间；「没读到」＝那天 16 点前后电脑没读到；某家店是「—」＝那天电脑没读全这家（11/20 以前常见），都不算进合计。'
+  t += '</table></div><div class="note">表里上下・左右滑看各店（店名那一行和日子那一列固定）。周六蓝字、周日红字。「快照时刻」＝电脑那天 16 点前后读 レストランボード 的时间；「没读到」＝那天 16 点前后电脑没读到；某家店是「—」＝那天电脑没读全这家（11/20 以前常见），都不算进合计。'
     + (row.at ? '最后算：' + esc(row.at) : '') + '</div></div>';
   paint(h + t);
 }
@@ -1086,7 +1091,7 @@ function renderE16(R) {
     return `<tr${fut ? ' style="opacity:.55"' : ''}>${lab}${e16Cell(sm, 't')}${keys.map(k => e16Cell(S[k])).join('')}</tr>`;
   }).join('');
   t += `<tr class="sum"><td>${mo} 月整月合计<br><small>${mo}/1〜${mo}/${nd}</small></td>${e16Cell(MTA, 't')}${keys.map(k => e16Cell(MSA[k])).join('')}</tr>`;
-  t += '</table></div><div class="note">左右滑看各店（日子那一列固定）。周六蓝字、周日红字。「—」＝那家那天电脑没读到，<b>不算 0、不进合计</b>。人数「13〜14」＝预约上写的是区间；带「＋」＝有几组只写了「○名〜」（上限不知道，按下限算，手指放上去看几组）。「读到条数」＝那家那天在用账号读到的全部预约（含取消・直接来店・16 点以后，同一组只算一次），可以和 レストランボード 予約リスト 的条数对。'
+  t += '</table></div><div class="note">表里上下・左右滑看各店（店名那一行和日子那一列固定）。周六蓝字、周日红字。「—」＝那家那天电脑没读到，<b>不算 0、不进合计</b>。人数「13〜14」＝预约上写的是区间；带「＋」＝有几组只写了「○名〜」（上限不知道，按下限算，手指放上去看几组）。「读到条数」＝那家那天在用账号读到的全部预约（含取消・直接来店・16 点以后，同一组只算一次），可以和 レストランボード 予約リスト 的条数对。'
     + (row.at ? '最后算：' + esc(row.at) : '') + '</div></div>';
   paint(h + t);
 }
