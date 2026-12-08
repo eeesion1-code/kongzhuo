@@ -138,6 +138,12 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 .s16t tr.stop td{position:sticky;top:var(--s16h,34px);z-index:2;border-top:0;box-shadow:inset 0 -2px 0 var(--line)}
 .s16t tr.stop td:first-child{z-index:3}
 .s16t tr.stop td.f{opacity:1;color:var(--sub)}
+/* 12/8 G21（广告部陈）：全店合计那一行换成黄色；组数／人数 合成一个切换按钮；1〜4人・5〜7人・8人以上 做成一组 */
+.s16t tr.sum td{background:#fef08a;color:#16181d}.s16t tr.sum td small{color:#57534e}
+@media (prefers-color-scheme: dark){.s16t tr.sum td{background:#4d420f;color:#fef9c3}.s16t tr.sum td small{color:#e7e5c4}}
+.chips .seg{display:inline-flex;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.chips .seg button{border:0;border-radius:0;border-left:1px solid var(--line)}.chips .seg button:first-child{border-left:0}
+.chips button.sw{padding:3px}.chips button.sw span{display:inline-block;padding:3px 11px;border-radius:999px;color:var(--sub)}.chips button.sw span.on{background:var(--brand);color:#fff}
 </style>
 </head>
 <body>
@@ -1158,7 +1164,7 @@ function e16Chart(R, row, SH, days, td) {
   const bl = (E16B.find(b => b[0] === E16X.b) || E16B[0])[1];
   const sel = `<select onchange="s16Set('cs',this.value)" style="font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="">全部店合计</option>${SH.map(v => `<option value="${esc(String(v[0]))}"${String(v[0]) === E16X.cs ? ' selected' : ''}>${esc(v[1] + ' ' + v[2])}</option>`).join('')}</select>`;
   return `<div class="card"><div class="ct">📈 走势图（${sh ? esc(sh[1] + ' ' + sh[2]) : '全部店合计'}・${bl}・${E16X.cv === 'p' ? '人数' : '组数'}）</div>`
-    + `<div class="chips">${[['d', `日別（${mo}/1〜${mo}/${nd}）`], ['m', '月別']].map(([k, t]) => `<button class="${k === E16X.c ? 'on' : ''}" onclick="s16Set('c',${jq(k)})">${t}</button>`).join('')}${[['g', '组数'], ['p', '人数']].map(([k, t]) => `<button class="${k === E16X.cv ? 'on' : ''}" onclick="s16Set('cv',${jq(k)})">${t}</button>`).join('')}</div>`
+    + `<div class="chips">${[['d', `日別（${mo}/1〜${mo}/${nd}）`], ['m', '月別']].map(([k, t]) => `<button class="${k === E16X.c ? 'on' : ''}" onclick="s16Set('c',${jq(k)})">${t}</button>`).join('')}<button class="sw" title="点一下切换 组数／人数" onclick="s16Set('cv',${jq(E16X.cv === 'p' ? 'g' : 'p')})">${[['g', '组数'], ['p', '人数']].map(([k, t]) => `<span class="${k === E16X.cv ? 'on' : ''}">${t}</span>`).join('')}</button></div>`
     + `<div style="margin:2px 0 6px">${sel}</div>`
     + `<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:2px 0 4px">${['合计（预约＋直接来店）', '预约', '直接来店'].map((t, j) => `<span><span style="color:${E16C[j]}">●</span> ${t}</span>`).join('')}</div>`
     + `<div style="overflow:hidden">${e16Svg(labs, vecs, fut, cur)}</div>`
@@ -1244,9 +1250,9 @@ function renderE16(R) {
   if (!ms.includes(s16M)) s16M = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
   const row = R.find(x => x.m === s16M) || { d: {} }, D = row.d || {}, SH = row.shops || [];
   h += '<div class="chips">' + ms.map(m => `<button class="${m === s16M ? 'on' : ''}" onclick="s16Set('m',${jq(m)})">${m.slice(0, 4) !== td.slice(0, 4) ? m.slice(2, 4) + '年' : ''}${+m.slice(5)}月</button>`).join('') + '</div>';
-  if (s16V === 'n') s16V = 'gp';
-  h += '<div class="chips">' + [['gp', '组＋人'], ['p', '只看人数'], ['g', '只看组数']].map(([k, n]) => `<button class="${k === s16V ? 'on' : ''}" onclick="s16Set('v',${jq(k)})">${n}</button>`).join('') + '</div>';
-  h += '<div class="chips">' + E16B.map(([k, n]) => `<button class="${k === E16X.b ? 'on' : ''}" onclick="s16Set('b',${jq(k)})">${n}</button>`).join('') + '</div>';
+  /* 12/8 G21「只看人数／只看组数 这个也不要」：去掉这一排，表固定 组＋人 */
+  s16V = 'gp';
+  h += '<div class="chips"><span class="seg">' + E16B.map(([k, n]) => `<button class="${k === E16X.b ? 'on' : ''}" onclick="s16Set('b',${jq(k)})">${n}</button>`).join('') + '</span></div>';
   if (E16X.b !== 'all') h += Object.values(D).some(o => o && o.b) ? '<div class="note">按每组的人数分：1〜4人／5〜7人（4 人算在 1〜4人）／8人以上；人数写成区间的（例「4〜5名」）按小的那个数分。</div>'
     : '<div class="msg">按人数分组（1〜4人・5〜7人・8人以上）的数：电脑正在加这份数据（已转给电脑开发），做好后这里自动出数；现在表和图先显示「—」。</div>';
   const [y, mo] = s16M.split('-').map(Number), nd = new Date(y, mo, 0).getDate(), days = [];
