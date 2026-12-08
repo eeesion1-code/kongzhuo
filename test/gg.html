@@ -131,6 +131,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 .s16w{overflow:auto;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px)}
 .s16t tr:first-child th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
 .s16t tr:first-child th.t{background:var(--soft)}
+/* 12/8 G17：店铺一行・日子一列时，今天以后的日子那几列颜色淡 */
+.s16t td.f{opacity:.55}
 .s16t tr:first-child th:first-child{z-index:3}
 </style>
 </head>
@@ -992,7 +994,7 @@ function ykTab() { return tab === 'yk' || tab === 's16'; }
 let s16M = LS.get('ggS16M', ''), s16V = LS.get('ggS16V', 'gp');
 const S16_NAME = {"1":"奥羽本荘×京の里久","2":"もてなし屋×京の里久","3":"権兵衛×いろり屋","4":"団欒×鈴の音","5":"夕凪×鳥一筋","6":"権兵衛×いろり屋","7":"ミート渦潮×八かい","8":"稲ノ和×渦潮","9":"上野商店","10":"鳥一筋×夕凪","11":"寅衛門×もてなし屋","12":"権兵衛のいろり屋","13":"稲ノ和×渦潮","14":"京の里久×もてなし屋","15":"稲ノ和×渦潮","16":"稲ノ和×渦潮","17":"渦潮×稲ノ和","18":"もてなし屋×京の里久","19":"鳥一筋×夕凪","20":"権兵衛×いろり屋","21":"団欒×鈴の音","22":"稲の和×渦潮","23":"渦潮・稲の和＋権兵衛","24":"稲の和×渦潮","25":"腹ペコ本舗×鳥一筋","26":"弥吉×渦潮","27":"京の里久×もてなし屋","28":"京の里久×もてなし屋","29":"権兵衛のいろり屋×権兵衛","30":"いいとこ鷄×魚馬る","31":"稲ノ和"};
 const S16_SHOP = (() => { const o = {}; Object.values(YK_SHOP).forEach(v => { if (v[2] && !o[v[2]]) o[v[2]] = v; }); return Object.keys(o).map(Number).sort((a, b) => a - b).map(n => o[n]); })();
-function s16Set(k, v) { if (k === 'm') { s16M = v; LS.set('ggS16M', v); } else if (k === 'k') { s16K = v; LS.set('ggS16K', v); } else if (k === 'w') { e16W = v; LS.set('ggE16W', v); } else if (k === 'b' || k === 'c' || k === 'cv' || k === 'cs') { E16X[k] = v; LS.set('ggE16' + k, v); } else { s16V = v; LS.set('ggS16V', v); } render(); }
+function s16Set(k, v) { if (k === 'm') { s16M = v; LS.set('ggS16M', v); } else if (k === 'k') { s16K = v; LS.set('ggS16K', v); } else if (k === 'w') { e16W = v; LS.set('ggE16W', v); } else if (k === 'b' || k === 'c' || k === 'cv' || k === 'cs' || k === 'o' || k === 'a') { E16X[k] = v; LS.set('ggE16' + k, v); } else { s16V = v; LS.set('ggS16V', v); } render(); }
 function s16Cell(x, cls) {
   if (x === null) return `<td class="${cls || ''} z" title="那天这家电脑没读全，不算进合计">—</td>`;
   const g = (x && x[0]) || 0, p = (x && x[1]) || 0, z = !g && !p ? ' z' : '';
@@ -1001,7 +1003,7 @@ function s16Cell(x, cls) {
 }
 function renderS16() {
   const E = ((YK && YK.rows) || []).filter(x => x.kind === 'e16' && /^\d{4}-\d\d$/.test(x.m || ''));
-  if (s16K !== 'old' && E.length) return renderE16(E);
+  if (E.length) return renderE16(E);   /* 12/8 G17：「旧口径 16:00 以后」按钮删掉了，有新口径数据就只显示新口径 */
   const R = ((YK && YK.rows) || []).filter(x => x.kind === 's16' && /^\d{4}-\d\d$/.test(x.m || ''));
   $('at').textContent = YK && YK.at ? YK.at.slice(5) + (ykBusy ? ' 读取中…' : ' 读取') : (ykBusy ? '读取中…' : '');
   let h = tabsHtml();
@@ -1076,7 +1078,7 @@ function e16Kp(v) {
 }
 /* 12/8 G16（广告部陈）：①不要「读到条数」那个选项 ②加 1〜4人・5〜7人・8人以上 的按钮 ③加 1〜31 号上升下降的折线图，要日別和月別
    人数段数据：电脑 早预约统计.py 每天加 b:{key:[预约1〜4人 组,人下,人上, 预约5〜7人 组,人下,人上, 预约8人以上 组,人下,人上, 直来1〜4人 组,人下,人上, 直来5〜7人 …, 直来8人以上 …]}（18 个数，按每组人数的下限分段）；还没有 b 的天显示「—」，不当 0 */
-const E16X = { b: LS.get('ggE16b', 'all'), c: LS.get('ggE16c', 'd'), cv: LS.get('ggE16cv', 'g'), cs: LS.get('ggE16cs', '') };
+const E16X = { b: LS.get('ggE16b', 'all'), c: LS.get('ggE16c', 'd'), cv: LS.get('ggE16cv', 'g'), cs: LS.get('ggE16cs', ''), o: LS.get('ggE16o', 't'), a: LS.get('ggE16a', 'd') };
 const E16B = [['all', '全部人数'], ['1', '1〜4人'], ['2', '5〜7人'], ['3', '8人以上']];
 const E16C = ['#0891b2', '#8b5cf6', '#f59e0b'];
 let E16T = [], E16XS = [];
@@ -1166,7 +1168,7 @@ function renderE16(R) {
     + `<b>直接来店只算 レストランボード 里登记了的</b>（店里没录进 レストランボード 的不算；11〜12 月看下来多数店很少登记，町田・赤羽 登记得多）；町田「町田5」「町田2」副账号把预约客人到店也录成直接来店，这种和预约对得上的（同人数、预约时间在前 15 分〜后 30 分）只算一次。`
     + `每个月 1 日〜月底每天一行。32 家：立川 2 个台帳（渦潮・稲の和／権兵衛）分开算；名字前加了 ---／ーーー 的停用账号不算，同一家店几个在用账号里的同一组只算一次；`
     + `品川 もてなし屋（11/3 关店）、三幸園（不在 レストランボード）不含。人数是区间的（例「13〜14名」）原样显示区间，不取平均。</div>`
-    + `<div class="chips">${[['a', '预约＋直接来店'], ['r', '只看预约'], ['w', '只看直接来店']].map(([k, n]) => `<button class="${k === e16W ? 'on' : ''}" onclick="s16Set('w',${jq(k)})">${n}</button>`).join('')}<button onclick="s16Set('k','old')">旧口径 16:00 以后</button></div></div>`;
+    + `<div class="chips">${[['a', '预约＋直接来店'], ['r', '只看预约'], ['w', '只看直接来店']].map(([k, n]) => `<button class="${k === e16W ? 'on' : ''}" onclick="s16Set('w',${jq(k)})">${n}</button>`).join('')}</div></div>`;
   const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
   if (!ms.includes(s16M)) s16M = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
   const row = R.find(x => x.m === s16M) || { d: {} }, D = row.d || {}, SH = row.shops || [];
@@ -1188,6 +1190,27 @@ function renderE16(R) {
   h += `<div class="note">统计范围：<b>${mo}/1〜${mo}/${nd}</b>。表最下面是<b>整月合计</b>（${mo}/1〜${mo}/${nd}，有数据的 ${allD.length} 天）；今天以后的日子是现在已经订了的，会变，颜色淡。电脑每天 16:00 读一次（当天 16 点前的预约那时已开始），第二天 6:00 再读一次定下来。</div>`;
   h += `<div class="kp"><div class="g"><small>${mo} 月整月合计（${mo}/1〜${mo}/${nd}${nfut ? `，含今天以后已订 ${nfut} 天` : ''}）</small>${e16Kp(MTA)}</div><div><small>到今天（${ng} 天）${miss ? `・<span style="color:var(--bad)">没读到 ${miss} 店次</span>` : '・没有读失败'}</small>${e16Kp(MT)}</div></div>`;
   h += e16Chart(R, row, SH, days, td);
+  /* 12/8 G17（广告部陈，发了 Excel 截图「数据显示我想要这样的」）：默认改成 店铺一行・日子一列（左边店名固定、上面日子固定），
+     第 1 列＝整月合计，最下面一行＝全店合计；可切回「日子一行」。另加「每天／累计（1 号到那天）」 */
+  h += '<div class="chips">' + [['t', '店铺一行・日子一列'], ['d', '日子一行・店铺一列']].map(([k, n]) => `<button class="${k === E16X.o ? 'on' : ''}" onclick="s16Set('o',${jq(k)})">${n}</button>`).join('')
+    + [['d', '每天的数'], ['c', '累计（1 号到那天）']].map(([k, n]) => `<button class="${k === E16X.a ? 'on' : ''}" onclick="s16Set('a',${jq(k)})">${n}</button>`).join('') + '</div>';
+  if (E16X.o !== 'd') {
+    const cum = E16X.a === 'c', wdc = ds => { const [a, b, c] = ds.split('-').map(Number), w = new Date(a, b - 1, c).getDay(); return w === 0 ? 'var(--bad)' : w === 6 ? 'var(--brand)' : 'inherit'; };
+    const day1 = (ds, k) => { const o = D[ds]; if (!o) return undefined; if (k != null) return e16Get(o, k); return E16X.b !== 'all' && !o.b ? 'nb' : e16Sum(keys.map(kk => e16Get(o, kk))); };
+    const line = k => { let acc = null; return days.map(ds => { const v = day1(ds, k); if (!cum) return v; if (v === 'nb') return 'nb'; if (Array.isArray(v)) acc = e16Sum([acc, v]); return !D[ds] && ds > td ? undefined : acc; }); };
+    const fc = ds => ds > td ? ' f' : '';
+    let t = `<div class="card"><div class="s16w"><table class="s16t"><tr><th>店铺</th><th class="t">${mo} 月整月<br><small>${mo}/1〜${mo}/${nd}</small></th>`
+      + days.map(ds => { const o = D[ds], nm = o ? keys.filter(k => (o.s || {})[k] === null).length : 0; return `<th class="${fc(ds).trim()}"><span style="color:${wdc(ds)}">${ykMd(ds)}</span>${!o ? `<br><small>${ds > td ? '还没读' : '没读到'}</small>` : nm ? `<br><small style="color:var(--bad)">${nm} 家没读到</small>` : ds === td && !o.f ? '<br><small>还会变</small>' : ''}</th>`; }).join('') + '</tr>';
+    t += SH.map(v => { const L = line(v[0]); return `<tr><td title="${esc(v[1] + ' ' + v[2])}"><b>${esc(v[1])}</b><br><small>${esc(v[2])}</small></td>${e16Cell(MSA[v[0]], 't')}${L.map((x, i) => e16Cell(x, fc(days[i]))).join('')}</tr>`; }).join('');
+    const LT = line(null);
+    t += `<tr class="sum"><td>全店合计<br><small>${keys.length} 家</small></td>${e16Cell(MTA, 't')}${LT.map((x, i) => e16Cell(x, 't' + fc(days[i]))).join('')}</tr>`;
+    t += `</table></div><div class="note">表里上下・左右滑看（左边店名那一列、上面日子那一行固定）。第 1 列「${mo} 月整月」＝1 日〜月底全部加起来（今天以后的日子按现在已订的算，会变），最下面一行＝全店合计。颜色淡的列＝今天以后，现在已订的，会变。周六蓝字、周日红字。`
+      + (cum ? '「累计」＝这个月 1 号到那天加起来（那天的数＋前面每天的数），没读到的天不算进去。' : '「每天的数」＝那一天 16:00 以前（含）的数。')
+      + '「—」＝那家那天电脑没读到，<b>不算 0、不进合计</b>。人数「128〜129」＝预约上写的是区间；带「＋」＝有几组只写了「○名〜」（按下限算）。选「1〜4人／5〜7人／8人以上」时表也只算那一段人数的组。'
+      + (row.at ? '最后算：' + esc(row.at) : '') + '</div></div>';
+    paint(h + t);
+    return;
+  }
   const wd = ds => { const [a, b, c] = ds.split('-').map(Number); return new Date(a, b - 1, c).getDay(); };
   let t = '<div class="card"><div class="s16w"><table class="s16t"><tr><th>日子</th><th class="t">合计</th>'
     + SH.map(v => `<th title="${esc(v[1] + ' ' + v[2])}">${esc(v[1])}<br>${esc(v[2])}</th>`).join('') + '</tr>';
