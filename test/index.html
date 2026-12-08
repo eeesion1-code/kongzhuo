@@ -3539,7 +3539,7 @@ function sSales(s) {
   const h = SVG && SVG.map && SVG.map[ld]; if (!h || !h.s) return esc(s.sales);
   const n = x => String(x || '').replace(/\(ID\)|（已结账）|[◆\s　]/g, ''), k = n(s.name);
   const r = h.s.find(x => n(x[1]) === k); if (!r) return esc(s.sales);
-  return esc(yen(r[2])) + ((h.est || []).some(e => n(e[1]) === k) ? '<small>（实时）</small>' : '');
+  return esc(yen(r[2]).replace('¥', '￥')) + ((h.est || []).some(e => n(e[1]) === k) ? '<small>（实时）</small>' : '');
 }
 function card(s) {
   const isOpen = isOpenS(s.label), fav = favs.includes(s.label);
