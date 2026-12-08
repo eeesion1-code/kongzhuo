@@ -134,6 +134,10 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 /* 12/8 G17：店铺一行・日子一列时，今天以后的日子那几列颜色淡 */
 .s16t td.f{opacity:.55}
 .s16t tr:first-child th:first-child{z-index:3}
+/* 12/8 G18「全店合计这一栏放在日子那一行下方，也不可以拖动」：全店合计行紧接表头，往下拉时也固定（top＝表头高度，JS 量） */
+.s16t tr.stop td{position:sticky;top:var(--s16h,34px);z-index:2;border-top:0;box-shadow:inset 0 -2px 0 var(--line)}
+.s16t tr.stop td:first-child{z-index:3}
+.s16t tr.stop td.f{opacity:1;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -1192,8 +1196,9 @@ function renderE16(R) {
   h += e16Chart(R, row, SH, days, td);
   /* 12/8 G17（广告部陈，发了 Excel 截图「数据显示我想要这样的」）：默认改成 店铺一行・日子一列（左边店名固定、上面日子固定），
      第 1 列＝整月合计，最下面一行＝全店合计；可切回「日子一行」。另加「每天／累计（1 号到那天）」 */
-  h += '<div class="chips">' + [['t', '店铺一行・日子一列'], ['d', '日子一行・店铺一列']].map(([k, n]) => `<button class="${k === E16X.o ? 'on' : ''}" onclick="s16Set('o',${jq(k)})">${n}</button>`).join('')
-    + [['d', '每天的数'], ['c', '累计（1 号到那天）']].map(([k, n]) => `<button class="${k === E16X.a ? 'on' : ''}" onclick="s16Set('a',${jq(k)})">${n}</button>`).join('') + '</div>';
+  /* 12/8 G19「这个按钮我不需要」：去掉「日子一行・店铺一列」切换，固定 店铺一行・日子一列（以前存的 'd' 也不再用） */
+  E16X.o = 't';
+  h += '<div class="chips">' + [['d', '每天的数'], ['c', '累计（1 号到那天）']].map(([k, n]) => `<button class="${k === E16X.a ? 'on' : ''}" onclick="s16Set('a',${jq(k)})">${n}</button>`).join('') + '</div>';
   if (E16X.o !== 'd') {
     const cum = E16X.a === 'c', wdc = ds => { const [a, b, c] = ds.split('-').map(Number), w = new Date(a, b - 1, c).getDay(); return w === 0 ? 'var(--bad)' : w === 6 ? 'var(--brand)' : 'inherit'; };
     const day1 = (ds, k) => { const o = D[ds]; if (!o) return undefined; if (k != null) return e16Get(o, k); return E16X.b !== 'all' && !o.b ? 'nb' : e16Sum(keys.map(kk => e16Get(o, kk))); };
@@ -1201,14 +1206,16 @@ function renderE16(R) {
     const fc = ds => ds > td ? ' f' : '';
     let t = `<div class="card"><div class="s16w"><table class="s16t"><tr><th>店铺</th><th class="t">${mo} 月整月<br><small>${mo}/1〜${mo}/${nd}</small></th>`
       + days.map(ds => { const o = D[ds], nm = o ? keys.filter(k => (o.s || {})[k] === null).length : 0; return `<th class="${fc(ds).trim()}"><span style="color:${wdc(ds)}">${ykMd(ds)}</span>${!o ? `<br><small>${ds > td ? '还没读' : '没读到'}</small>` : nm ? `<br><small style="color:var(--bad)">${nm} 家没读到</small>` : ds === td && !o.f ? '<br><small>还会变</small>' : ''}</th>`; }).join('') + '</tr>';
-    t += SH.map(v => { const L = line(v[0]); return `<tr><td title="${esc(v[1] + ' ' + v[2])}"><b>${esc(v[1])}</b><br><small>${esc(v[2])}</small></td>${e16Cell(MSA[v[0]], 't')}${L.map((x, i) => e16Cell(x, fc(days[i]))).join('')}</tr>`; }).join('');
     const LT = line(null);
-    t += `<tr class="sum"><td>全店合计<br><small>${keys.length} 家</small></td>${e16Cell(MTA, 't')}${LT.map((x, i) => e16Cell(x, 't' + fc(days[i]))).join('')}</tr>`;
-    t += `</table></div><div class="note">表里上下・左右滑看（左边店名那一列、上面日子那一行固定）。第 1 列「${mo} 月整月」＝1 日〜月底全部加起来（今天以后的日子按现在已订的算，会变），最下面一行＝全店合计。颜色淡的列＝今天以后，现在已订的，会变。周六蓝字、周日红字。`
+    t += `<tr class="sum stop"><td>全店合计<br><small>${keys.length} 家</small></td>${e16Cell(MTA, 't')}${LT.map((x, i) => e16Cell(x, 't' + fc(days[i]))).join('')}</tr>`;
+    t += SH.map(v => { const L = line(v[0]); return `<tr><td title="${esc(v[1] + ' ' + v[2])}"><b>${esc(v[1])}</b><br><small>${esc(v[2])}</small></td>${e16Cell(MSA[v[0]], 't')}${L.map((x, i) => e16Cell(x, fc(days[i]))).join('')}</tr>`; }).join('');
+    t += `</table></div><div class="note">表里上下・左右滑看（左边店名那一列、上面日子那一行和下面的全店合计那一行固定）。第 1 列「${mo} 月整月」＝1 日〜月底全部加起来（今天以后的日子按现在已订的算，会变），日子下面第一行＝全店合计。颜色淡的列＝今天以后，现在已订的，会变。周六蓝字、周日红字。`
       + (cum ? '「累计」＝这个月 1 号到那天加起来（那天的数＋前面每天的数），没读到的天不算进去。' : '「每天的数」＝那一天 16:00 以前（含）的数。')
       + '「—」＝那家那天电脑没读到，<b>不算 0、不进合计</b>。人数「128〜129」＝预约上写的是区间；带「＋」＝有几组只写了「○名〜」（按下限算）。选「1〜4人／5〜7人／8人以上」时表也只算那一段人数的组。'
       + (row.at ? '最后算：' + esc(row.at) : '') + '</div></div>';
     paint(h + t);
+    const tb = document.querySelector('.s16t');
+    if (tb && tb.rows[0]) tb.style.setProperty('--s16h', tb.rows[0].offsetHeight + 'px');
     return;
   }
   const wd = ds => { const [a, b, c] = ds.split('-').map(Number); return new Date(a, b - 1, c).getDay(); };
