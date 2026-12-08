@@ -3531,19 +3531,29 @@ function kcPrefetch() {
 }
 function closeAc() {}
 function closeRelogin() { navDone('rl'); clearInterval(rlTimer); document.getElementById('rlView').style.display = 'none'; }
+// 12/8 用户：「APP营业额跟POS后台手工填的又不一样」→ 顶上合计早上已换成收银后台的数，各店卡片却还是昨晚 0:30 的实时读数（4 家尾数不同）。
+//   过了营业日、早上收银后台的数到了 → 各店卡片也用它（和合计同一个来源）；后台还没有的店（没做レジ締め）照样显示实时数，标「（实时）」
+function sSales(s) {
+  if (!s.sales) return '';
+  const ld = svLiveDay(); if (ld === svToday() || !D.owner) return esc(s.sales);
+  const h = SVG && SVG.map && SVG.map[ld]; if (!h || !h.s) return esc(s.sales);
+  const n = x => String(x || '').replace(/\(ID\)|（已结账）|[◆\s　]/g, ''), k = n(s.name);
+  const r = h.s.find(x => n(x[1]) === k); if (!r) return esc(s.sales);
+  return esc(yen(r[2])) + ((h.est || []).some(e => n(e[1]) === k) ? '<small>（实时）</small>' : '');
+}
 function card(s) {
   const isOpen = isOpenS(s.label), fav = favs.includes(s.label);
   const pct = s.n ? s.free / s.n : 0, cls = pct >= 0.5 ? 'g' : pct >= 0.2 ? 'm' : 'rr';
   const L = esc(JSON.stringify(s.label));
   const cnt = k => s.tables.filter(t => t.s === k).length;
   let big, sub = '', best = '', badges = '', seg = '', warnFull = '';
-  const yen = s.sales ? '　<span class="yen">' + esc(s.sales) + '</span>' : '';
+  const yen = s.sales ? '　<span class="yen">' + sSales(s) + '</span>' : '';
   if (s.status === 'closed') { big = '<small>🌙 已打烊</small>'; sub = esc(s.note) + yen; }
   else if (s.status === 'air') { big = '<small>—</small>'; sub = esc(s.note) + yen; }
   else if (!s.n) { big = '<small class="r">' + (/抓取失败/.test(s.warn) ? '⚠ 这轮没读到' : '没有桌位数据') + '</small>'; sub = s.warn ? '<span class="r">' + esc(s.warn) + '</span>（下一轮会再读）' : ''; }
   else {
     big = `<b class="${cls}">${s.free}</b><small>空 / ${s.n} 桌</small>`;
-    sub = [s.ppl != null ? '在店 ' + s.ppl + ' 人' : '', '使用中 ' + s.busy, s.sales ? '<span class="yen">' + esc(s.sales) + '</span>' : ''].filter(Boolean).join('　');
+    sub = [s.ppl != null ? '在店 ' + s.ppl + ' 人' : '', '使用中 ' + s.busy, s.sales ? '<span class="yen">' + sSales(s) + '</span>' : ''].filter(Boolean).join('　');
     const w = k => (k / s.n * 100).toFixed(2) + '%';
     seg = `<div class="seg"><i style="width:${w(s.free)};background:var(--free)"></i><i style="width:${w(s.held)};background:var(--held)"></i><i style="width:${w(cnt('over'))};background:var(--over)"></i><i style="width:${w(cnt('lo'))};background:var(--lo)"></i><i style="width:${w(cnt('remind'))};background:var(--remind)"></i></div>`;
     badges = [['held', s.held, '🟦 留桌'], ['over', cnt('over'), '放题超时'], ['lo', cnt('lo'), 'L.O.'], ['remind', cnt('remind'), '快结束']]
