@@ -110,7 +110,8 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v53';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
+const APPV = 'kuaiji-v54';   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
+//   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
 // 11/19 自检：提需求「测试版 → 老板确认 → 正式版」流程跑通（这一行就是自检时上线的改动）
 const TEST = /\/test\//.test(location.pathname);
 const IN_KZ = /\/kongzhuo\//.test(location.pathname);   // 11/19 用户：「会计部跟运营部一样，不是 2 个网页」→ 空桌一览「🧾 会计」打开的是这份网页的副本 kongzhuo/kj.html（内容完全一样）   // 11/19 测试版（kuaiji/test/）：Claude 按需求改好先放这里，老板确认后才换成正式版   // 版本号：和 sw.js 的 V 一起改
@@ -136,7 +137,7 @@ const PVAC = IN_KZ && LS.get('asRole', '') === 'ac';
 function exitPreview() { ['asRole', 'asStaff', 'last', 'acrq'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); location.href = './'; }
 const api = q => fetch(API + '?fmt=json' + q + '&k=' + encodeURIComponent(K) + '&dv=' + DV + '&ua=' + encodeURIComponent(DVUA) + (PVAC ? '&as=ac' : ''), { cache: 'no-store' }).then(r => r.json());
 
-const TABS = [['sx', '📋 事项汇报'], ['ns', '💴 取消料'], ['cy', '🔎 当月预估表异常'], ['nh', '📷 纳品书异常'], ['pt', '🎫 积分对账'], ['bb', '🎁 BB 费用'], ['gz', '💰 工资・社内对账'], ['lab', '👷 人工'], ['bk', '🏦 会计入力银行数校对'], ['msg', '💡 提需求'], ['cash', '资金余额'], ['pay', '要付的钱'], ['pl', '月度损益']];   // 11/19 用户：「没有提需求这个键」——第 5 个在手机上被挤到右边看不见 → 放第 2 个，标签换行全部看得到
+const TABS = [['sx', '📋 事项汇报'], ['td', '📅 潇潇课长'], ['ns', '💴 取消料'], ['cy', '🔎 当月预估表异常'], ['nh', '📷 纳品书异常'], ['pt', '🎫 积分对账'], ['bb', '🎁 BB 费用'], ['gz', '💰 工资・社内对账'], ['lab', '👷 人工'], ['bk', '🏦 会计入力银行数校对'], ['msg', '💡 提需求'], ['cash', '资金余额'], ['pay', '要付的钱'], ['pl', '月度损益']];   // 11/19 用户：「没有提需求这个键」——第 5 个在手机上被挤到右边看不见 → 放第 2 个，标签换行全部看得到
 const INFO = {
   cash: ['各公司银行・现金余额，这个月进了多少、出了多少。', 'Google Drive「11家流水」整理出来的现金流（残高）表。'],
   pay: ['请求书・信用卡要付的钱：哪天付、付多少，快到期的标出来。', '公司档案里的请求书、信用卡明细。'],
@@ -172,6 +173,7 @@ async function load() {
   } catch (e) { if (!AC) return showKey('读不到（' + e.message + '），等一下再试'); }
   render();
   if (tab === 'sx') loadSx();
+  if (tab === 'td') tdLoad();
   if (tab === 'msg') loadRq();
   if (tab === 'ns') loadNs();
   if (tab === 'cy') loadCy();
@@ -187,14 +189,15 @@ function labShow() {
   if (tab === 'lab' && !w.firstChild) w.innerHTML = `<iframe src="https://eeesion1-code.github.io/kongzhuo/?ac=1" title="人工" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:var(--card)"></iframe>`;
   w.style.display = tab === 'lab' ? 'block' : 'none';
 }
-function go(t) { tab = t; LS.set('acTab', t); sendMsg = ''; render(); window.scrollTo(0, 0); if (t === 'sx') loadSx(); if (t === 'msg') loadRq(); if (t === 'ns') loadNs(); if (t === 'cy') loadCy(); if (t === 'nh') loadNh(); if (t === 'pt' || t === 'bb' || t === 'gz' || t === 'wc' || t === 'bk') loadPt(); }
+function go(t) { tab = t; LS.set('acTab', t); sendMsg = ''; render(); window.scrollTo(0, 0); if (t === 'td') tdLoad(); if (t === 'sx') loadSx(); if (t === 'msg') loadRq(); if (t === 'ns') loadNs(); if (t === 'cy') loadCy(); if (t === 'nh') loadNh(); if (t === 'pt' || t === 'bb' || t === 'gz' || t === 'wc' || t === 'bk') loadPt(); }
 function ask(t) { const nm = TABS.find(x => x[0] === t)[1]; draft = `【${nm}】`; go('msg'); setTimeout(() => { const e = $('mv'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 50); }
 function render() {
   $('keybox').style.display = 'none'; $('main').style.display = 'block';
   $('age').textContent = AC && AC.now ? AC.now.slice(5) + ' 更新' : '';
   $('tabs').innerHTML = TABS.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="go(${jq(k)})">${n}</button>`).join('');
   let h = '';
-  if (tab === 'sx') h += renderSx();
+  if (tab === 'td') h += renderTd();
+  else if (tab === 'sx') h += renderSx();
   else if (tab === 'msg') h += renderRq();
   else if (tab === 'ns') h += renderNs();
   else if (tab === 'cy') h += renderCy();
@@ -213,6 +216,121 @@ function render() {
   }
   $('body').innerHTML = h; labShow();
   $('foot').innerHTML = `只有会计部密码和股东密码看得到。<br><a onclick="changeKey()">🔑 换密码</a>　版本 ${APPV.replace('kuaiji-v', '')}`;
+}
+
+// ===== 12/9 📅 每日异常（用户：「在事项汇报旁边写着每日异常，只要写着潇潇」「周六检查周五的…周一检查周五、周六、周日」）=====
+// 不另存数据：读 纳品书异常(kc)・积分对账(pt) 里每条带日期的异常，按「哪天要查」分组，签了名＝处理了。
+// 查的日子：周二〜周五查前一天；周一查上周五・六・日（周末不上班）。节假日没算进去。
+// 当月预估表・工资・银行・取消料 不是每天出的，单独一行写「还有几条没处理」。负责人只写课长 潇潇（要改告诉 Claude）。
+const ED_WHO = '潇潇课长';   // 12/9 用户：「每日异常名称改为潇潇课长」
+const ED_PG = [['nh', '📷 纳品书'], ['pt', '🎫 积分对账']];
+const ED_WK = '日一二三四五六';
+let edMsg = '', edSt = '', edSel = '';
+function tdLoad(force) { loadCy(force); loadNh(force); loadPt(force); loadNs(force); tdWait(); }
+function tdWait() {
+  clearTimeout(tdWait.t);
+  tdWait.t = setTimeout(() => {
+    if (tab !== 'td') return;
+    const st = [cyBusy, nhBusy, ptBusy, nsBusy].join();
+    if (st !== edSt) { edSt = st; render(); }
+    if (/true/.test(st)) tdWait();
+  }, 700);
+}
+const tdDay = s => String(s || '').replace(/\//g, '-').slice(0, 10);
+const edDow = s => new Date(s + 'T00:00:00Z').getUTCDay();
+const edAdd = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const edMD = s => s.slice(5).replace('-', '/');
+const edLbl = s => `${edMD(s)}（周${ED_WK[edDow(s)]}）`;
+function edDue(d) { let c = edAdd(d, 1); while (edDow(c) === 0 || edDow(c) === 6) c = edAdd(c, 1); return c; }   // 异常日 → 要查的那天（下一个工作日）
+function edCover(c) { return edDow(c) === 1 ? [edAdd(c, -3), edAdd(c, -2), edAdd(c, -1)] : [edAdd(c, -1)]; }
+function edData() {
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let last = today; while (edDow(last) === 0 || edDow(last) === 6) last = edAdd(last, -1);
+  const days = []; for (let c = last; days.length < 10; c = edAdd(c, -1)) if (edDow(c) !== 0 && edDow(c) !== 6) days.push(c);
+  const G = {}, old = { n: 0 }, miss = [];   // G[查的日子][页] = {n, done, open:[文字]}
+  const add = (k, d, signed, t, lv) => {
+    if (!d) return; const c = edDue(d);
+    if (c < days[days.length - 1]) { if (!signed) { old.n++; old[k] = (old[k] || 0) + 1; } return; }
+    if (c > days[0]) return;
+    const g = (G[c] = G[c] || {}), a = (g[k] = g[k] || { n: 0, done: 0, r: 0, rd: 0, open: [] });
+    a.n++; if (lv === 'r') a.r++; if (signed) { a.done++; if (lv === 'r') a.rd++; } else a.open.push(`${lv === 'r' ? '🔴' : '🟡'} ${edMD(d)} ${t}`);
+  };
+  if (NH) { const sg = NH.sg || {}; (NH.is || []).forEach(x => add('nh', tdDay(x.d), sg[x.id], `${String(x.store || '').replace(/^_/, '')} ${x.kind}：${x.title || ''}`, x.lv)); } else miss.push('纳品书异常');
+  const O = [];   // 不是每天出的
+  if (PT) {
+    const sg = PT.sg || {}; let gz = 0, bk = 0;
+    (PT.rows || []).forEach(x => {
+      if (!x) return;
+      if (x.k === 'it') add('pt', tdDay(x.d), sg[x.id], `${x.st || ''} ${x.t || ''}`, x.lv);
+      else if (x.k === 'gzi' && !sg[x.id]) gz++;
+      else if (x.k === 'bki' && !sg[x.id]) bk++;
+    });
+    if (gz) O.push(['gz', '💰 工资・社内对账', gz]); if (bk) O.push(['bk', '🏦 银行数校对', bk]);
+  } else miss.push('积分对账');
+  if (CY) { const sg = CY.sg || {}; const n = (CY.rows || []).filter(x => x && ((x.k === 'it' && x.m !== 'sd') || x.k === 'itp') && !sg[x.id]).length; if (n) O.unshift(['cy', '🔎 当月预估表异常', n]); } else miss.push('当月预估表异常');
+  if (NS) { const n = nsRows().filter(o => NS_PAY.includes(o['联系・结果']) && (!o['到账・金额'] || NS_AGAIN(o))).length; if (n) O.push(['ns', '💴 取消料（等回款确认）', n]); } else miss.push('取消料');
+  return { today, days, G, old, O, miss };
+}
+function edCell(a, isToday) {   // 🔴 要处理的全签了＝✅；🟡 只写数字
+  if (!a || !a.n) return { s: '—', y: '', c: '#9ca3af' };
+  const y = a.n - a.r, yd = a.done - a.rd, ys = y ? `🟡${yd}/${y}` : '';
+  if (!a.r) return { s: '🔴0', y: ys, c: '#16a34a' };
+  const ok = a.rd === a.r;
+  return { s: `🔴${a.rd}/${a.r}${ok ? ' ✅' : isToday ? '' : ' ❌'}`, y: ys, c: ok ? '#16a34a' : isToday ? '#d97706' : a.rd ? '#ea580c' : 'var(--bad)' };
+}
+function edText(D) {
+  const L = [`【会计部 ${ED_WHO} ${edLbl(D.today)}】每日异常`, '（🔴要处理 已处理/出的，🟡要看 已看/出的；签了名＝处理了；周一查上周五・六・日）'];
+  D.days.forEach((c, i) => {
+    const g = D.G[c] || {}, cov = edCover(c).map(edMD).join('・');
+    const parts = ED_PG.map(([k, nm]) => { const a = g[k]; if (!a || !a.n) return ''; const e = edCell(a, c === D.today); return `${nm.replace(/^\S+ /, '')} ${e.s}${e.y ? '（' + e.y + '）' : ''}`; }).filter(Boolean);
+    if (!parts.length) return;
+    L.push(`${i === 0 && c === D.today ? '▶ 今天 ' : ''}${edLbl(c)} 查 ${cov}：${parts.join('、')}`);
+  });
+  if (D.old.n) L.push(`更早还没处理：${D.old.n} 条`);
+  if (D.O.length) L.push('不是每天出的，还没处理：' + D.O.map(o => `${o[1].replace(/^\S+ /, '')} ${o[2]} 条`).join('、'));
+  L.push('APP：https://eeesion1-code.github.io/kuaiji/');
+  return L.join('\n');
+}
+function edCopy(t) {
+  const ok = () => { edMsg = '✓ 已复制，去微信／Slack 粘贴'; render(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => edCopyOld(t, ok)); else edCopyOld(t, ok);
+}
+function edCopyOld(t, ok) { const e = document.createElement('textarea'); e.value = t; document.body.appendChild(e); e.select(); try { document.execCommand('copy'); ok(); } catch (x) { edMsg = '复制不了，请长按下面的文字自己复制'; render(); } e.remove(); }
+function edCopySel() {
+  const D = edData(), [c, k] = edSel.split('|'), a = (D.G[c] || {})[k], nm = ((ED_PG.find(p => p[0] === k) || [])[1] || k).replace(/^\S+ /, '');
+  if (a) edCopy(`【${nm} ${edLbl(c)} 还没处理 ${a.open.length} 条】${ED_WHO}\n` + a.open.join('\n') + '\n处理完请在会计部 APP 里签名：https://eeesion1-code.github.io/kuaiji/');
+}
+function edPick(v) { edSel = edSel === v ? '' : v; render(); }
+function renderTd() {
+  const D = edData(), busy = cyBusy || nhBusy || ptBusy || nsBusy;
+  const tc = D.days[0], tg = D.G[tc] || {}, isT = tc === D.today;
+  let h = `<div class="note" style="margin:0 2px 6px">📅 <b>${ED_WHO}</b><br>每天出的异常有没有处理（在各页签了名＝处理了）。周二〜周五查前一天的，周一查上周五・六・日的。点格子看还没处理的是哪几条。${busy ? ' <b>读取中…</b>' : ''}</div>`;
+  if (D.miss.length && !busy) h += `<div class="miss">还没读到：${esc(D.miss.join('、'))}（按下面「重新读取」）</div>`;
+  // 今天要查的
+  h += `<div class="card"><div class="ct">${isT ? '今天' : '最近一个工作日'} ${edLbl(tc)} 要查 ${edCover(tc).map(edMD).join('・')} 的异常</div><div class="kp" style="grid-template-columns:repeat(${ED_PG.length},1fr);margin:6px 0 0">`
+    + ED_PG.map(([k, nm]) => { const a = tg[k] || { n: 0, done: 0, r: 0, rd: 0 }; const left = a.r - a.rd; return `<div style="cursor:pointer" onclick="edPick(${jq(tc + '|' + k)})"><b style="color:${!a.r ? '#9ca3af' : left ? 'var(--bad)' : '#16a34a'}">${a.r ? (left ? left : '✅') : '—'}</b><small>${nm}　🔴 出 ${a.r} 条、处理 ${a.rd}${a.n - a.r ? '<br>🟡 ' + (a.n - a.r) + ' 条要看、看了 ' + (a.done - a.rd) : ''}</small></div>`; }).join('') + '</div></div>';
+  // 最近 10 个工作日
+  h += `<div class="card"><div class="ct">最近 10 个工作日（已处理／出的；🔴 全处理完才算 ✅）</div><table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px"><tr style="color:#6b7280"><th style="text-align:left;padding:4px 2px">查的日子</th><th style="text-align:left">查哪天的</th>${ED_PG.map(p => `<th>${p[1]}</th>`).join('')}</tr>`;
+  D.days.forEach(c => {
+    const g = D.G[c] || {};
+    h += `<tr style="border-top:1px solid #eee"><td style="padding:5px 2px;white-space:nowrap">${c === D.today ? '<b>今天</b> ' : ''}${edLbl(c)}</td><td style="color:#6b7280">${edCover(c).map(edMD).join('・')}</td>`
+      + ED_PG.map(([k]) => { const e = edCell(g[k], c === D.today), v = c + '|' + k; return `<td style="text-align:center;color:${e.c};font-weight:600;cursor:pointer;${edSel === v ? 'background:#fef3c7;' : ''}" onclick="edPick(${jq(v)})">${e.s}${e.y ? `<br><small style="color:#9ca3af;font-weight:400">${e.y}</small>` : ''}</td>`; }).join('') + '</tr>';
+  });
+  h += '</table>';
+  if (D.old.n) h += `<div class="note" style="margin:6px 2px 0">更早（10 个工作日以前）还没处理：${D.old.n} 条（${ED_PG.filter(p => D.old[p[0]]).map(p => p[1] + ' ' + D.old[p[0]]).join('、')}）</div>`;
+  h += '</div>';
+  // 点了格子：列出还没处理的
+  if (edSel) {
+    const [c, k] = edSel.split('|'), a = (D.G[c] || {})[k], nm = (ED_PG.find(p => p[0] === k) || [])[1] || k;
+    h += `<div class="card"><div class="ct" style="display:flex;justify-content:space-between">${nm} ${edLbl(c)} 还没处理 ${a ? a.open.length : 0} 条<a onclick="go(${jq(k)})" style="color:var(--brand);cursor:pointer;font-size:13.5px">去这一页签名 ›</a></div>`
+      + (a && a.open.length ? a.open.slice(0, 40).map(t => `<div class="dl">・${esc(t)}</div>`).join('') + (a.open.length > 40 ? `<div class="dl">…还有 ${a.open.length - 40} 条</div>` : '')
+        + `<button class="btn sub" style="margin-top:6px" onclick="edCopySel()">📋 复制这几条</button>` : '<div class="dl" style="color:#16a34a">都处理了 ✅</div>') + '</div>';
+  }
+  if (D.O.length) h += `<div class="card"><div class="ct">不是每天出的，还没处理</div>` + D.O.map(o => `<div class="it cyy" style="margin-top:6px;cursor:pointer" onclick="go(${jq(o[0])})"><div class="nm">${o[1]}　<b>${o[2]}</b> 条 ›</div></div>`).join('') + '</div>';
+  h += `<button class="btn" onclick="edCopy(edText(edData()))">📋 复制（贴到会计部群）</button>` + (edMsg ? `<div class="ok" style="margin:6px 2px">${esc(edMsg)}</div>` : '');
+  h += `<details class="card"><summary style="cursor:pointer;font-weight:600">👀 复制出来的文字（预览）</summary><pre style="white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0">${esc(edText(D))}</pre></details>`;
+  h += `<button class="btn sub" onclick="tdLoad(1)">🔄 重新读取</button>`;
+  return h;
 }
 
 // ===== 11/19 📋 事项汇报（GitHub kuaiji《事项汇报模块_指令.md》）=====
