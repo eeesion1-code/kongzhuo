@@ -141,6 +141,10 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 /* 12/8 G21（广告部陈）：全店合计那一行换成黄色；组数／人数 合成一个切换按钮；1〜4人・5〜7人・8人以上 做成一组 */
 .s16t tr.sum td{background:#fef08a;color:#16181d}.s16t tr.sum td small{color:#57534e}
 @media (prefers-color-scheme: dark){.s16t tr.sum td{background:#4d420f;color:#fef9c3}.s16t tr.sum td small{color:#e7e5c4}}
+/* 12/9 G24：「16点前早预约每日增减」每天一行的表放进可上下拉的框，滚动条一直看得到，表头固定 */
+.g24s{overflow:auto;max-height:240px;border:1px solid var(--line);border-radius:8px;scrollbar-width:auto;scrollbar-color:#9ca3af transparent}
+.g24s::-webkit-scrollbar{width:10px;height:10px}.g24s::-webkit-scrollbar-thumb{background:#9ca3af;border-radius:6px}.g24s::-webkit-scrollbar-track{background:transparent}
+.g24s table{width:100%}.g24s tr:first-child th{position:sticky;top:0;z-index:1;background:var(--card)}
 .chips .seg{display:inline-flex;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
 .chips .seg button{border:0;border-radius:0;border-left:1px solid var(--line)}.chips .seg button:first-child{border-left:0}
 .chips button.sw{padding:3px}.chips button.sw span{display:inline-block;padding:3px 11px;border-radius:999px;color:var(--sub)}.chips button.sw span.on{background:var(--brand);color:#fff}
@@ -1215,7 +1219,7 @@ function e16DCell(df, bi, cls) {
   const t = s16V === 'p' ? e16Sg(p, '人') : s16V === 'g' ? e16Sg(g, '组') : `${e16Sg(g, '组')} ${e16Sg(p, '人')}`;
   return `<td class="${cls || ''}" title="这天 ${df.cur[i]} 组 ${df.cur[i + 1]} 人・前一天 ${df.prev[i]} 组 ${df.prev[i + 1]} 人${df.skip ? `（${df.skip} 家两天没都读到，不算）` : ''}">${t}</td>`;
 }
-function e16DCard(R, D, SH, days, td) {
+function e16DCard(R, D, SH, days, td, MSA) {
   const sh = SH.find(v => String(v[0]) === E16X.cs), ks = sh ? [sh[0]] : SH.map(v => v[0]);
   const BN = ['1〜4人', '5〜7人', '8人以上'];
   const rows = days.filter(ds => D[ds] && ds <= td).map(ds => { const [pd, po] = e16Prev(R, ds); return [ds, pd, e16Dif(D[ds], po, ks)]; });
@@ -1223,8 +1227,11 @@ function e16DCard(R, D, SH, days, td) {
   const sg = (v, u) => v == null ? '—' : v < 0 ? `<b style="color:var(--bad)">−${-v}${u}</b>` : v > 0 ? `<b>＋${v}${u}</b>` : `±0${u}`;
   /* 12/9 G23（广告部陈）：按每组人数那张表删「增加组数」「人数」两列；每天一行的表删「对比前一天」「1〜4人」「5〜7人」「8人以上」四列；按每组人数那块移到每天一行的表后面 */
   const dayTot = ds => { let g = 0, p = 0, n = 0; ks.forEach(k => { const x = e16V(D[ds], k); if (!x) return; n++; g += x[0]; p += x[1]; }); return n ? `${g}组 ${p}人` : '<span style="color:var(--faint)">没读到</span>'; };
-  let h = `<div class="card"><div class="ct">📊 比前一天增减（${sh ? esc(sh[1] + ' ' + sh[2]) : '全部店合计'}）</div>`;
-  h += `<div class="note">每天一行（${ykMd(days[0])}〜今天）：</div><div style="overflow-x:auto;max-height:420px;overflow-y:auto"><table><tr><th style="text-align:left">日子</th><th>当日新增</th></tr>`
+  /* 12/9 G24（广告部陈）：标题改「16点前早预约每日增减（全部店合计）」；标题下放黄色「全店合计」整月那一格；每天一行的表放进可上下拉的框（有滚动条） */
+  let h = `<div class="card"><div class="ct">📊 16点前早预约每日增减（${sh ? esc(sh[1] + ' ' + sh[2]) : '全部店合计'}）</div>`;
+  const tot = MSA ? e16Sum(ks.map(k => MSA[k])) : null;
+  if (tot) h += `<div style="overflow-x:auto"><table class="s16t" style="width:100%"><tr class="sum"><td>${sh ? esc(sh[1]) : '全店合计'}<br><small>${sh ? esc(sh[2]) : ks.length + ' 家'}</small></td>${e16Cell(tot, 't')}</tr></table></div><div class="note">↑ ${ykMd(days[0])}〜${ykMd(days[days.length - 1])} 整月合计（和下面大表「全店合计」第 1 列一样，今天以后的日子按现在已订的算，会变）</div>`;
+  h += `<div class="note">每天一行（${ykMd(days[0])}〜今天，框里可上下拉）：</div><div class="g24s"><table><tr><th style="text-align:left">日子</th><th>当日新增</th></tr>`
     + rows.slice().reverse().map(([ds]) => `<tr><td style="text-align:left;white-space:nowrap"><b>${ykMd(ds)}</b></td><td>${dayTot(ds)}</td></tr>`).join('') + '</table></div>';
   if (last) {
     const [ds, pd, df] = last;
@@ -1264,7 +1271,7 @@ function renderE16(R) {
   h += `<div class="note">统计范围：<b>${mo}/1〜${mo}/${nd}</b>。表最下面是<b>整月合计</b>（${mo}/1〜${mo}/${nd}，有数据的 ${allD.length} 天）；今天以后的日子是现在已经订了的，会变，颜色淡。电脑每天 16:00 读一次（当天 16 点前的预约那时已开始），第二天 6:00 再读一次定下来。</div>`;
   h += `<div class="kp"><div class="g"><small>${mo} 月整月合计（${mo}/1〜${mo}/${nd}${nfut ? `，含今天以后已订 ${nfut} 天` : ''}）</small>${e16Kp(MTA)}</div><div><small>到今天（${ng} 天）${miss ? `・<span style="color:var(--bad)">没读到 ${miss} 店次</span>` : '・没有读失败'}</small>${e16Kp(MT)}</div></div>`;
   h += e16Chart(R, row, SH, days, td);
-  h += e16DCard(R, D, SH, days, td);
+  h += e16DCard(R, D, SH, days, td, MSA);
   /* 12/8 G17（广告部陈，发了 Excel 截图「数据显示我想要这样的」）：默认改成 店铺一行・日子一列（左边店名固定、上面日子固定），
      第 1 列＝整月合计，最下面一行＝全店合计；可切回「日子一行」。另加「每天／累计（1 号到那天）」 */
   /* 12/8 G19「这个按钮我不需要」：去掉「日子一行・店铺一列」切换，固定 店铺一行・日子一列（以前存的 'd' 也不再用） */
