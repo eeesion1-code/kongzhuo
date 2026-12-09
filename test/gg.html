@@ -1029,7 +1029,7 @@ function renderS16() {
   const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
   if (!ms.includes(s16M)) s16M = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
   const row = R.find(x => x.m === s16M) || { d: {} }, D = row.d || {};
-  h += '<div class="chips">' + ms.map(m => `<button class="${m === s16M ? 'on' : ''}" onclick="s16Set('m',${jq(m)})">${m.slice(0, 4) !== td.slice(0, 4) ? m.slice(2, 4) + '年' : ''}${+m.slice(5)}月</button>`).join('') + '</div>';
+  h += '<div class="chips">' + ms.map(m => `<button class="${m === s16M ? 'on' : ''}" onclick="s16Set('m',${jq(m)})">${m.slice(0, 4)}年${+m.slice(5)}月</button>`).join('') + '</div>';
   h += '<div class="chips">' + [['gp', '组＋人'], ['p', '只看人数'], ['g', '只看组数']].map(([k, n]) => `<button class="${k === s16V ? 'on' : ''}" onclick="s16Set('v',${jq(k)})">${n}</button>`).join('') + '</div>';
   const [y, mo] = s16M.split('-').map(Number), nd = new Date(y, mo, 0).getDate(), days = [];
   for (let i = 1; i <= nd; i++) { const ds = s16M + '-' + String(i).padStart(2, '0'); if (ds <= td || D[ds]) days.push(ds); }
@@ -1254,7 +1254,7 @@ function renderE16(R) {
   const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
   if (!ms.includes(s16M)) s16M = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
   const row = R.find(x => x.m === s16M) || { d: {} }, D = row.d || {}, SH = row.shops || [];
-  h += '<div class="chips">' + ms.map(m => `<button class="${m === s16M ? 'on' : ''}" onclick="s16Set('m',${jq(m)})">${m.slice(0, 4) !== td.slice(0, 4) ? m.slice(2, 4) + '年' : ''}${+m.slice(5)}月</button>`).join('') + '</div>';
+  h += '<div class="chips">' + ms.map(m => `<button class="${m === s16M ? 'on' : ''}" onclick="s16Set('m',${jq(m)})">${m.slice(0, 4)}年${+m.slice(5)}月</button>`).join('') + '</div>';
   /* 12/8 G21「只看人数／只看组数 这个也不要」：去掉这一排，表固定 组＋人 */
   s16V = 'gp';
   /* 12/9 G22「1〜4人・5〜7人・8人以上 这3个按钮删除」：去掉这一排，表・合计・走势图固定算全部人数（按人数分的数还在「比前一天增减」表里） */
