@@ -75,6 +75,12 @@ textarea{min-height:120px;resize:vertical}
 /* 11/24 🔎 成本异常 */
 .it.cr{border-left:5px solid var(--bad)}.it.cyy{border-left:5px solid #d97706}.it.sg{border-left:5px solid var(--ok);opacity:.8}
 .it .why{font-size:13.5px;color:var(--sub);margin-top:4px;line-height:1.55}.it .fix{font-size:13.5px;margin-top:2px;line-height:1.55}
+.it .why a.nhimg{color:var(--brand);font-weight:700;cursor:pointer;text-decoration:underline}
+#nhimgv{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column}
+#nhimgv .nhimgbar{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:10px 12px;font-size:15px}
+#nhimgv .nhimgbar button{background:#fff;color:#111;border:0;border-radius:8px;padding:6px 12px;font-size:15px}
+#nhimgv .nhimgbody{flex:1;overflow:auto;color:#fff;text-align:center;padding:8px;font-size:15px;-webkit-overflow-scrolling:touch}
+#nhimgv .nhimgbody img{max-width:100%;height:auto;touch-action:pinch-zoom}
 .cymon{display:flex;gap:8px;margin:2px 0 10px}.cymon a{flex:1;text-align:center;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer}.cymon a.on{background:#111;color:#fff;border-color:#111}   /* 12/8 本月／上月 */
 .cysg{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}.cysg input{margin:0}.cysg button{border:0;border-radius:10px;background:var(--ok);color:#fff;font:inherit;font-weight:700;padding:0 12px}
 .sgd{font-size:13.5px;color:var(--ok);margin-top:6px}.sgd a{color:var(--sub);margin-left:8px;cursor:pointer;font-size:12.5px}
@@ -104,7 +110,7 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v52';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
+const APPV = 'kuaiji-v53';   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
 // 11/19 自检：提需求「测试版 → 老板确认 → 正式版」流程跑通（这一行就是自检时上线的改动）
 const TEST = /\/test\//.test(location.pathname);
 const IN_KZ = /\/kongzhuo\//.test(location.pathname);   // 11/19 用户：「会计部跟运营部一样，不是 2 个网页」→ 空桌一览「🧾 会计」打开的是这份网页的副本 kongzhuo/kj.html（内容完全一样）   // 11/19 测试版（kuaiji/test/）：Claude 按需求改好先放这里，老板确认后才换成正式版   // 版本号：和 sw.js 的 V 一起改
@@ -736,7 +742,7 @@ function renderNhList() {
     const s = sg[x.id], cls = s ? 'sg' : x.lv === 'r' ? 'cr' : 'cyy', sn = String(x.store || '').replace(/^_/, '');
     return `<div class="it ${cls}" style="overflow-wrap:anywhere;min-width:0"><div class="nm">${x.lv === 'r' ? '🔴' : '🟡'} ${esc(sn)} <span class="pill p0">${esc(x.kind)}</span></div>`
       + `<div style="margin-top:4px;font-size:14.5px">${esc(x.title)}</div>`
-      + (x.why ? `<div class="why">${esc(x.why)}</div>` : '') + (x.fix ? `<div class="fix">👉 ${esc(x.fix)}</div>` : '')
+      + (x.why ? `<div class="why">${nhImgLink(esc(x.why))}</div>` : '') + (x.fix ? `<div class="fix">👉 ${esc(x.fix)}</div>` : '')
       + (s ? `<div class="sgd">✅ ${esc(s[0])}　${esc(String(s[1] || '').slice(5, 16))}${s[2] ? '：' + esc(s[2]) : ''}<a onclick="nhDo(${i},1)">撤销</a></div>`
         : `<div class="cysg"><input id="nhh_${i}" placeholder="怎么处理的"><button onclick="nhDo(${i})">✅ 已处理</button></div>`)
       + (nhMsg[x.id] || '') + '</div>';
@@ -746,6 +752,18 @@ function renderNhList() {
   h += L.slice(0, nhN).map(card).join('');
   if (L.length > nhN) h += `<button class="btn sub" onclick="nhMore()">再显示 ${Math.min(100, L.length - nhN)} 条（还有 ${L.length - nhN} 条）</button>`;
   return h;
+}
+// 12/8 用户：「原图可以点击后就显示图片吗」→ 做法A：电脑每晚 23:10 把异常里提到的原图压缩后传到后台（纳品书归档\传异常原图.py），这里点「原图：F…」弹出照片
+function nhImgLink(t) { return t.replace(/原图：(F[A-Z0-9]{6,14})(_[^\s，。；）<]*?\.(?:jpg|jpeg|png))/gi, (m, id, rest) => `原图：<a class="nhimg" onclick="nhImg(${jq(id)})">📷 点开看照片</a> <small>${id}${rest}</small>`); }
+function nhImg(id) {
+  let o = $('nhimgv');
+  if (!o) { o = document.createElement('div'); o.id = 'nhimgv'; o.onclick = e => { if (e.target === o || e.target.dataset.x) o.remove(); }; document.body.appendChild(o); }
+  o.innerHTML = '<div class="nhimgbar"><span>纳品书原图</span><button data-x="1">✕ 关闭</button></div><div class="nhimgbody">读取中…</div>';
+  api('&what=nhimg&id=' + encodeURIComponent(id)).then(d => {
+    const b = o.querySelector('.nhimgbody'); if (!b) return;
+    if (d && d.img) b.innerHTML = `<img src="${d.img}" alt="纳品书原图">`;
+    else b.textContent = d && d.error === 'owner' ? '这个密码看不到原图' : d && /権限|权限|permission/i.test(d.error || '') ? '后台还没开照片权限（股东要在电脑上点一次「許可」）' : ((d && d.error) || '读不到原图');
+  }).catch(() => { const b = o.querySelector('.nhimgbody'); if (b) b.textContent = '网络不好，读不到原图，过一会再点'; });
 }
 // 📅 月度汇总：每家店这个月 未发几天・报无几天・纳品书异常几条；「没做好」＝有未发的日子或有 🔴 异常，每家一个签名
 function renderNhMon() {
