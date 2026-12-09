@@ -110,7 +110,8 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v54';   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
+const APPV = 'kuaiji-v55';   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
+// v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
 //   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
 // 11/19 自检：提需求「测试版 → 老板确认 → 正式版」流程跑通（这一行就是自检时上线的改动）
 const TEST = /\/test\//.test(location.pathname);
@@ -226,12 +227,34 @@ const ED_WHO = '潇潇课长';   // 12/9 用户：「每日异常名称改为潇
 const ED_PG = [['nh', '📷 纳品书'], ['pt', '🎫 积分对账']];
 const ED_WK = '日一二三四五六';
 let edMsg = '', edSt = '', edSel = '';
-function tdLoad(force) { loadCy(force); loadNh(force); loadPt(force); loadNs(force); tdWait(); }
+// 12/9 用户：「潇潇课长里面人工的异常也要在这个 APP 内」→ 读 what=labsales（和「👷 人工」同一份），只取最新一个月的指纹打卡检查（info.检查），营业额一个数都不留
+let LB = null, lbBusy = false, lbErr = '', lbAt = 0;
+async function loadLb(force) {
+  if (lbBusy || (!force && Date.now() - lbAt < 20000)) return; lbBusy = true; lbAt = Date.now();
+  try {
+    const d = await api('&what=labsales');
+    if (d && d.days) {
+      const labs = d.days.filter(x => x && x.lab), L = labs.length ? labs[labs.length - 1].lab : null, I = (L && L.info) || {}, C = I['检查'];
+      if (C && C['店']) {
+        const upto = I['到'] || '', d2s = C['部门对店'] || {}, bad = [];
+        Object.entries(C['店']).forEach(([dn, o]) => { const k = d2s[dn]; if (!k || k === '品川1') return;
+          if (!o['有打卡']) bad.push(`${k}：这个月没人打卡（后台登记 ${o['登记']} 人）`);
+          else if (o['最后'] < upto) bad.push(`${k}：${edMD(o['最后'])} 以后没人打卡`); });
+        const off = [...new Set((C['机子'] || []).filter(e => !e[1]).map(e => e[0]))].filter(n => !/品川1/.test(n));
+        const none = (C['没部门'] || []).filter(n => n !== '品川1');
+        LB = { upto, bad, off, none }; lbErr = '';
+      } else lbErr = '人工数据里还没有指纹打卡检查';
+    } else lbErr = d && d.error ? (d.error === 'owner' || d.error === 'key' ? '这个密码看不到人工' : '读不到人工：' + d.error) : '读不到人工';
+  } catch (e) { lbErr = '网络不通，人工异常没读到'; }
+  lbBusy = false; if (tab === 'td') render();
+}
+function lbLines(B) { const L = [...B.bad]; if (B.off.length) L.push('考勤机没连上：' + B.off.join('、')); if (B.none.length) L.push('后台没有这家店（没装机子）：' + B.none.join('、')); return L; }
+function tdLoad(force) { loadCy(force); loadNh(force); loadPt(force); loadNs(force); loadLb(force); tdWait(); }
 function tdWait() {
   clearTimeout(tdWait.t);
   tdWait.t = setTimeout(() => {
     if (tab !== 'td') return;
-    const st = [cyBusy, nhBusy, ptBusy, nsBusy].join();
+    const st = [cyBusy, nhBusy, ptBusy, nsBusy, lbBusy].join();
     if (st !== edSt) { edSt = st; render(); }
     if (/true/.test(st)) tdWait();
   }, 700);
@@ -287,6 +310,7 @@ function edText(D) {
     L.push(`${i === 0 && c === D.today ? '▶ 今天 ' : ''}${edLbl(c)} 查 ${cov}：${parts.join('、')}`);
   });
   if (D.old.n) L.push(`更早还没处理：${D.old.n} 条`);
+  if (LB) { const l = lbLines(LB); L.push(`人工（指纹打卡，到 ${edMD(LB.upto)}）：${l.length ? l.join('；') : '没有异常 ✅'}`); }
   if (D.O.length) L.push('不是每天出的，还没处理：' + D.O.map(o => `${o[1].replace(/^\S+ /, '')} ${o[2]} 条`).join('、'));
   L.push('APP：https://eeesion1-code.github.io/kuaiji/');
   return L.join('\n');
@@ -302,7 +326,7 @@ function edCopySel() {
 }
 function edPick(v) { edSel = edSel === v ? '' : v; render(); }
 function renderTd() {
-  const D = edData(), busy = cyBusy || nhBusy || ptBusy || nsBusy;
+  const D = edData(), busy = cyBusy || nhBusy || ptBusy || nsBusy || lbBusy;
   const tc = D.days[0], tg = D.G[tc] || {}, isT = tc === D.today;
   let h = `<div class="note" style="margin:0 2px 6px">📅 <b>${ED_WHO}</b><br>每天出的异常有没有处理（在各页签了名＝处理了）。周二〜周五查前一天的，周一查上周五・六・日的。点格子看还没处理的是哪几条。${busy ? ' <b>读取中…</b>' : ''}</div>`;
   if (D.miss.length && !busy) h += `<div class="miss">还没读到：${esc(D.miss.join('、'))}（按下面「重新读取」）</div>`;
@@ -326,6 +350,11 @@ function renderTd() {
       + (a && a.open.length ? a.open.slice(0, 40).map(t => `<div class="dl">・${esc(t)}</div>`).join('') + (a.open.length > 40 ? `<div class="dl">…还有 ${a.open.length - 40} 条</div>` : '')
         + `<button class="btn sub" style="margin-top:6px" onclick="edCopySel()">📋 复制这几条</button>` : '<div class="dl" style="color:#16a34a">都处理了 ✅</div>') + '</div>';
   }
+  // 👷 人工异常（指纹打卡）
+  if (LB) { const l = lbLines(LB);
+    h += `<div class="card"><div class="ct" style="display:flex;justify-content:space-between">👷 人工异常（指纹打卡，到 ${edMD(LB.upto)}）<a onclick="go('lab')" style="color:var(--brand);cursor:pointer;font-size:13.5px">看人工 ›</a></div>`
+      + (l.length ? l.map(t => `<div class="dl" style="color:var(--bad)">・${esc(t)}</div>`).join('') : '<div class="dl" style="color:#16a34a">各店都有打卡，考勤机都在线 ✅</div>') + '</div>'; }
+  else if (lbErr && !lbBusy) h += `<div class="miss">👷 人工异常：${esc(lbErr)}</div>`;
   if (D.O.length) h += `<div class="card"><div class="ct">不是每天出的，还没处理</div>` + D.O.map(o => `<div class="it cyy" style="margin-top:6px;cursor:pointer" onclick="go(${jq(o[0])})"><div class="nm">${o[1]}　<b>${o[2]}</b> 条 ›</div></div>`).join('') + '</div>';
   h += `<button class="btn" onclick="edCopy(edText(edData()))">📋 复制（贴到会计部群）</button>` + (edMsg ? `<div class="ok" style="margin:6px 2px">${esc(edMsg)}</div>` : '');
   h += `<details class="card"><summary style="cursor:pointer;font-weight:600">👀 复制出来的文字（预览）</summary><pre style="white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0">${esc(edText(D))}</pre></details>`;
