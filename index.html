@@ -675,7 +675,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v219';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v219 12/11：运营部 APP 框架里按运营部名额认设备
+const APPV = 'kongzhuo-v220';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v220 12/11：运营部看集团营业额被挡时写出手机编号
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -3038,7 +3038,7 @@ function yySvFetch() {
   if (svBusy) return; svBusy = true;
   fetch(API + '?fmt=json&what=sales' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
     svBusy = false;
-    if (d.error) throw new Error(d.error === 'device' ? '这台手机还没登记' : d.error === 'owner' || d.error === 'key' ? '这个密码看不到集团营业额（要运营部密码）' : d.error);
+    if (d.error) throw new Error(d.error === 'device' ? `这台手机还没登记，编号 ${String(DV).slice(0, 6)}；关掉运营部 APP 再打开试一次，还不行把编号发给负责人` : d.error === 'owner' || d.error === 'key' ? '这个密码看不到集团营业额（要运营部密码）' : d.error);
     if (!d.days) throw new Error('后台还没部署新版本');
     if (d.live) D = Object.assign({ owner: false, yy: true, stores: [] }, d.live);
     svUse(d); svGot = Date.now(); renderSales();
