@@ -110,7 +110,8 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v55';   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
+const APPV = 'kuaiji-v56';   // 12/11 🔎 当月预估表异常：每条写表格第几行・第几列，改每周五查上周五〜本周四
+// v55：   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
 // v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
 //   // 11/27 用户「未存现金下架，只要放在本地电脑里」→ TABS 去掉 wc（代码留着）
 // 11/19 自检：提需求「测试版 → 老板确认 → 正式版」流程跑通（这一行就是自检时上线的改动）
@@ -636,7 +637,8 @@ function renderRq() {
 }
 
 // ===== 11/24 🔎 成本异常（用户：「APP里面做一个键，分析预估成本表格是否有出现异常…每一天生成一次异常」）=====
-// 电脑 会计部\成本预估异常\成本预估异常.py 每天 9:30 读云端「当月成本预估」（Google 网页实时数）→ 后台「成本预估异常」表。
+// 电脑 会计部\成本预估异常\成本预估异常.py 读云端「当月成本预估」（Google 网页实时数）→ 后台「成本预估异常」表。
+// 12/11 用户：「异常也告诉几行几列」「预估成本按周检查，每周五的早上检查 5.6.7.1.2.3.4」→ 改成每周五 9:30 查上周五〜本周四；每条 loc＝表格第几行・第几列。
 // 后台 what=cy 读（rows：第 1 个是 head，后面每条 it：id・lv(r/y)・st・cat・t・why・fix；sg＝谁已处理）、what=cydo 签名（编号 cy| 开头）。
 let CY = (() => { try { return JSON.parse(LS.get('accy', 'null')); } catch (e) { return null; } })(), cyBusy = false, cyErr = '', cyAt = 0, cyMsg = {}, cyShowDone = false, cySdTbl = false;
 async function loadCy(force) {
@@ -649,7 +651,7 @@ async function loadCy(force) {
   cyBusy = false; if (tab === 'cy') render();
 }
 function cyItems() { return CY ? (CY.rows || []).filter(x => x && (x.k === 'it' || x.k === 'itp')) : []; }   // 12/8 itp＝上个月那页
-// 12/8 用户：「没有区间选择，11 月份是否数据准确我想知道，这样也可以让会计改」→ 本月／上月切换（电脑每天 9:30 两页都查）
+// 12/8 用户：「没有区间选择，11 月份是否数据准确我想知道，这样也可以让会计改」→ 本月／上月切换（电脑两页都查）
 let cyMon = LS.get('acCyMon', 'cur');
 function cyMonSet(m) { cyMon = m; LS.set('acCyMon', m); render(); }
 async function cyDo(i, undo) {
@@ -671,7 +673,7 @@ async function cyDo(i, undo) {
 function cyTog() { cyShowDone = !cyShowDone; render(); }
 function cySdTog() { cySdTbl = !cySdTbl; render(); }
 function renderCy() {
-  let h = `<div class="card"><div class="ct">🔎 当月预估表异常</div><div class="note">电脑每天 <b>9:30</b> 读云端「当月成本预估」（Google 网页上的实时数），检查：漏填・比例离谱・公式被改・合计不对・固定费和上月差很多・营业额没更新・照现在的成本比例会不会亏。下面另有每月一次的「⚡💧 水电月报」。<br>改好表格后第二天自动消失；处理了也请在每条下面签名（写怎么处理的），大家都看得到。</div></div>`;
+  let h = `<div class="card"><div class="ct">🔎 当月预估表异常</div><div class="note">电脑<b>每周五 9:30</b> 检查上周五〜本周四这一周（五・六・日・一・二・三・四）：营业额逐店和收银台每天的累计对，看这几天有没有都进表；再读云端「当月成本预估」（Google 网页上的实时数）查漏填・比例离谱・公式被改・合计不对・固定费和上月差很多・照现在的成本比例会不会亏。<b>每条都写了在表格第几行・第几列（📍）</b>。下面另有每月一次的「⚡💧 水电月报」。<br>改好表格后下次检查自动消失；处理了也请在每条下面签名（写怎么处理的），大家都看得到。</div></div>`;
   if (!CY) return h + `<div class="card"><div class="note">${cyBusy ? '读取中…' : esc(cyErr || '还没有数据')}</div></div>`;
   if (cyErr) h += `<div class="miss">${esc(cyErr)}（显示的是上次读到的）</div>`;
   const hp = (CY.rows || []).find(x => x && x.k === 'headp'), pm = cyMon === 'prev' && !!hp;
@@ -679,10 +681,11 @@ function renderCy() {
   if (hp) { const h0 = (CY.rows || []).find(x => x && x.k === 'head') || {};
     h += `<div class="cymon"><a class="${pm ? '' : 'on'}" onclick="cyMonSet('cur')">本月 ${esc(h0.sheet || '')}</a><a class="${pm ? 'on' : ''}" onclick="cyMonSet('prev')">上月 ${esc(hp.sheet || '')}</a></div>`;
     if (pm) h += '<div class="note" style="margin:0 2px 8px">上个月已经结束：这页的营业额是整月的，人件・食材・酒水等也应该是最终数。这里列出来的改好以后，月度损益才准。</div>'; }
-  if (!hd.d) return h + '<div class="card"><div class="note">还没有生成（电脑每天 9:30 生成）</div></div>';
+  if (!hd.d) return h + '<div class="card"><div class="note">还没有生成（电脑每周五 9:30 生成）</div></div>';
   const td = new Date(), tds = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
-  if (hd.d !== tds) h += `<div class="miss">⚠ 这是 ${esc(hd.d)} 生成的，今天的还没出来（电脑每天 9:30 跑，可能电脑没开或出错了）。</div>`;
-  if (hd.live === false) h += '<div class="miss">⚠ 今天没读到 Google 网页上的实时数，用的是文件存档的旧数，可能不准。</div>';
+  if ((new Date(tds + 'T00:00:00') - new Date(hd.d + 'T00:00:00')) / 864e5 > 7.5) h += `<div class="miss">⚠ 这是 ${esc(hd.d)} 生成的，这周五的还没出来（电脑每周五 9:30 跑，可能电脑没开或出错了）。</div>`;
+  if (hd.wk) { const f = d => { const x = new Date(d + 'T00:00:00'); return (x.getMonth() + 1) + '/' + x.getDate() + '（' + '日一二三四五六'[x.getDay()] + '）'; }; h += `<div class="note" style="margin:2px 2px 6px">📅 这次查的是 <b>${f(hd.wk[0])}〜${f(hd.wk[1])}</b> 这一周（${esc(hd.d)} 检查）</div>`; }
+  if (hd.live === false) h += '<div class="miss">⚠ 这次没读到 Google 网页上的实时数，用的是文件存档的旧数，可能不准。</div>';
   const pr = all.map((x, i) => [x, i]), dly = pr.filter(([x]) => pm ? x.k === 'itp' : x.k === 'it' && x.m !== 'sd'), sdp = pr.filter(([x]) => x.k === 'it' && x.m === 'sd');   // 11/24 m=sd＝每月水电月报的条
   const open = dly.filter(([x]) => !sg[x.id]), done = dly.filter(([x]) => sg[x.id]);
   const nr = open.filter(([x]) => x.lv === 'r').length, ny = open.length - nr;
@@ -693,13 +696,13 @@ function renderCy() {
   const card = ([x, i]) => {
     const s = sg[x.id], cls = s ? 'sg' : x.lv === 'r' ? 'cr' : 'cyy';
     return `<div class="it ${cls}"><div class="nm">${x.lv === 'r' ? '🔴' : '🟡'} ${esc(x.st)} <span class="pill p0">${esc(x.cat)}</span>${nw.has(x.id) ? '<span class="nw">新</span>' : ''}</div>`
-      + `<div style="margin-top:4px;font-size:14.5px">${esc(x.t)}</div>`
+      + `<div style="margin-top:4px;font-size:14.5px">${esc(x.t)}</div>` + (x.loc ? `<div class="note" style="margin-top:3px">📍 ${esc(x.loc)}</div>` : '')
       + (x.why ? `<div class="why">可能原因：${esc(x.why)}</div>` : '') + (x.fix ? `<div class="fix">👉 ${esc(x.fix)}</div>` : '')
       + (s ? `<div class="sgd">✅ ${esc(s[0])}　${esc(String(s[1] || '').slice(5, 16))}${s[2] ? '：' + esc(s[2]) : ''}<a onclick="cyDo(${i},1)">撤销</a></div>`
         : `<div class="cysg"><input id="cyh_${i}" placeholder="怎么处理的"><button onclick="cyDo(${i})">✅ 已处理</button></div>`)
       + (cyMsg[x.id] || '') + '</div>';
   };
-  if (!dly.length) h += `<div class="card"><div class="ok" style="margin:0">✓ ${pm ? '上个月这页' : '今天'}没有发现异常</div></div>`;
+  if (!dly.length) h += `<div class="card"><div class="ok" style="margin:0">✓ ${pm ? '上个月这页' : '这次'}没有发现异常</div></div>`;
   if (open.length) h += '<div class="grp">还没处理</div>' + open.map(card).join('');
   else if (dly.length) h += '<div class="card"><div class="ok" style="margin:0">✓ 全部处理完了</div></div>';
   if (done.length) h += `<div class="grp"><a onclick="cyTog()" style="color:var(--brand);cursor:pointer">✅ 已处理 ${done.length} 条（${cyShowDone ? '收起' : '展开'}）</a></div>` + (cyShowDone ? done.map(card).join('') : '');
