@@ -423,7 +423,7 @@ nav button.on span{transform:scale(1.15)}
 .svlabbt td small{color:var(--faint)}
 .svld.bg{background:var(--freeBg)}.svld.bm{background:var(--remindBg)}.svld.brr{background:var(--overBg)}
 .svlabd>div.hd,.svlabd button{display:grid;grid-template-columns:1fr 50px 58px 50px 38px;gap:6px;align-items:center;width:100%}
-.svac .svlabd>div.hd,.svac .svlabd button{grid-template-columns:1fr 50px 50px 38px}.svac .svtop .iconbtn{display:none}.svac #salesView{top:0}
+.svac .svlabd>div.hd,.svac .svlabd button{grid-template-columns:1fr 50px 50px 38px}.svac .svtop .iconbtn,.svyy .svtop .iconbtn{display:none}.svyy #salesView{top:0}.svac #salesView{top:0}
 .svlabd>div.hd span{font-size:11px;color:var(--faint);text-align:right}.svlabd>div.hd span:first-child{text-align:left}
 .svlabhr>div{display:grid;grid-template-columns:64px 1fr 40px 1fr 50px;gap:4px;align-items:center;padding:5px 4px;border-top:1px solid var(--line);font-size:13px}
 .svlabhr>div b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.svlabhr>div.hd{border-top:0;font-size:11px;color:var(--faint)}.svlabhr>div.hd span{text-align:right}.svlabhr>div.hd span:first-child{text-align:left}
@@ -682,6 +682,9 @@ let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
 const SV_AC = /[?&]ac=1(&|$)/.test(location.search);
+// 12/11 股东：「集团里面的APP里的集团所有信息运营部都可以确认，也可以提需求做测试版」
+//   → 运营部 APP「💴 集团营业额」用框架打开这一页 ?yy=1：整个集团总营业额页（不含三幸園）；后台 what=sales 按运营部密码回 getYySales_（去掉三幸園，另带今天实时 live）
+const SV_YY = /[?&]yy=1(&|$)/.test(location.search);
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -2238,7 +2241,7 @@ function renderSales() {
   if ((svTab === 'tb' || svTab === 'tc') && SV.sk) svTab = 'ov';
   if (SV_AC) svTab = 'lab';
   document.getElementById('svTitle').textContent = SV_AC ? '👷 人工（会计部）' : SV.sk ? '🥩 三幸園 营业额' : '💴 集团总营业额';
-  let h = (SVK && SVK.days.length && SVG && SVG.days.length ? `<div class="svco"><button class="${SV.sk ? '' : 'on'}" onclick="svSetCo('')">💴 集团</button><button class="${SV.sk ? 'on' : ''}" onclick="svSetCo('sk')">🥩 三幸園</button></div>` : '')
+  let h = (!SV_YY && SVK && SVK.days.length && SVG && SVG.days.length ? `<div class="svco"><button class="${SV.sk ? '' : 'on'}" onclick="svSetCo('')">💴 集团</button><button class="${SV.sk ? 'on' : ''}" onclick="svSetCo('sk')">🥩 三幸園</button></div>` : '')
     + '<div class="svtabs">' + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !((k === 'tb' || k === 'tc') && SV.sk) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
   if (svTab !== 'fc' && svTab !== 'lab' && svTab !== 'so' && svTab !== 'tb' && svTab !== 'tc') h += svCmpBar();
   h += ({ ov: svTabOv, day: svTabDay, hr: svTabHr, st: svTabSt, fc: svTabFc, lab: SV.sk ? svTabLabSk : svTabLab, tb: svTabTb, tc: svTabTc, so: svTabSo }[svTab] || svTabOv)(today);
@@ -3021,6 +3024,28 @@ function acLabStart() {
     svUse(d); renderSales();
   }).catch(e => { b.innerHTML = `<div id="msg">读不到人工数据（${esc(e.message)}）</div>`; });
 }
+// 12/11 运营部看集团营业额（?yy=1，见 SV_YY）：没有返回键、不读主数据；今天的实时用后台给的 live 当 D（只有 stamp・sales・各店 sales）
+function yySvStart() {
+  document.body.classList.add('svyy');
+  document.getElementById('salesView').style.display = 'block';
+  const b = document.getElementById('svBody');
+  if (!K) { b.innerHTML = '<div id="msg">请先在运营部 APP 用运营部密码登录</div>'; return; }
+  if (!svDay) svDay = svToday(); svMon = svDay.slice(0, 7); svCo = '';
+  if (svTab === 'so') svTab = 'ov';
+  b.innerHTML = '<div id="msg">读取中…</div>';
+  yySvFetch();
+  setInterval(() => { if (!document.hidden) yySvFetch(); }, 5 * 60000);
+}
+function yySvFetch() {
+  if (svBusy) return; svBusy = true;
+  fetch(API + '?fmt=json&what=sales' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
+    svBusy = false;
+    if (d.error) throw new Error(d.error === 'device' ? '这台手机还没登记' : d.error === 'owner' || d.error === 'key' ? '这个密码看不到集团营业额（要运营部密码）' : d.error);
+    if (!d.days) throw new Error('后台还没部署新版本');
+    if (d.live) D = Object.assign({ owner: false, yy: true, stores: [] }, d.live);
+    svUse(d); svGot = Date.now(); renderSales();
+  }).catch(e => { svBusy = false; if (!SV) document.getElementById('svBody').innerHTML = `<div id="msg">读不到集团营业额（${esc(e.message)}）</div>`; });
+}
 function svLabGoDay(ds, nm) {
   const pv = svLabV, pm = svLabM, pst = svLabRgSt;
   navPush('svlab', () => { svLabV = pv; LS.set('svLabV', pv); svLabM = pm; svLabRgSt = pst; svLabDSt = ''; renderSales(); });
@@ -3777,13 +3802,13 @@ function checkUpdate() {
     reg.then(r => r && r.update().then(() => new Promise(res => { const w = r.installing || r.waiting; if (!w) return res(); w.addEventListener('statechange', () => { if (w.state === 'activated' || w.state === 'redundant') res(); }); setTimeout(res, 8000); }))).catch(() => {}).then(() => location.reload());
   }).catch(() => {});
 }
-if (SV_AC) acLabStart(); else { document.getElementById('nav').style.display = 'flex'; load(); }
+if (SV_AC) acLabStart(); else if (SV_YY) yySvStart(); else { document.getElementById('nav').style.display = 'flex'; load(); }
 checkUpdate();
 // 11/14：APP 在后台（看不见）时不读不画；营业额页开着时不重画底下的首页（省电、不卡）
-setInterval(() => { if (!document.hidden && !devBlk && !SV_AC) load(); }, 60000);
+setInterval(() => { if (!document.hidden && !devBlk && !SV_AC && !SV_YY) load(); }, 60000);
 setInterval(() => { if (D && !document.hidden && !svOpen()) renderSoon(); }, 30000);  // 「几分前」「坐了多久」跟着走
 setInterval(checkUpdate, 30 * 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (K && !devBlk && !SV_AC) load(); checkUpdate(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (K && !devBlk && !SV_AC && !SV_YY) load(); checkUpdate(); } });
 </script>
 </body>
 </html>
