@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
+.kcyy .top .back{display:none}
 :root{--bg:#f5f6f8;--card:#fff;--ink:#16181d;--sub:#6b7280;--line:#e5e7eb;--soft:#f0f1f4;--brand:#0f766e;--warnbg:#fef3c7;--warn:#78350f;--ok:#15803d;--bad:#dc2626;--y:#d97706;--food:#16a34a;--drink:#2563eb;--mat:#9ca3af}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eceef2;--sub:#9aa1ad;--line:#2a2e36;--soft:#22262e;--brand:#2dd4bf;--warnbg:#3a2f12;--warn:#fde68a;--food:#4ade80;--drink:#60a5fa;--mat:#6b7280}}
 *{box-sizing:border-box}
@@ -97,10 +98,13 @@ const yen = n => n == null ? '？' : '¥' + Math.round(Number(n) || 0).toLocaleS
 const pct = v => ((Number(v) || 0) * 100).toFixed(1) + '%';
 let K = LS.get('k', '');
 const DV = (() => { let v = LS.get('dv', ''); if (!/^[0-9a-f]{32}$/.test(v)) { const a = new Uint8Array(16); crypto.getRandomValues(a); v = Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); LS.set('dv', v); } return v; })();
+// 12/11 股东：「库存运营部也可以看」→ 运营部 APP「📦 库存」用框架打开 kc.html?yy=1：只看（后台 what=kc 给运营部时带 ro＝只读，不显示签名框；签名照旧是股东・会计部）
+const KC_YY = /[?&]yy=1(&|$)/.test(location.search);
+if (KC_YY) document.documentElement.classList.add('kcyy');
 const DVUA = (() => { const u = navigator.userAgent; let m;
   if ((m = u.match(/iPhone OS ([\d_]+)/))) return `iPhone iOS ${m[1].replace(/_/g, '.')}・库存`;
   if ((m = u.match(/Android ([\d.]+); ([^;)]+)/))) return `Android ${m[1]} ${m[2].trim()}・库存`;
-  return `${(u.match(/Windows NT|Macintosh|Android|Linux/) || ['其他'])[0]}・库存`; })();
+  return `${(u.match(/Windows NT|Macintosh|Android|Linux/) || ['其他'])[0]}・库存`; })() + (KC_YY ? '・运营部APP' : '');   // 运营部 APP 框架里按运营部名额认
 const api = q => DEMO ? fetch('kc_demo.json', { cache: 'no-store' }).then(r => r.json())
   : fetch(API + '?fmt=json' + q + '&k=' + encodeURIComponent(K) + '&dv=' + DV + '&ua=' + encodeURIComponent(DVUA), { cache: 'no-store' }).then(r => r.json());
 
@@ -128,7 +132,7 @@ async function load(force) {
     const d = await api('&what=kc');
     if (d.error === 'key') { LS.del('k'); K = ''; busy = false; return showKey('密码不对，请再确认一下'); }
     if (d.error === 'device') { busy = false; LS.del('kcData'); D = null; return showKey('这台手机还没登记，请在空桌一览「📱 登录手机」里登记'); }
-    if (d.error === 'owner') { busy = false; return showKey('这个密码看不到库存管理（股东・会计部密码才可以）'); }
+    if (d.error === 'owner') { busy = false; return showKey('这个密码看不到库存管理（股东・会计部・运营部密码才可以）'); }
     if (d.error) throw new Error(d.error);
     const s = JSON.stringify(d), same = s === LS.get('kcData', '');
     D = d; err = ''; LS.set('kcData', s); LS.set('kcAt', String(Date.now()));
@@ -238,7 +242,7 @@ function rIs() {
   const nr = open.filter(x => x.lv === 'r').length;
   let h = `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><b style="color:var(--bad)">${nr}</b><small>🔴 要处理</small></div><div><b style="color:var(--y)">${open.length - nr}</b><small>🟡 要看</small></div><div><b style="color:var(--ok)">${done.length}</b><small>✅ 已处理</small></div></div>`;
   h += `<div class="card"><div class="note" style="margin-top:0">电脑每天汇总后自动检查：<b>缺单据</b>（店没上传納品書）・<b>价格不一</b>（同一商品各店单价差 15% 以上）・<b>涨价降价</b>（和上月比 5% 以上）・<b>限店商品</b>・<b>非登记供应商</b>・<b>看不清/合计对不上</b>。处理了请签名（写怎么处理的），大家都看得到。</div>`
-    + `<input id="kcw" value="${esc(LS.get('kcWho', ''))}" placeholder="签名用的名字" style="margin-top:6px"></div>`;
+    + (D.ro ? '<div class="note">运营部只看，签名由会计部做。</div></div>' : `<input id="kcw" value="${esc(LS.get('kcWho', ''))}" placeholder="签名用的名字" style="margin-top:6px"></div>`);
   const card = isCard;
   const _unused = x => {
     const s = sg[x.id], k = x.id.replace(/[^\w]/g, '_').slice(-60);
@@ -259,8 +263,8 @@ function isCard(x) {
   const sg = D.sg || {}, s = sg[x.id], k = x.id.replace(/[^\w]/g, '_').slice(-60);
   return `<div class="it ${s ? 'sg' : x.lv === 'r' ? 'cr' : 'cy'}"><div style="font-size:12.5px;color:var(--sub)">${x.lv === 'r' ? '🔴' : '🟡'} ${esc(x.kind)}${x.store ? '・' + esc(x.store) : ''}</div>`
     + `<div style="margin-top:3px;font-size:14.5px;font-weight:600">${esc(x.title)}</div>` + (x.why ? `<div class="why">${esc(x.why)}</div>` : '') + (x.fix ? `<div class="fix">👉 ${esc(x.fix)}</div>` : '')
-    + (s ? `<div class="sgd">✅ ${esc(s[0])}　${esc(String(s[1] || '').slice(5, 16))}${s[2] ? '：' + esc(s[2]) : ''}<a onclick="doSign(${jq(x.id)},1)">撤销</a></div>`
-      : `<div class="sgf"><input id="h_${k}" placeholder="怎么处理的"><button onclick="doSign(${jq(x.id)})">✅ 已处理</button></div>`) + (msg[x.id] || '') + '</div>';
+    + (s ? `<div class="sgd">✅ ${esc(s[0])}　${esc(String(s[1] || '').slice(5, 16))}${s[2] ? '：' + esc(s[2]) : ''}${D.ro ? '' : `<a onclick="doSign(${jq(x.id)},1)">撤销</a>`}</div>`
+      : D.ro ? '<div class="note">还没处理（会计部签名）</div>' : `<div class="sgf"><input id="h_${k}" placeholder="怎么处理的"><button onclick="doSign(${jq(x.id)})">✅ 已处理</button></div>`) + (msg[x.id] || '') + '</div>';
 }
 
 // ===== 🚨 库存异常（11/27 用户：「库存 APP 这边多一个异常选项，关注库存的异常，我们会计部的人点击就能查询得到」）=====
@@ -282,7 +286,7 @@ function rAb() {
   h += `<div class="card"><div class="ct">🚨 库存异常查询（${esc(head().ym || '')} 月）</div><div class="note" style="margin-top:0">电脑每天汇总进货单后自动查出来的异常，会计部按店・类型・关键字查，处理完写一句怎么处理的签名（和「⚠️ 问题」页是同一份，签一边两边都有）。</div>`
     + `<input id="abq" value="${esc(abQ)}" oninput="abSet('q',this.value)" placeholder="🔍 查：商品名・店名・供应商・内容（例：枝豆、船橋、リクエ）" style="margin-top:8px">`
     + `<select onchange="abSet('St',this.value)" style="margin-top:6px"><option value="">全部店</option>${Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([n, c]) => `<option value="${esc(n)}"${n === abSt ? ' selected' : ''}>${esc(n)}（${c}）</option>`).join('')}${nm ? `<option value="@多"${abSt === '@多' ? ' selected' : ''}>几家店共通的（${nm}）</option>` : ''}${abSt && abSt !== '@多' && !sc[abSt] ? `<option value="${esc(abSt)}" selected>${esc(abSt)}（0）</option>` : ''}</select>`
-    + `<input id="kcw" value="${esc(LS.get('kcWho', ''))}" placeholder="签名用的名字" style="margin-top:6px"></div>`;
+    + (D.ro ? '<div class="note">运营部只看，签名由会计部做。</div></div>' : `<input id="kcw" value="${esc(LS.get('kcWho', ''))}" placeholder="签名用的名字" style="margin-top:6px"></div>`);
   h += `<div class="chips">${[['open', '未处理'], ['done', '已处理'], ['all', '全部']].map(([k, n]) => `<button class="${abS === k ? 'on' : ''}" onclick="abSet('S',${jq(k)})">${n}</button>`).join('')}<span style="flex:0 0 8px"></span>${[['', '红黄都看'], ['r', '🔴 只看红'], ['y', '🟡 只看黄']].map(([k, n]) => `<button class="${abLv === k ? 'on' : ''}" onclick="abSet('Lv',${jq(k)})">${n}</button>`).join('')}</div>`;
   h += `<div class="chips"><button class="${!abKd ? 'on' : ''}" onclick="abSet('Kd','')">全部类型</button>${Object.entries(kc).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<button class="${abKd === k ? 'on' : ''}" onclick="abSet('Kd',${jq(k)})">${esc(k)} ${c}</button>`).join('')}</div>`;
   h += `<div class="grp">查到 ${L.length} 条${abSt || abKd || q ? `　<a onclick="abQ='';abSt='';abKd='';render()" style="color:var(--brand);cursor:pointer">清除条件</a>` : ''}</div>`;
