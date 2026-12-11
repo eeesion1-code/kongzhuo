@@ -675,7 +675,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v223';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v224';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1151,7 +1151,7 @@ function pwRangeHtml(rg, rows, rowsOf, td, dates) {
   }).join('') + '</table></div>';
   const S = {}; D.forEach(o => (o.st || []).forEach(([n, g, p, as]) => { const k2 = String(n || '').replace(/[◆★]/g, '').trim(); const x = S[k2] = S[k2] || { g: 0, p: 0, pg: 0, as: 0 }; x.g += g; x.p += p; if (as != null) { x.pg += g; x.as += as; } }));
   const SL = Object.entries(S).sort((a, b) => b[1].p - a[1].p);
-  if (SL.length) h += `<div class="card"><div class="pwsum" style="margin:0 0 6px">各店合计（${SL.length} 家，按人数多→少）</div><table class="pwrt"><tr><th>店</th><th>组</th><th>人</th><th>已排</th></tr>` + SL.map(([n, x]) => `<tr><td>${esc(n.slice(0, 22))}</td><td>${x.g}</td><td>${x.p}</td><td>${x.pg ? `<span class="${pwRateCls(Math.round(100 * x.as / x.pg))}">${Math.round(100 * x.as / x.pg)}%</span>` : '—'}</td></tr>`).join('') + '</table></div>';
+  if (SL.length) h += `<div class="card"><div class="pwsum" style="margin:0 0 6px">各店合计（${SL.length} 家，按人数多→少）</div><table class="pwrt"><tr><th>店</th><th>组</th><th>人</th><th>已排</th></tr>` + SL.map(([n, x]) => `<tr><td>${esc(n)}</td><td>${x.g}</td><td>${x.p}</td><td>${x.pg ? `<span class="${pwRateCls(Math.round(100 * x.as / x.pg))}">${Math.round(100 * x.as / x.pg)}%</span>` : '—'}</td></tr>`).join('') + '</table></div>';
   return h + '<div class="foot">「已排」只算有排位读数的日子（11/13 起开店前读的・14 天以后现在订到的）；事后读的日子（11/13 以前）只有组・人。总预约＝预约台账全店整天的数（10/24 起才有）。</div>';
 }
 // 读回来的以前日子并进 PW.rows（5 分钟重读 PW 后会再并一次）
