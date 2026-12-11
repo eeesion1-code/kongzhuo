@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <base href="../">
-<meta name="test-base" content="5f026780f55a">
+<meta name="test-base" content="3c6c0a0031c8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>空桌一览</title>
@@ -677,7 +677,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v218';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v218 12/11：营业额页运营部模式 ?yy=1（运营部 APP「💴 集团营业额」）
+const APPV = 'kongzhuo-v219';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v219 12/11：运营部 APP 框架里按运营部名额认设备
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -704,7 +704,7 @@ const DVUA = (() => { const u = navigator.userAgent, st = DVSTD ? '主屏幕APP'
   if ((m = u.match(/iPhone OS ([\d_]+)/))) return `iPhone iOS ${m[1].replace(/_/g, '.')}・${st}`;
   if ((m = u.match(/iPad.*? OS ([\d_]+)/))) return `iPad iOS ${m[1].replace(/_/g, '.')}・${st}`;
   if ((m = u.match(/Android ([\d.]+); ([^;)]+)/))) return `Android ${m[1]} ${m[2].trim()}・${st}`;
-  return `${(u.match(/Windows NT|Macintosh|Android|Linux/) || ['其他'])[0]}・${st}`; })();
+  return `${(u.match(/Windows NT|Macintosh|Android|Linux/) || ['其他'])[0]}・${st}`; })() + (SV_YY ? '・运营部APP' : '');   // 12/11 运营部 APP 框架里（?yy=1）按运营部名额认，不然运营部登记过的手机在这里被挡（3f1cb5・041707）
 // 11/19 用户：「看店长画面」按键放到「📱 登录手机」里（首页太乱）→ 老板点了以后，所有请求带 &as=staff，后台按店长权限回数据（第 26 版）；
 //   手机里存的老板密码不变，顶上黄条「回到老板画面」一点就回来。广告预约部 gg.html・运营部 pj.html 也跟着看店长画面。
 const ASROLE0 = LS.get('asRole', '') || (LS.get('asStaff', '') === '1' ? 'staff' : '');
