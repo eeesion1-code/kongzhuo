@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>预约总台站</title>
+<style>
+/* 12/13 预约总台站（自动排位）第一版：给店里平板横屏看。数据由电脑 实时桌位程序\总台站\zt.py 每 5 分钟算好传后台（what=zt），这页只读。
+   多店：每家店一个总台站密码，密码决定看哪家店；股东密码可以选店。只给建议桌号，不改レストランボード（店员自己输入）。 */
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--sub:#6b7280;--line:#e3e6ea;--plan:#16a34a;--plan2:#dcfce7;--combo:#7c3aed;--combo2:#ede9fe;--fix:#2563eb;--fix2:#dbeafe;--seat:#334155;--seat2:#e2e8f0;--pe:#94a3b8;--bad:#dc2626;--bad2:#fee2e2;--warn:#b45309;--warn2:#fef3c7}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--ink:#e8eaee;--sub:#9aa3af;--line:#2b303a;--plan2:#123222;--combo2:#2a2146;--fix2:#14264a;--seat2:#262c36;--bad2:#3a1616;--warn2:#3a2c10}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Hiragino Sans","Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;white-space:nowrap}header .at{color:var(--sub);font-size:13px}
+header select,header button,.days button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:6px 12px;cursor:pointer}
+.days{display:flex;gap:6px;flex-wrap:wrap}.days button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.days button small{display:block;font-size:11px;color:inherit;opacity:.75}
+.sp{flex:1}
+.temp{background:var(--warn2);color:var(--warn);border-bottom:1px solid var(--line);padding:6px 14px;font-size:13.5px}
+main{padding:10px 14px 30px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:110px}.sum b{font-size:22px}.sum small{display:block;color:var(--sub);font-size:12px}
+.sum .bad b{color:var(--bad)}.sum .ok b{color:var(--plan)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:12px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ct{font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}.ct small{font-weight:400;color:var(--sub)}
+/* 时间轴 */
+.tl{position:relative;overflow-x:auto}.tlin{position:relative;min-width:760px}
+.tlh{display:flex;margin-left:118px;height:20px;position:relative;font-size:11px;color:var(--sub)}.tlh span{position:absolute;transform:translateX(-50%)}
+.row{display:flex;align-items:stretch;border-top:1px solid var(--line);height:44px}.row .nm{width:118px;flex:none;font-size:12.5px;padding:3px 6px 0 0;line-height:1.2}.row .nm small{display:block;color:var(--sub);font-size:11px}
+.row .lane{position:relative;flex:1;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(var(--h) - 1px),var(--line) calc(var(--h) - 1px),var(--line) var(--h))}
+.blk{position:absolute;top:4px;bottom:4px;border-radius:7px;font-size:11.5px;line-height:1.15;padding:2px 5px;overflow:hidden;white-space:nowrap;border:1.5px solid;cursor:pointer}
+.blk.plan{background:var(--plan2);border-color:var(--plan);color:var(--ink)}.blk.combo{background:var(--combo2);border-color:var(--combo)}.blk.fixed{background:var(--fix2);border-color:var(--fix)}
+.blk.seated{background:var(--seat2);border-color:var(--seat)}.blk.pe{background:repeating-linear-gradient(45deg,var(--seat2),var(--seat2) 6px,transparent 6px,transparent 11px);border-color:var(--pe);border-style:dashed;color:var(--sub)}
+.blk.hl{outline:3px solid #f59e0b;z-index:2}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:3;pointer-events:none}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}.lg i{display:inline-block;width:14px;height:10px;border-radius:3px;border:1.5px solid;vertical-align:-1px;margin-right:4px}
+/* 列表 */
+.list{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 210px);overflow:auto}
+.it{display:grid;grid-template-columns:62px 52px 1fr;gap:4px 10px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+.it .t{font-size:18px;font-weight:700}.it .p{font-size:18px;font-weight:700}.it .p small{font-size:12px;font-weight:400}
+.it .s{font-size:19px;font-weight:800;line-height:1.2}.it .s small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.it .c{grid-column:1/-1;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it.plan{border-left-color:var(--plan)}.it.plan .s{color:var(--plan)}.it.combo{border-left-color:var(--combo)}.it.combo .s{color:var(--combo)}
+.it.fixed{border-left-color:var(--fix)}.it.fixed .s{color:var(--fix)}.it.seated{border-left-color:var(--seat);opacity:.8}.it.past{opacity:.5}
+.it.cannot{border-left-color:var(--bad);background:var(--bad2)}.it.cannot .s{color:var(--bad)}
+.it.big .p{color:var(--bad)}.it.hl{outline:3px solid #f59e0b}
+.tag{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;margin-left:4px;border:1px solid var(--line);color:var(--sub);font-weight:400}
+.free{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.free div{flex:none;text-align:center;border:1px solid var(--line);border-radius:9px;padding:4px 8px;min-width:58px;font-size:12px}.free b{display:block;font-size:17px}
+.free .z{background:var(--bad2);color:var(--bad)}.free .l{background:var(--warn2)}
+.keybox{max-width:420px;margin:12vh auto;text-align:center}.keybox input{font:inherit;font-size:20px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin:12px 0;background:var(--card);color:var(--ink)}
+.keybox button{font:inherit;font-size:18px;padding:10px 30px;border-radius:12px;border:0;background:var(--ink);color:var(--card)}
+.msg{color:var(--sub)}.msg.e{color:var(--bad)}.empty{padding:40px;text-align:center;color:var(--sub)}
+.foot{color:var(--sub);font-size:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<header id="hd" style="display:none"><h1 id="ttl">预约总台站</h1><select id="sel" style="display:none" onchange="pick(this.value)"></select><div class="days" id="days"></div><span class="sp"></span><span class="at" id="at"></span><button onclick="load(1)">🔄</button><button onclick="logout()" title="换密码">🔑</button></header>
+<div class="temp" id="temp" style="display:none"></div>
+<main id="main"><div class="empty">读取中…</div></main>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 设备编号：和空桌一览同一个（同一个网站存在 dv），后台按「总台站平板」名额登记
+const DV = (() => { let v = LS.get('dv', ''); if (!/^[0-9a-f]{32}$/.test(v)) { const a = new Uint8Array(16); crypto.getRandomValues(a); v = Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); LS.set('dv', v); } return v; })();
+const DVUA = (() => { const u = navigator.userAgent, st = (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) ? '主屏幕APP' : '浏览器'; let m;
+  if ((m = u.match(/iPhone OS ([\d_]+)/))) return `iPhone iOS ${m[1].replace(/_/g, '.')}・${st}`;
+  if ((m = u.match(/iPad.*? OS ([\d_]+)/))) return `iPad iOS ${m[1].replace(/_/g, '.')}・${st}`;
+  if ((m = u.match(/Android ([\d.]+); ([^;)]+)/))) return `Android ${m[1]} ${m[2].trim()}・${st}`;
+  return `${(u.match(/Windows NT|Macintosh|Android|Linux/) || ['其他'])[0]}・${st}`; })();
+let K = LS.get('ztk', ''), ST = LS.get('ztst', ''), D = null, DAY = 0, HL = '', busy = false, OWN = false, STORES = [];
+const api = q => fetch(API + '?fmt=json&what=zt' + q + '&k=' + encodeURIComponent(K) + '&dv=' + DV + '&ua=' + encodeURIComponent(DVUA + '・总台站'), { cache: 'no-store' }).then(r => r.json());
+
+function showKey(msg) {
+  $('hd').style.display = 'none'; $('temp').style.display = 'none';
+  $('main').innerHTML = `<div class="keybox"><h2>📋 预约总台站</h2><p class="msg">请输入总部给这家店的「总台站密码」</p><input id="kin" type="password" autocomplete="off" autocapitalize="off" enterkeyhint="go" onkeydown="if(event.key==='Enter')saveKey()"><button onclick="saveKey()">开始使用</button><p class="msg e">${esc(msg || '')}</p></div>`;
+  setTimeout(() => { const i = $('kin'); if (i) i.focus(); }, 50);
+}
+function saveKey() { const v = (($('kin') || {}).value || '').trim(); if (!v) return; K = v; LS.set('ztk', v); D = null; load(1); }
+function logout() { if (!confirm('换一个密码？')) return; try { localStorage.removeItem('ztk'); localStorage.removeItem('ztst'); } catch (e) {} K = ''; ST = ''; D = null; showKey(''); }
+function pick(v) { ST = v; LS.set('ztst', v); D = null; DAY = 0; load(1); }
+
+function load(force) {
+  if (!K) { showKey(''); return; }
+  if (busy) return; busy = true;
+  if (force) $('at').textContent = '读取中…';
+  api(ST ? '&st=' + encodeURIComponent(ST) : '').then(d => {
+    if (d && d.error === 'key') { K = ''; try { localStorage.removeItem('ztk'); } catch (e) {} showKey(d.locked ? '这台设备暂时被锁住（输错太多次），请 1 小时后再试' : '密码不对'); return; }
+    if (d && d.error === 'device') { $('hd').style.display = 'none'; $('main').innerHTML = `<div class="empty">🔒 这台平板还没登记，不能使用。<br>请总部在空桌一览「📱 登录手机」里开放登记（或按编号授权「总台站平板」），然后重新打开这一页。<br>编号：<b>${esc(d.id || '—')}</b></div>`; return; }
+    if (d && d.error === 'owner') { showKey('这个密码不能看总台站'); return; }
+    if (d && d.stores) {   // 股东密码、还没选店
+      OWN = true; STORES = d.stores;
+      if (STORES.length === 1) { pick(STORES[0].id); return; }
+      $('hd').style.display = ''; renderSel();
+      $('main').innerHTML = '<div class="empty">请在上面选店</div>'; return;
+    }
+    if (d && d.error === 'nodata') { $('hd').style.display = ''; $('main').innerHTML = '<div class="empty">这家店还没有数据（电脑每 5 分钟传一次）</div>'; return; }
+    if (!d || !d.days) throw new Error((d && d.error) || '读不到');
+    D = d; OWN = !!d.owner; if (OWN && !STORES.length) api('').then(x => { if (x && x.stores) { STORES = x.stores; renderSel(); } }).catch(() => {});
+    if (DAY >= D.days.length) DAY = 0;
+    render();
+  }).catch(e => { $('at').textContent = '⚠ 读取失败：' + esc(e.message || e); if (!D) $('main').innerHTML = `<div class="empty">读取失败（${esc(e.message || e)}），1 分钟后自动再试</div>`; })
+    .finally(() => { busy = false; });
+}
+function renderSel() {
+  const s = $('sel'); if (!OWN || STORES.length < 2) { s.style.display = 'none'; return; }
+  s.style.display = ''; s.innerHTML = '<option value="">选店…</option>' + STORES.map(o => `<option value="${esc(o.id)}"${o.id === ST ? ' selected' : ''}>${esc(o.short || o.name)}</option>`).join('');
+}
+const tmin = s => { const m = /(\d{1,2}):(\d{2})/.exec(s || ''); if (!m) return null; const h = +m[1]; return (h < 5 ? h + 24 : h) * 60 + +m[2]; };
+const HOW = { plan: '建议', combo: '建议拼桌', fixed: '已排（レストランボード）', seated: '已入座', past: '已到时间', cannot: '排不下' };
+function hl(id) { HL = HL === id ? '' : id; render(); const e = document.querySelector('.it.hl'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+
+function render() {
+  const d = D, day = d.days[DAY];
+  $('hd').style.display = ''; renderSel();
+  $('ttl').textContent = `📋 ${d.short || d.name} 预约总台站`;
+  $('days').innerHTML = d.days.map((x, i) => `<button class="${i === DAY ? 'on' : ''}" onclick="DAY=${i};HL='';render()">${x.today ? '今天' : esc(x.label.replace(/（.*/, ''))}<small>${esc(x.label.replace(/^[^（]*/, ''))} ${x.stats.groups}组${x.stats.cannot ? ' ⚠' + x.stats.cannot : ''}</small></button>`).join('');
+  $('at').textContent = `计算 ${d.at.slice(5)}`;
+  const tp = $('temp'); tp.style.display = d.temp ? '' : 'none';
+  if (d.temp) tp.innerHTML = '⚠ <b>桌位设定是临时的，等店长确认</b>：' + esc(d.note || '') + '　「排不下」可能是临时设定的人数偏少。';
+  const st = day.stats;
+  let h = `<div class="sum"><div><small>${esc(day.label)} 预约</small><b>${st.groups}</b> 组 <b>${st.people}</b> 人</div>`
+    + `<div class="ok"><small>建议桌号</small><b>${st.plan}</b> 组</div><div><small>レストランボード 已排</small><b>${st.fixed}</b> 组</div>`
+    + (day.today ? `<div><small>已入座／已到时间</small><b>${(st.seated || 0) + (st.past || 0)}</b> 组</div>` : '')
+    + `<div class="${st.cannot ? 'bad' : ''}"><small>排不下</small><b>${st.cannot}</b> 组</div>`
+    + `<div><small>数据</small>${esc(day.src)}${day.today && day.pe_at ? `<br>收银台 ${esc(day.pe_at)}（在用 ${day.pe_n} 桌）` : day.today ? '<br>收银台：没有最新数据' : ''}</div></div>`;
+  h += '<div class="wrap"><div>' + timeline(d, day) + freeHtml(day) + '</div>' + listHtml(day) + '</div>';
+  h += `<div class="foot">只给建议，不会改レストランボード：请店员按「建议」在レストランボード 输入桌号。排法：大团先排 → 坐得下的最小的桌 → 优先接在同一张桌前一组后面 → 两组之间留 ${d.gap} 分钟收拾 → 单桌不够才拼桌。`
+    + `「已入座」＝按收银台开台（人数・时间）对上的；「来店済み」状态店员常提前按，不拿来判断到店。电脑每 5 分钟重算，这页每分钟自动刷新。</div>`;
+  $('main').innerHTML = h;
+}
+function timeline(d, day) {
+  const rows = day.rows, occ = day.occ || [];
+  let a0 = 11 * 60, a1 = 24 * 60;
+  rows.forEach(r => { const a = tmin(r.st), b = tmin(r.en); if (a != null) a0 = Math.min(a0, Math.floor(a / 60) * 60); if (b != null) a1 = Math.max(a1, Math.ceil(b / 60) * 60); });
+  const W = a1 - a0, X = m => (100 * (m - a0) / W), H = 100 * 60 / W;
+  const rooms = d.tables.map(t => t.name);
+  const lane = {}; rooms.forEach(n => lane[n] = []);
+  occ.forEach(o => { if (o.room && lane[o.room]) lane[o.room].push({ cls: 'pe', a: o.a, b: o.b, txt: `在用 ${o.ppl}人 到${o.free}`, id: '', tip: `收银台 ${o.pe} 号 ${o.open} 开台 ${o.ppl} 人，预计 ${o.free} 空出${o.rsv ? '（预约 ' + o.rsv + '）' : ''}` }); });
+  rows.forEach((r, i) => {
+    if (!r.mem || !r.mem.length || r.how === 'cannot') return;
+    const id = 'r' + i, a = tmin(r.st), b = tmin(r.en);
+    if (r.how === 'seated') return;   // 已入座的在收银台那条（在用）里
+    r.mem.forEach(m => { if (lane[m]) lane[m].push({ cls: r.how === 'past' ? 'seated' : r.how, a, b, id, txt: `${r.st} ${r.ppl}人`, tip: `${r.st}〜${r.en} ${r.ppl}名 ${HOW[r.how] || ''} ${r.sug}` }); });
+  });
+  let h = `<div class="card"><div class="ct">🗓 包厢时间轴 <small>${esc(day.label)}　点色块看是哪一组</small></div><div class="tl"><div class="tlin" style="--h:${H}%">`;
+  h += '<div class="tlh">'; for (let m = a0; m <= a1; m += 60) h += `<span style="left:${X(m)}%">${(m / 60) % 24}:00</span>`; h += '</div>';
+  const nowM = (() => { const t = new Date(); let m = t.getHours() * 60 + t.getMinutes(); if (t.getHours() < 5) m += 1440; return m; })();
+  d.tables.forEach(t => {
+    h += `<div class="row"><div class="nm">${esc(t.name.replace(/^(堀こたつ|テーブル)/, ''))}<small>${esc(t.kind || '')} ${t.cap}人${t.pe ? '・收银' + esc(t.pe) : ''}</small></div><div class="lane">`;
+    lane[t.name].forEach(x => { const l = Math.max(0, X(x.a)), w = Math.max(1.5, Math.min(100, X(x.b)) - l); h += `<div class="blk ${x.cls}${x.id && x.id === HL ? ' hl' : ''}" style="left:${l}%;width:${w}%" title="${esc(x.tip)}" ${x.id ? `onclick="hl('${x.id}')"` : ''}>${esc(x.txt)}</div>`; });
+    if (day.today && nowM > a0 && nowM < a1) h += `<div class="now" style="left:${X(nowM)}%"></div>`;
+    h += '</div></div>';
+  });
+  h += '</div></div><div class="lg"><span><i style="background:var(--plan2);border-color:var(--plan)"></i>建议</span><span><i style="background:var(--combo2);border-color:var(--combo)"></i>建议拼桌</span><span><i style="background:var(--fix2);border-color:var(--fix)"></i>レストランボード 已排</span><span><i style="border-color:var(--pe);border-style:dashed"></i>收银台在用</span>' + (day.today ? '<span><i style="background:var(--bad);border-color:var(--bad);width:3px"></i>现在</span>' : '') + '</div></div>';
+  return h;
+}
+function freeHtml(day) {
+  if (!day.free || !day.free.length) return '';
+  return `<div class="card" style="margin-top:10px"><div class="ct">🚶 各时段还空几间 <small>照建议排完以后，按 2 小时算；直接来店的客人看这里</small></div><div class="free">`
+    + day.free.map(f => `<div class="${f.n === 0 ? 'z' : f.n <= 2 ? 'l' : ''}" title="${esc((f.rooms || []).join('、'))}">${esc(f.t)}<b>${f.n}</b>${f.n ? '最大' + f.max + '人' : '满'}</div>`).join('') + '</div></div>';
+}
+function listHtml(day) {
+  const rows = day.rows;
+  if (!rows.length) return '<div class="card"><div class="ct">📋 预约</div><div class="empty">这天还没有预约</div></div>';
+  const order = r => r.how === 'cannot' ? 0 : r.how === 'past' || r.how === 'seated' ? 2 : 1;
+  const L = rows.map((r, i) => [r, i]).sort((x, y) => order(x[0]) - order(y[0]) || tmin(x[0].st) - tmin(y[0].st));
+  return `<div class="card"><div class="ct">📋 预约和建议桌号 <small>排不下的在最上面</small></div><div class="list">` + L.map(([r, i]) => {
+    const id = 'r' + i, sug = r.how === 'cannot' ? '排不下' : r.sug ? r.sug.replace(/\+/g, ' ＋ ') : r.how === 'past' ? '—' : '';
+    return `<div class="it ${r.how}${r.big ? ' big' : ''}${id === HL ? ' hl' : ''}" onclick="hl('${id}')"><div class="t">${esc(r.st)}</div><div class="p">${r.ppl}<small>名</small></div>`
+      + `<div class="s">${esc(sug)}<small>${esc(HOW[r.how] || '')}${r.note ? '・' + esc(r.note) : ''}</small></div>`
+      + `<div class="c">${esc(r.st)}〜${esc(r.en)}<span class="tag">${esc(r.status || '')}</span>${r.rb ? `<span class="tag">レストランボード：${esc(r.rb)}</span>` : ''} ${esc(r.course || '')}</div></div>`;
+  }).join('') + '</div></div>';
+}
+if (window.ZT_TEST) { D = window.ZT_TEST; render(); } else { load(1); setInterval(() => { if (!document.hidden) load(0); }, 60000); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && K && !window.ZT_TEST) load(0); });
+</script>
+</body>
+</html>
