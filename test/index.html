@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <base href="../">
-<meta name="test-base" content="aaeaedd168c5">
+<meta name="test-base" content="6b6bed98d9e9">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>空桌一览</title>
@@ -485,6 +485,16 @@ nav button.on span{transform:scale(1.15)}
 .svmini>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:11.5px;color:var(--sub);line-height:1.35}
 .svcard .svmini>div{background:var(--soft);border:0}
 .svmini b{display:block;color:var(--ink);font-size:16px;font-weight:800;margin:2px 0 1px}
+.svef{scroll-margin-top:170px}.svefm{align-items:stretch}.svefm b .u{font-size:10.5px;font-weight:500;color:var(--sub);margin-left:2px}
+.svefl>.hd,.svefl>.r{display:grid;grid-template-columns:20px 1fr 58px 52px 60px;gap:2px 6px;align-items:center;width:100%}
+.svefl>.hd span{font-size:11px;color:var(--faint);text-align:right}.svefl>.hd span:nth-child(2){text-align:left}
+.svefl>.r{border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;padding:8px 0;font-size:13.5px}
+.svefl>.r em{font-style:normal;color:var(--faint);font-size:12px}.svefl>.r b{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}.svefl>.r b.ef{font-size:15px}
+.svefl .nm small{font-size:10.5px}.svefl .ln{grid-column:2/-1;font-size:11px;color:var(--sub);line-height:1.45}.svefl .ar{color:var(--faint);white-space:nowrap}
+.svefo{background:var(--soft);border-radius:10px;padding:4px 10px 8px;margin:0 0 8px}
+.svefw>.r{display:grid;grid-template-columns:18px 1fr 56px 46px;gap:2px 8px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;padding:7px 0;font-size:13px}
+.svefw>.r.on{background:var(--soft)}.svefw i{height:9px;border-radius:5px;background:var(--soft);display:block;overflow:hidden}.svefw u{display:block;height:100%;background:var(--acc,#5b8def);border-radius:5px}
+.svefw b{text-align:right;font-variant-numeric:tabular-nums}.svefw em{font-style:normal;text-align:right;font-size:12px;color:var(--sub)}.svefw small{grid-column:2/-1;font-size:11px;color:var(--sub)}
 .svmini .dl{font-size:12px}
 .svshbar button{font-size:12px;padding-left:4px;padding-right:4px}
 .rzt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12px,3.4vw,15px)}.rzt th{font-size:12px;font-weight:400;color:var(--sub);text-align:right;padding:4px 3px;vertical-align:bottom}.rzt td{text-align:right;padding:9px 3px;border-top:1px solid var(--line);white-space:nowrap}.rzt th:first-child,.rzt td:first-child{text-align:left;white-space:normal}.rzt td:last-child,.rzt .on td{font-weight:700}
@@ -681,7 +691,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v232';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v233';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2779,9 +2789,80 @@ function svTabHr(today) {
   return h + (r ? svHourBlock(r.d, r, false) : '');
 }
 
+// ===== 12/15 用户：股东页「各店」加「⚡ 人效」＝营业额 ÷ 员工总工时（円/小时），紧挨营业额和人件费率，各店排名，可按星期几对比，每个数字下面一行中文小字说明 =====
+// 数据：和「人工」页同一份 L.d（指纹打卡工时，每天更新到前一天）；人效和人工页「人时营业额」是同一个数。
+// 只拿靠得住的排名：打卡齐（指纹人工 ≥ 工资 70%）、有工时的天数 ≥ 七成；漏打卡太多的店日（按每次漏 6 小时估，超过三分之一）不算，免得工时少算、人效虚高。
+let svEfW = null, svEfAll = false, svEfOp = '';
+const SV_EF_TXT = '员工每工作 1 小时带来多少营业额，越高说明人手用得越有效率';
+function svEfSet(k, v) { if (k === 'w') svEfW = svEfW === v ? null : v; else if (k === 'all') svEfAll = !svEfAll; else svEfOp = svEfOp === v ? '' : v; renderSales();
+  if (k === 'w') { const el = document.querySelector('#salesView .svef'); if (el) el.scrollIntoView(); } }
+const svEfVs = p => p == null ? '' : p === 0 ? '和平均一样' : `比平均${p > 0 ? '高' : '低'} ${Math.abs(p)}%`;
+function svEfLast() { let r = ''; Object.values(SV.lab || {}).forEach(L => (L.d || []).forEach(x => { if (x[0] > r) r = x[0]; })); return r; }
+const svEfMiss = r => { const m = (r[7] || 0) * 6; return m > 0 && m / ((r[4] || 0) + m) >= 1 / 3; };
+const svEfGood = r => r[4] > 0 && r[2] > 0 && !svEfMiss(r);
+const svEfCls = v => SV_LK[1].c(v), svEfYen = v => Math.round(v).toLocaleString();
+// 星期一〜日各一行：人效、比平均高低、下面小字写怎么算的。pick＝点一下只看那个星期几
+function svEfWeek(rs, pick) {
+  const T = svLabMet(rs), G = [1, 2, 3, 4, 5, 6, 0].map(w => { const q = rs.filter(r => svDow(r[0]) === w); return { w, X: svLabMet(q), n: new Set(q.map(r => r[0])).size }; });
+  const mx = Math.max(1, ...G.map(g => g.X.rph || 0));
+  return '<div class="svefw">' + G.map(g => { const v = g.X.rph, p = v && T.rph ? Math.round(100 * (v - T.rph) / T.rph) : null, on = pick && svEfW === g.w;
+    return `<${pick ? `button onclick="svEfSet('w',${g.w})"` : 'div'} class="r${on ? ' on' : ''}"><span>${'日一二三四五六'[g.w]}</span><i><u style="width:${(100 * (v || 0) / mx).toFixed(1)}%"></u></i>`
+      + `<b>${v ? `<span class="${svEfCls(v)}">${svEfYen(v)}</span>` : '—'}</b><em>${p == null ? '' : `${p >= 0 ? '+' : ''}${p}%`}</em>`
+      + `<small>${v ? `${g.n} 天：营业额 ${man(g.X.S)} ÷ 工时 ${svEfYen(g.X.H)} 小时，${svEfVs(p)}` : '没有数据'}</small></${pick ? 'button' : 'div'}>`; }).join('') + '</div>';
+}
+function svEfCard() {
+  if (!SV || SV.sk) return '';
+  const hd = '<div class="svcard svef"><div class="svct">⚡ 人效', last = svEfLast();
+  if (!last) return hd + '</div><div class="svnote">还没有工时数据。</div></div>';
+  // 选的日子；单日还没有工时（今天・昨天）→ 看最近有工时的一天，写清楚
+  let a = svRg ? svRg.a : svDay, b = svRg ? svRg.b : svDay, late = '';
+  if (!svRg && a > last) { late = `${svMD(a)} 的工时还没出来（电脑每天把指纹打卡更新到前一天），下面先看最近的 ${svMD(last)}（${svWk(last)}）。`; a = b = last; }
+  // 星期几对比：期间选了 14 天以上就用期间，不然用最近 4 周
+  const we = b > last ? last : b, own = svRg && svRgLen(a, b) >= 14, wa = own ? a : svAdd(we, -27), wb = own ? b : we;
+  const WR = svLabRg(wa, wb), wk = svEfW != null, R = wk ? WR : svLabRg(a, b);
+  const rows = wk ? R.rows.filter(r => svDow(r[0]) === svEfW) : R.rows, D = new Set(rows.map(r => r[0])).size;
+  const when = wk ? `${svRgLab(wa, wb)} 里的星期${'日一二三四五六'[svEfW]}（${D} 天）` : svRgLab(a, b) + (a === b ? '' : `（有工时 ${D} 天）`);
+  let h = hd + `<small>营业额 ÷ 员工总工时　${when}</small></div>` + (late ? `<div class="svmiss">${late}</div>` : '');
+  if (wk) h += `<button class="svmore" style="margin:0 0 6px" onclick="svEfSet('w',${svEfW})">✕ 不分星期几</button>`;
+  if (!rows.length || !R.LL) h += `<div class="svnote">这段日子没有工时数据（从 ${Object.keys(SV.lab || {}).sort()[0] || ''} 月开始有）。</div>`;
+  else {
+    const L = R.LL, by = {}; rows.forEach(r => (by[r[1]] = by[r[1]] || []).push(r));
+    const all = Object.keys(by).map(nm => { const rs = by[nm], g = rs.filter(svEfGood), X = svLabMet(g);
+      const why = !rs.every(r => R.ok(r[0], nm)) ? ((svLabSum(L).map[nm] || [])[4] == null ? '工资表还没出，没法核对打卡齐不齐' : '打卡不全，工时偏少')
+        : !g.length ? '漏打卡太多' : g.length < 0.7 * D ? `${D} 天里只有 ${g.length} 天工时可用` : '';
+      return Object.assign(X, { nm, why, g }); });
+    const ok = all.filter(X => !X.why).sort((p, q) => q.rph - p.rph), no = all.filter(X => X.why).sort((p, q) => (q.rph || 0) - (p.rph || 0));
+    const T = svLabMet(ok.flatMap(X => X.g)), GL = svLabGrpLine(L, n => ok.some(X => X.nm === n));
+    const none = Object.entries((L.info || {})['店名'] || {}).filter(([k, v]) => (v || []).length && !by[k]).map(([k]) => k);
+    const skip = rows.filter(r => r[2] > 0 && svEfMiss(r)).length;
+    if (ok.length) h += `<div class="svmini svefm"><div>营业额<b>${man(T.S)}</b>这段时间一共卖了多少钱（只算工时齐的 ${ok.length} 家，所以比全部店合计少）</div>`
+      + `<div>人件费率<b>${svLabVal(T, SV_LK[0], GL)}</b>每卖 100 円，要付多少円给员工，越低越省</div>`
+      + `<div>⚡ 人效<b><span class="${svEfCls(T.rph)}">${svEfYen(T.rph)}</span><small class="u">円/小时</small></b>${SV_EF_TXT}</div></div>`
+      + `<div class="svnote" style="margin-top:0">怎么算：营业额 ${man(T.S)} ÷ 员工总工时 ${svEfYen(T.H)} 小时。颜色：绿 6,000 円以上、黄 4,000〜6,000 円、红 不到 4,000 円（和「人工」页一样）。</div>`;
+    // 各店：排名（靠得住的）＋ 不排名的（写原因）
+    const row = (X, i) => { const ln = svLabLine(L, X.nm), p = X.rph && T.rph ? Math.round(100 * (X.rph - T.rph) / T.rph) : null, op = svEfOp === X.nm;
+      return `<button class="r${op ? ' on' : ''}" onclick="svEfSet('op',${jq(X.nm)})"><em>${i == null ? '—' : i + 1}</em><span class="nm">${esc(X.nm)}${X.miss ? ` <small class="m">漏打卡 ${X.miss} 次</small>` : ''}</span>`
+        + `<b>${X.S ? man(X.S) : '—'}</b><b>${X.rate == null ? '—' : svLabCell(SV_LK[0], X.rate, ln)}</b><b class="ef">${X.rph ? `<span class="${i == null ? '' : svEfCls(X.rph)}">${svEfYen(X.rph)}</span>` : '—'}</b>`
+        + `<small class="ln">${X.why ? `不排名：${X.why}` : `员工每工作 1 小时卖 ${svEfYen(X.rph)} 円，${svEfVs(p)}；每卖 100 円付人工 ${(100 * X.rate).toFixed(0)} 円`}　<span class="ar">${op ? '▲' : '星期几 ▼'}</span></small></button>`
+        + (op ? (q => `<div class="svefo"><div class="svnote">${esc(X.nm)}：${svRgLab(wa, wb)} 每个星期几的人效（円/小时）</div>${q.length ? svEfWeek(q) : '<div class="svnote">没有数据</div>'}</div>`)(WR.rows.filter(r => r[1] === X.nm && svEfGood(r))) : ''); };
+    const head = '<div class="hd"><span></span><span>店</span><span>营业额</span><span>人件费率</span><span>人效</span></div>';
+    h += `<div class="svct" style="margin-top:12px">各店排名<small>人效高的在上；点店名看它每个星期几</small></div><div class="svefl">${head}`
+      + (svEfAll ? ok : ok.slice(0, 10)).map(row).join('') + '</div>'
+      + (ok.length > 10 ? `<button class="svmore" style="margin:6px 0 0" onclick="svEfSet('all')">${svEfAll ? '收起' : `全部 ${ok.length} 家 ›`}</button>` : '');
+    if (no.length) h += `<div class="svct" style="margin-top:12px">不排名的店<small>工时不齐，数字只供参考（人效可能偏高）</small></div><div class="svefl">${head}${no.map(X => row(X, null)).join('')}</div>`;
+    if (none.length) h += `<div class="svmiss">没有工时数据的店：${none.map(esc).join('、')}（指纹打卡机没有记录），算不出人效。</div>`;
+    if (skip) h += `<div class="svnote">有 ${skip} 个「店・天」漏打卡太多（工时少算，人效会假高），这些天没算进去。</div>`;
+  }
+  // 星期几对比（集团，打卡齐的店）
+  const wr = WR.rows.filter(r => WR.ok(r[0], r[1]) && svEfGood(r));
+  if (wr.length) h += `<div class="svct" style="margin-top:12px">星期几对比<small>${svRgLab(wa, wb)}，打卡齐的店合计</small></div>`
+    + '<div class="svnote" style="margin-top:0">每个星期几，员工每工作 1 小时卖多少円。低的那天＝人排多了或客人少，可以先看那天的排班。点一行，上面的排名就只看那个星期几。</div>' + svEfWeek(wr, true);
+  return h + '<div class="svnote">工时＝指纹打卡（第一次到最后一次打卡，按 15 分钟向下取整，没扣休息时间；只打一次卡的人没算进去）。营业额＝收银含税。人件费＝工时 × 时薪，不是工资表；现在时薪都还没填、一律按 1,280 円算，所以人件费率和人效的排名顺序基本一样，等填了真实时薪才看得出差别。祝日按它原来的星期几算。「人工」页的「人时营业额」和人效是同一个算法。</div></div>';
+}
 // ---- 各店 ----
 function svTabSt(today) {
   let h = svPeriodBar();
+  h += svEfCard();
   if (svRg) return h + svStoreBlockR(svAgg(svRg.a, svRg.b));
   const x = svGet(svDay);
   if (!x) return h + '<div class="svnote">这一天没有数据</div>';
