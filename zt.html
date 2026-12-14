@@ -652,7 +652,19 @@ function printK() {
 const tagRows = () => VIEW.filter(r => !OFF(r) && !r.walk && r.how !== 'cannot' && r.mem.length && r.name), tagName = r => r.kanji || r.name, roomJ = m => '個室' + m.map(t => short(t).replace('個室', '').replace(/[０-９]/g, c => '０１２３４５６７８９'.indexOf(c))).join('・');
 function printTag() { $('prt').innerHTML = '<div class="ptag">' + tagRows().map(r => `<div><i>ご予約席</i><strong>${esc(tagName(r))} 様</strong><u>${esc(r.st)} 〜　${esc(roomJ(r.mem))}</u></div>`).join('') + '</div>'; window.print(); }
 function printBd() { const d = D.days[DAY].date; $('prt').innerHTML = `<div class="pbd"><h1>本日のご予約</h1><p>${+d.slice(5, 7)}月${+d.slice(8)}日</p><table>` + tagRows().map(r => `<tr><td>${esc(r.st)}</td><td>${esc(tagName(r))} 様</td><td>${esc(roomJ(r.mem))}</td></tr>`).join('') + '</table></div>'; window.print(); }
-if (window.ZT_TEST) { D = window.ZT_TEST; render(); } else { load(1); setInterval(() => { if (!document.hidden) load(0); }, 60000); }
+// 网页自己查新版（离线缓存 sw.js 第一次会给旧网页；平板整天开着也要更新）：和网上的程序不一样、又没在操作时，重新载入
+const MYSRC = [document.querySelector('style'), document.currentScript].map(e => e.outerHTML);
+async function checkNew() {
+  try {
+    const get = () => fetch('zt.html', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '');
+    await get(); await new Promise(r => setTimeout(r, checkNew.ms || 8000));   // 第一次让离线缓存在后台换成新的，第二次才读到新的
+    const t = (await get()).replace(/\r\n/g, '\n'); if (!/<\/html>\s*$/.test(t) || MYSRC.every(x => t.includes(x))) return;
+    const tag = 'ztnew' + t.length; if (sessionStorage.getItem(tag)) return;   // 同一个新版只重新载入一次，不会一直转
+    if (DRAG || WAIT || $('dlg').style.display !== 'none' || $('kin') || Q) { setTimeout(checkNew, 60000); return; }
+    sessionStorage.setItem(tag, '1'); location.reload();
+  } catch (e) {}
+}
+if (window.ZT_TEST) { D = window.ZT_TEST; render(); } else { load(1); setInterval(() => { if (!document.hidden) load(0); }, 60000); checkNew(); setInterval(checkNew, 30 * 60000); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && K && !window.ZT_TEST) load(0); });
 </script>
 </body>
