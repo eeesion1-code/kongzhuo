@@ -103,6 +103,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 .lk{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.lk a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--brand);text-decoration:none;background:var(--card)}
 .wstat{font-size:14px;margin:6px 0}
 .tabs button:last-child:nth-child(odd){grid-column:1/-1}
+/* 12/14 股东：标签右边加「🪑 自动排位」（点了开 zt.html?from=gg，现在只有大宮）。电脑放在标签右边空白处，手机放最下面一整行 */
+@media (min-width:1140px){.tabs{position:relative}.tabs button.pwb{position:absolute;left:calc(100% + 8px);top:0;bottom:0;width:168px}}
 /* 11/25 「💴 T榜价格」 */
 .tjb{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:700;background:var(--soft);color:var(--sub)}
 .tjb.up{background:var(--goodBg);color:var(--good)}.tjb.hi{background:var(--badBg);color:var(--bad)}.tjb.mid{background:var(--warnBg);color:var(--warn)}
@@ -376,7 +378,7 @@ const wcPN = o => o.odd.map(p => WCP[p]).join('・');
 function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk') loadYk(); else load(); window.scrollTo(0, 0); }
 function tabsHtml() {
   const nBad = WC ? wcObjs().filter(o => wcTodo(o)).length : 0;
-  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button></div>`;
+  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
 }
 function paint(h) {   // 重画时保留已经写的字・选的结果
   const keep = {}, picked = {};
