@@ -488,7 +488,7 @@ nav button.on span{transform:scale(1.15)}
 .svmini .dl{font-size:12px}
 .svshbar button{font-size:12px;padding-left:4px;padding-right:4px}
 .rzt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12px,3.4vw,15px)}.rzt th{font-size:12px;font-weight:400;color:var(--sub);text-align:right;padding:4px 3px;vertical-align:bottom}.rzt td{text-align:right;padding:9px 3px;border-top:1px solid var(--line);white-space:nowrap}.rzt th:first-child,.rzt td:first-child{text-align:left;white-space:normal}.rzt td:last-child,.rzt .on td{font-weight:700}
-.rzb{cursor:pointer}.rzb i{font-style:normal;font-size:10px;color:var(--sub)}.rzt .rzd>td{padding:0 0 10px;border-top:0;font-weight:400;white-space:normal}.rzd table{width:100%;border-collapse:collapse;background:var(--soft);border-radius:8px;font-size:clamp(11.5px,3.1vw,14px)}.rzs{text-align:left;font-size:12.5px;color:var(--sub);padding:2px 3px 6px}.rzs b{color:var(--ink)}.rzt .rzd table th{font-size:11.5px;padding:5px 3px}.rzt .rzd table td{padding:7px 3px}.rzt .rzd table tr>:first-child{padding-left:8px}.rzt .rzd table tr>:last-child{padding-right:8px}.rzt .rzd .off td{color:var(--sub);font-weight:400}
+.rzt td>small{display:block;font-size:11px;font-weight:400;color:var(--sub);white-space:nowrap}.rzb{cursor:pointer}.rzb i{font-style:normal;font-size:10px;color:var(--sub)}.rzt .rzd>td{padding:0 0 10px;border-top:0;font-weight:400;white-space:normal}.rzd table{width:100%;border-collapse:collapse;background:var(--soft);border-radius:8px;font-size:clamp(11.5px,3.1vw,14px)}.rzs{text-align:left;font-size:12.5px;color:var(--sub);padding:2px 3px 6px}.rzs b{color:var(--ink)}.rzt .rzd table th{font-size:11.5px;padding:5px 3px}.rzt .rzd table td{padding:7px 3px}.rzt .rzd table tr>:first-child{padding-left:8px}.rzt .rzd table tr>:last-child{padding-right:8px}.rzt .rzd .off td{color:var(--sub);font-weight:400}
 .svlyst{font-size:12.5px;line-height:1.55;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 8px}
 .svlyst b{color:var(--ink)}
 .svcmpt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
@@ -2272,22 +2272,22 @@ function rzLoad(force) {
     RZ = d;
   }).catch(e => { RZerr = e.message; }).finally(() => { RZing = false; if (svTab === 'rz') renderSales(); });
 }
-// 12/14 股东：「公司点进去有银行的简称，和每个银行什么时候贷款的，什么时候到期的。一个月还多少」→ 点一行展开。r.l＝[银行, 借款日, 到期, 每月还, 还剩]，还剩由电脑每月减
+// 12/14 股东：「公司点进去有银行的简称，和每个银行什么时候贷款的，什么时候到期的。一个月还多少」→ 点一行展开。r.l＝[银行, 借款日, 到期, 每月还, 还剩, 当初贷的总额（股东「贷款的总金额也要加入」）]，还剩由电脑每月减
 const rzOpen = new Set();
 function rzTog(i) { rzOpen.has(i) ? rzOpen.delete(i) : rzOpen.add(i); renderSales(); }
 function rzDet(r) {
   const L = r.l || [], on = L.filter(x => x[4] > 0), n = v => Number(v || 0).toLocaleString('en-US');
-  return `<tr class="rzd"><td colspan="4"><div class="rzs">${L.length > 1 ? `还在还 ${on.length} 笔，` : ''}每月共还本金 <b>${n(on.reduce((q, x) => q + x[3], 0))}</b></div><table><tr><th>银行</th><th>借款日</th><th>到期</th><th>每月还</th><th>还剩</th></tr>`
-    + L.slice().sort((a, b) => (b[4] > 0) - (a[4] > 0)).map(x => `<tr${x[4] > 0 ? '' : ' class="off"'}><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${n(x[3])}</td><td>${x[4] > 0 ? n(x[4]) : '已还清'}</td></tr>`).join('') + '</table></td></tr>';
+  return `<tr class="rzd"><td colspan="4"><div class="rzs">${L.length > 1 ? `还在还 ${on.length} 笔，` : ''}每月共还本金 <b>${n(on.reduce((q, x) => q + x[3], 0))}</b></div><table><tr><th>银行</th><th>贷款总额</th><th>借款日〜到期</th><th>每月还</th><th>还剩</th></tr>`
+    + L.slice().sort((a, b) => (b[4] > 0) - (a[4] > 0)).map(x => `<tr${x[4] > 0 ? '' : ' class="off"'}><td>${esc(x[0])}</td><td>${x[5] ? n(x[5]) : '—'}</td><td>${esc(x[1])}<br>〜${esc(x[2])}</td><td>${n(x[3])}</td><td>${x[4] > 0 ? n(x[4]) : '已还清'}</td></tr>`).join('') + '</table></td></tr>';
 }
 function svTabRz() {
   if (!RZ) { if (!RZerr) rzLoad(); return `<div class="svcard">${RZerr ? `读不到：${esc(RZerr)} <button class="chip" onclick="rzLoad(1);renderSales()">再试一次</button>` : '读取中…'}</div>`; }
   const M = RZ.rows.find(r => r.k === 'm'), B = RZ.rows.filter(r => r.k === 'b'), X = RZ.rows.filter(r => r.k === 'd'), n = v => Number(v || 0).toLocaleString('en-US');
-  const sum = a => [0, 1, 2].map(i => a.reduce((q, r) => q + r.v[i], 0)), tr = (nm, v, c) => `<tr${c ? ` class="${c}"` : ''}><td>${nm}</td>${v.map(x => `<td>${n(x)}</td>`).join('')}</tr>`;
-  const tbl = (th, a, f) => `<table class="rzt"><tr><th>${th}</th>${M.h.map(x => `<th>${esc(x)}</th>`).join('')}</tr>${a.map(r => { const i = r.k + (r.n || r.c), o = rzOpen.has(i); return r.l && r.l.length ? tr(`${f(r)} <i>${o ? '▲' : '▼'}</i>`, r.v, 'rzb').replace('<tr ', `<tr onclick="rzTog(${jq(i)})" `) + (o ? rzDet(r) : '') : tr(f(r), r.v); }).join('')}${tr('合计', sum(a), 'on')}</table>`;
-  return `<div class="svcard"><div class="svct">🏦 银行借款 还剩 ${svOku(sum(B)[2])}<small>${M.y} 年 ${M.m} 月末，${B.length} 家合计，日元。点公司看每家银行</small></div>${tbl('公司', B, r => esc(r.c))}</div>`
-    + `<div class="svcard"><div class="svct">🏦 程 还剩 ${svOku(sum(X)[2])}<small>${X.length} 笔分开，不算进上面的合计</small></div>${tbl('程', X, r => esc(r.n))}</div>`
-    + RZ.rows.filter(r => r.k === 'n').map(r => `<div class="svlyst">⚠ ${esc(r.t)}</div>`).join('');
+  const all = r => (r.l || []).reduce((q, x) => q + (x[5] || 0), 0), amt = a => a.reduce((q, r) => q + all(r), 0), sm = v => v ? `<small>贷款 ${n(v)}</small>` : '', sum = a => [0, 1, 2].map(i => a.reduce((q, r) => q + r.v[i], 0)), tr = (nm, v, c) => `<tr${c ? ` class="${c}"` : ''}><td>${nm}</td>${v.map(x => `<td>${n(x)}</td>`).join('')}</tr>`;
+  const tbl = (th, a, f) => `<table class="rzt"><tr><th>${th}<br>贷款总额</th>${M.h.map(x => `<th>${esc(x)}</th>`).join('')}</tr>${a.map(r => { const i = r.k + (r.n || r.c), o = rzOpen.has(i); return r.l && r.l.length ? tr(`${f(r)} <i>${o ? '▲' : '▼'}</i>${sm(all(r))}`, r.v, 'rzb').replace('<tr ', `<tr onclick="rzTog(${jq(i)})" `) + (o ? rzDet(r) : '') : tr(f(r) + sm(all(r)), r.v); }).join('')}${tr('合计' + sm(amt(a)), sum(a), 'on')}</table>`;
+  return `<div class="svcard"><div class="svct">🏦 银行借款 还剩 ${svOku(sum(B)[2])}<small>贷款总额 ${svOku(amt(B))}，${M.y} 年 ${M.m} 月末，${B.length} 家合计，日元。点公司看每家银行</small></div>${tbl('公司', B, r => esc(r.c))}</div>`
+    + `<div class="svcard"><div class="svct">🏦 程 还剩 ${svOku(sum(X)[2])}<small>贷款总额 ${svOku(amt(X))}，${X.length} 笔分开，不算进上面的合计</small></div>${tbl('程', X, r => esc(r.n))}</div>`
+    + '<div class="svlyst">贷款总额＝当初借的金额（融资表的「借入金额」），今年 1 月以前就还清的不算在内。</div>' + RZ.rows.filter(r => r.k === 'n').map(r => `<div class="svlyst">⚠ ${esc(r.t)}</div>`).join('');
 }
 
 // ===== 11/30 用户：「人工旁边加个键。T排名，ka云端有T食べログ內每日評價。明天早上3点会更新分数，2点半・3点・3点半…每半小时搜到6点」=====
