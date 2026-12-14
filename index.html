@@ -368,6 +368,8 @@ nav button.on span{transform:scale(1.15)}
 .svtabs::-webkit-scrollbar{display:none}
 .svtabs button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:14.5px;font-weight:600}
 .svtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 12/14 股东：「手机版本的融资在总览的下面，排版更改」→ 手机分两行全部看得到：第一行 总览〜预测，第二行从「融资」开始（有融资键的画面才这样） */
+@media(max-width:640px){.svtabs.rz2{flex-wrap:wrap;overflow:visible}.svtabs.rz2::before{content:'';order:1;flex:0 0 100%;height:0;margin-top:-6px}.svtabs.rz2 button{padding:8px 4px;font-size:13.5px;white-space:nowrap}.svtabs.rz2 button[data-k=rz]{order:2}.svtabs.rz2 button[data-k=lab],.svtabs.rz2 button[data-k=tb],.svtabs.rz2 button[data-k=tc]{order:3}}
 .svcmpsel{display:flex;align-items:center;gap:4px;margin:0 0 6px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
 /* 11/26 用户：每日页对比那一行右边可以选期间 */
 .svcmpsel .svdrg{margin-left:auto;border-color:var(--brand);color:var(--brand);font-weight:600}
@@ -676,7 +678,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v227';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v228';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2242,7 +2244,7 @@ function renderSales() {
   if (SV_AC) svTab = 'lab';
   document.getElementById('svTitle').textContent = SV_AC ? '👷 人工（会计部）' : SV.sk ? '🥩 三幸園 营业额' : '💴 集团总营业额';
   let h = (!SV_YY && SVK && SVK.days.length && SVG && SVG.days.length ? `<div class="svco"><button class="${SV.sk ? '' : 'on'}" onclick="svSetCo('')">💴 集团</button><button class="${SV.sk ? 'on' : ''}" onclick="svSetCo('sk')">🥩 三幸園</button></div>` : '')
-    + '<div class="svtabs">' + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !((k === 'tb' || k === 'tc') && SV.sk) && !(k === 'rz' && !rzOk()) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
+    + `<div class="svtabs${rzOk() ? ' rz2' : ''}">` + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !((k === 'tb' || k === 'tc') && SV.sk) && !(k === 'rz' && !rzOk()) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button data-k="${k}" class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
   if (svTab !== 'fc' && svTab !== 'lab' && svTab !== 'so' && svTab !== 'tb' && svTab !== 'tc' && svTab !== 'rz') h += svCmpBar();
   h += ({ ov: svTabOv, day: svTabDay, hr: svTabHr, st: svTabSt, fc: svTabFc, lab: SV.sk ? svTabLabSk : svTabLab, tb: svTabTb, tc: svTabTc, rz: svTabRz, so: svTabSo }[svTab] || svTabOv)(today);
   h += SV.sk ? `<div class="foot">三幸園（麻布十番，コーズ经营）：每天的数字来自三幸園 ダイニー 后台（含税，取消的单不算），不算进集团合计；今天是实时程序读的（折扣前，以第二天日报为准）。营业额含外卖（Uber・便当）；外卖单都是晚上集中补登的，所以组数・客数・客单价・时段只算堂食。最后更新：${esc(SV.at || '')}</div>`
