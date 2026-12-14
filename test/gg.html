@@ -1541,9 +1541,9 @@ function imgThumbs(fid) {   // 输入框下面显示已经放进去的图・资�
   if (!f || !box) return;
   const ids = []; String(f.value || '').replace(IMG_RE, (_, id) => { ids.push(id); return ''; });
   const fs = []; String(f.value || '').replace(FILE_RE, (_, id, nm) => { fs.push([id, nm]); return ''; });
-  box.innerHTML = ids.map(id => `<span class="rqth"><img class="rqimg" data-img="${id}" alt="图片" ${IMGC[id] ? `src="${IMGC[id]}"` : ''} onclick="imgBig('${id}')"><b onclick="imgDel('${fid}','${id}')" title="拿掉">✕</b></span>`).join('')
-    + fs.map(([id, nm]) => `<span class="rqth"><span class="rqfile">📎 ${esc(nm || '资料')}</span><b onclick="imgDel('${fid}','${id}')" title="拿掉">✕</b></span>`).join('')
-    + (IMG_PEND[fid] || []).map(p => `<span class="rqth rqup">${p.img ? `<img class="rqimg" src="${p.url}" alt="上传中">` : `<span class="rqfile">📎 ${esc(p.name)}</span>`}<i></i><b onclick="imgDel('${fid}','${p.k}')" title="取消">✕</b></span>`).join('');
+  box.innerHTML = ids.map(id => `<span class="rqth"><img class="rqimg" data-img="${id}" alt="图片" ${IMGC[id] ? `src="${IMGC[id]}"` : ''} onclick="imgBig('${id}')"><b onclick="imgDel(${jq(fid)},'${id}')" title="拿掉">✕</b></span>`).join('')
+    + fs.map(([id, nm]) => `<span class="rqth"><span class="rqfile">📎 ${esc(nm || '资料')}</span><b onclick="imgDel(${jq(fid)},'${id}')" title="拿掉">✕</b></span>`).join('')
+    + (IMG_PEND[fid] || []).map(p => `<span class="rqth rqup">${p.img ? `<img class="rqimg" src="${p.url}" alt="上传中">` : `<span class="rqfile">📎 ${esc(p.name)}</span>`}<i></i><b onclick="imgDel(${jq(fid)},'${p.k}')" title="取消">✕</b></span>`).join('');
   rqSt(fid);
 }
 function imgDel(fid, id) {
@@ -1570,10 +1570,10 @@ function imgScan() {   // 每次画面重画后：给输入框补「📷 加图�
     const host = el.parentElement && el.parentElement.matches('.row2,.stk') ? el.parentElement : el;
     const w = document.createElement('div');
     w.className = 'rqpk'; w.id = 'rqpk_' + el.id;
-    const clip = navigator.clipboard && navigator.clipboard.read ? ` <label onclick="rqClip('${el.id}')">📋 粘贴截图</label>` : '';
+    const clip = navigator.clipboard && navigator.clipboard.read ? ` <label onclick="rqClip(${jq(el.id)})">📋 粘贴截图</label>` : '';
     const tip = IMG_TOUCH ? '截图后点「📋 粘贴截图」，或在框里长按→粘贴' : '可以直接 Ctrl+V 粘贴截图，或把图片・文件拖进框';
-    w.innerHTML = `<label>📷 加图片・截图<input type="file" accept="image/*" multiple onchange="imgUp(this,'${el.id}')"></label>${clip} <label>📎 传资料<input type="file" accept="${FILE_ACCEPT}" multiple onchange="fileUp(this,'${el.id}')"></label>`
-      + `<div class="rqtip">${tip}</div><span id="rqst_${el.id}"></span><div class="rqths" id="rqth_${el.id}"></div>`;
+    w.innerHTML = `<label>📷 加图片・截图<input type="file" accept="image/*" multiple onchange="imgUp(this,${jq(el.id)})"></label>${clip} <label>📎 传资料<input type="file" accept="${FILE_ACCEPT}" multiple onchange="fileUp(this,${jq(el.id)})"></label>`
+      + `<div class="rqtip">${tip}</div><span id="rqst_${esc(el.id)}"></span><div class="rqths" id="rqth_${esc(el.id)}"></div>`;
     host.insertAdjacentElement('afterend', w);
     el.addEventListener('input', () => imgThumbs(el.id));
     imgThumbs(el.id);
