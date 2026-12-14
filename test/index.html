@@ -2260,8 +2260,8 @@ function renderSales() {
   if (svTab === 'tc') tbmScroll();
 }
 
-// ===== 12/14 股东：「加一个只能股东密码能确认的融资按键」→ 各公司银行借款剩余；公司只写简称，博大两笔分开 =====
-// 电脑 融资还款\每月融资.py 每月写后台「融资」表；what=rz 只给股东密码（金额不进公开仓库）。k=m 月份和表头、b 五家、d 博大每笔、n 说明
+// ===== 12/14 股东：「加一个只能股东密码能确认的融资按键」→ 各公司银行借款剩余；公司只写代号（和会计 APP 一样），「程」两笔分开 =====
+// 电脑 融资还款\每月融资.py 每月写后台「融资」表；what=rz 只给股东密码（金额不进公开仓库）。k=m 月份和表头、b 五家、d「程」每笔、n 说明
 let RZ = null, RZerr = '', RZing = false;
 const rzOk = () => !!(D && D.owner) && !SV.sk && !SV_YY && !SV_AC;
 function rzLoad(force) {
@@ -2286,7 +2286,7 @@ function svTabRz() {
   const sum = a => [0, 1, 2].map(i => a.reduce((q, r) => q + r.v[i], 0)), tr = (nm, v, c) => `<tr${c ? ` class="${c}"` : ''}><td>${nm}</td>${v.map(x => `<td>${n(x)}</td>`).join('')}</tr>`;
   const tbl = (th, a, f) => `<table class="rzt"><tr><th>${th}</th>${M.h.map(x => `<th>${esc(x)}</th>`).join('')}</tr>${a.map(r => { const i = r.k + (r.n || r.c), o = rzOpen.has(i); return r.l && r.l.length ? tr(`${f(r)} <i>${o ? '▲' : '▼'}</i>`, r.v, 'rzb').replace('<tr ', `<tr onclick="rzTog(${jq(i)})" `) + (o ? rzDet(r) : '') : tr(f(r), r.v); }).join('')}${tr('合计', sum(a), 'on')}</table>`;
   return `<div class="svcard"><div class="svct">🏦 银行借款 还剩 ${svOku(sum(B)[2])}<small>${M.y} 年 ${M.m} 月末，${B.length} 家合计，日元。点公司看每家银行</small></div>${tbl('公司', B, r => esc(r.c))}</div>`
-    + `<div class="svcard"><div class="svct">🏦 博大 还剩 ${svOku(sum(X)[2])}<small>${X.length} 笔分开，不算进上面的合计</small></div>${tbl('博大', X, r => esc(r.n))}</div>`
+    + `<div class="svcard"><div class="svct">🏦 程 还剩 ${svOku(sum(X)[2])}<small>${X.length} 笔分开，不算进上面的合计</small></div>${tbl('程', X, r => esc(r.n))}</div>`
     + RZ.rows.filter(r => r.k === 'n').map(r => `<div class="svlyst">⚠ ${esc(r.t)}</div>`).join('');
 }
 
