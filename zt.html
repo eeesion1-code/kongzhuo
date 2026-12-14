@@ -17,11 +17,12 @@ header select,header button,.days button{font:inherit;border:1px solid var(--lin
 .days{display:flex;gap:6px;flex-wrap:wrap}.days button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.days button small{display:block;font-size:11px;color:inherit;opacity:.75}
 .sp{flex:1}
 .temp{background:var(--warn2);color:var(--warn);border-bottom:1px solid var(--line);padding:6px 14px;font-size:13.5px}
+.temp.soft{background:transparent;color:inherit;opacity:.7;font-size:12.5px}
 main{padding:10px 14px 30px}
 .sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:110px}.sum b{font-size:22px}.sum small{display:block;color:var(--sub);font-size:12px}
 .sum .bad b{color:var(--bad)}.sum .ok b{color:var(--plan)}
 .wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:12px;align-items:start}
-@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .ct{font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}.ct small{font-weight:400;color:var(--sub)}
 /* 时间轴 */
@@ -118,8 +119,9 @@ function render() {
   $('ttl').textContent = `📋 ${d.short || d.name} 预约总台站`;
   $('days').innerHTML = d.days.map((x, i) => `<button class="${i === DAY ? 'on' : ''}" onclick="DAY=${i};HL='';render()">${x.today ? '今天' : esc(x.label.replace(/（.*/, ''))}<small>${esc(x.label.replace(/^[^（]*/, ''))} ${x.stats.groups}组${x.stats.cannot ? ' ⚠' + x.stats.cannot : ''}</small></button>`).join('');
   $('at').textContent = `计算 ${d.at.slice(5)}`;
-  const tp = $('temp'); tp.style.display = d.temp ? '' : 'none';
+  const tp = $('temp'); tp.style.display = d.temp || d.note ? '' : 'none'; tp.className = 'temp' + (d.temp ? '' : ' soft');
   if (d.temp) tp.innerHTML = '⚠ <b>桌位设定是临时的，等店长确认</b>：' + esc(d.note || '') + '　「排不下」可能是临时设定的人数偏少。';
+  else if (d.note) tp.textContent = d.note;
   const st = day.stats;
   let h = `<div class="sum"><div><small>${esc(day.label)} 预约</small><b>${st.groups}</b> 组 <b>${st.people}</b> 人</div>`
     + `<div class="ok"><small>建议桌号</small><b>${st.plan}</b> 组</div><div><small>レストランボード 已排</small><b>${st.fixed}</b> 组</div>`
