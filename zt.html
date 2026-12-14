@@ -58,7 +58,7 @@ main{padding:10px 14px 30px}
 .lane.ok{box-shadow:0 0 0 2px var(--plan) inset;background-color:var(--plan2)}.lane.ng{box-shadow:0 0 0 2px var(--bad) inset;background-color:var(--bad2)}
 #tip{position:fixed;z-index:40;background:var(--ink);color:var(--card);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:700;pointer-events:none;display:none}#tip.on{display:block}#tip.bad{background:var(--bad);color:#fff}#toast button{font:inherit;margin-left:12px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:3px 10px;cursor:pointer}#toast.on button{pointer-events:auto}
 header .days{flex-wrap:nowrap;overflow-x:auto;max-width:100%;flex:1 1 320px;scrollbar-width:thin}header .days button{flex:none}header .sp{display:none}
-.dnote{background:var(--warn2);color:var(--warn);border-radius:10px;padding:7px 12px;margin-bottom:10px;cursor:pointer;font-size:14px}
+.rbn.oq{background:var(--warn2);color:var(--warn);font-weight:700;margin-bottom:8px}.dnote{background:var(--warn2);color:var(--warn);border-radius:10px;padding:7px 12px;margin-bottom:10px;cursor:pointer;font-size:14px}
 .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:7px}.rm{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;cursor:pointer;min-width:0;overflow-wrap:anywhere}.rm small{display:block;font-size:11.5px;color:var(--sub);line-height:1.35}.rm.fre{border-color:var(--plan);background:var(--plan2)}.rm.soon{border-color:var(--warn);background:var(--warn2)}.rm.use{border-color:var(--seat);background:var(--seat2)}.rm.hot{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}.rm em{font-style:normal;color:var(--bad);font-weight:700;font-size:12px}
 .yes{color:var(--plan);font-size:17px}.frm select{font:inherit;font-size:16px;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);display:block}.lst button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:3px 10px}
 .ct{flex-wrap:wrap}.row .nm{position:sticky;left:0;z-index:4;background:var(--card)}.urow .nm{background:var(--bg)}@media (max-width:600px){.row .nm{width:74px}.tlh{margin-left:74px}.tlin{min-width:640px}.sum{gap:6px}.sum div{min-width:0;padding:5px 9px;flex:1 1 auto}.sum b{font-size:18px}main{padding:8px 8px 30px}.bar{padding:8px 8px 0}}
@@ -157,6 +157,8 @@ const short = n => String(n).replace(/^(堀こたつ|テーブル)/, '');
 const nowMin = () => { const t = new Date(), m = t.getHours() * 60 + t.getMinutes(); return t.getHours() < 5 ? m + 1440 : m; };
 const hhmm = m => `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`;
 const KEYW = /アレルギ|誕生|記念|バースデ|お子|子供|子ども|ベビー|赤ちゃん|車椅子|車いす|苦手|食べられ|抜き|接待|ケーキ|プレート|花束|サプライズ|領収/g;
+// 12/14：店里常提前一两个小时先把台开好（收银台 ¥0、人还没到）→ 不写「已入座」
+const howT = r => r.how === 'seated' && r.pre ? '先开台' : HOW[r.how] || '';
 let VIEW = [], Q = '', ED = null;
 function hl(id) { HL = id; render(); openR(id); }
 const opsOf = day => ((D.ops || {})[day.date]) || {};
@@ -167,7 +169,7 @@ function viewRows(day) {
     const r = Object.assign({}, r0, { id: r0.rid || 'x' + i, mem: r0.mem || [] }), o = ops[r.rid]; have[r.id] = 1;
     if (o) {
       if (o.del) return;
-      r.memo2 = o.note || ''; r.sat = o.sat || ''; r.os = o.s || '';
+      r.memo2 = o.note || ''; r.sat = o.sat || ''; r.os = o.s || ''; if (o.s === 'in') r.pre = 0;
       if (r.walk) { r.st = o.st || r.st; r.en = o.en || r.en; r.ppl = o.ppl || r.ppl; r.name = o.name || r.name; }
       const mem = o.mem || [];
       r.lt = r0.lt || `${r0.st}-${r0.en}`;
@@ -220,7 +222,7 @@ function render() {
   let h = `<div class="sum"><div><small>${esc(day.label)} 预约</small><b>${rs.length}</b> 组 <b>${ppl(rs)}</b> 人</div>`
     + (walk.length ? `<div><small>散客・候位</small><b>${walk.length}</b> 组 <b>${ppl(walk)}</b> 人</div>` : '')
     + `<div class="ok"><small>建议桌号</small><b>${cnt('plan', 'combo')}</b> 组</div><div><small>已定桌</small><b>${cnt('fixed', 'manual')}</b> 组</div>`
-    + (day.today ? `<div><small>已入座／已离店</small><b>${cnt('seated')}</b>／<b>${cnt('done')}</b> 组</div><div class="${late ? 'bad' : ''}"><small>过点还没开台</small><b>${late}</b> 组</div>` : '')
+    + (day.today ? `<div><small>已入座／已离店</small><b>${VIEW.filter(r => r.how === 'seated' && !r.pre).length}</b>／<b>${cnt('done')}</b> 组</div>${VIEW.some(r => r.how === 'seated' && r.pre) ? `<div title="收银台开了台，但还没消费，客人多半还没到"><small>先开台（人没到）</small><b>${VIEW.filter(r => r.how === 'seated' && r.pre).length}</b> 组</div>` : ''}<div class="${late ? 'bad' : ''}"><small>过点还没开台</small><b>${late}</b> 组</div>` : '')
     + `<div class="${cannot ? 'bad' : ''}"><small>排不下</small><b>${cannot}</b> 组</div>` + (clash ? `<div class="bad"><small>撞桌</small><b>${clash}</b> 组</div>` : '')
     + `<div><small>取消</small><b>${(day.cancel || []).length}</b> 组</div>`
     + (day.usual ? `<div title="最近 ${day.usual.n} 次同星期几的中位数；没预约的＝收银台开台人数减预约人数，是估算"><small>平时星期${esc((/（(.)）/.exec(day.label) || [])[1] || '')}</small>预约 ${day.usual.g} 组 ${day.usual.p} 人<br>没预约来的约 ${day.usual.wp} 人</div>` : '')
@@ -241,7 +243,7 @@ function timeline(d, day) {
   const W = a1 - a0, X = m => (100 * (m - a0) / W), H = 100 * 60 / W, lane = {}; d.tables.forEach(t => lane[t.name] = []);
   occ.forEach(o => {
     if (!o.room || rows.some(r => r.rid && r.rid === o.rid && OFF(r))) return;
-    (o.rooms || [o.room]).forEach(m => lane[m] && lane[m].push({ cls: 'pe', a: o.a, b: o.b, t1: o.name ? o.name + ' 様' : '在用', t2: `${o.ppl}人 到${o.free}`, id: o.rid || '', tip: `收银台 ${o.pe} 号 ${o.open} 开台 ${o.ppl} 人，预计 ${o.free} 空出${o.rsv ? '（预约 ' + o.rsv + '）' : ''}${(o.rooms || []).length > 1 ? '；人比这间多，推算占了 ' + o.rooms.map(short).join('＋') : ''}` }));
+    (o.rooms || [o.room]).forEach(m => lane[m] && lane[m].push({ cls: 'pe', a: o.a, b: o.b, t1: o.name ? o.name + ' 様' : '在用', t2: o.pre ? `先开台 ${o.rsv || ''}` : `${o.q ? '⚠¥0 ' : ''}${o.ppl}人 到${o.free}`, id: o.rid || '', tip: `收银台 ${o.pe} 号 ${o.open} 开台 ${o.ppl} 人，预计 ${o.free} 空出${o.rsv ? '（预约 ' + o.rsv + '）' : ''}${o.pre ? '；先开的台，还没消费' : ''}${o.q ? '；⚠ ' + o.q : ''}${(o.rooms || []).length > 1 ? '；人比这间多，推算占了 ' + o.rooms.map(short).join('＋') : ''}` }));
   });
   blocks(day).forEach(k => k.mem.forEach(m => lane[m] && lane[m].push({ cls: 'off', a: k.a, b: k.b, t1: '🚧 停用', t2: k.note, id: '', x: 1, tip: '停用 ' + k.note })));
   rows.forEach(r => {
@@ -249,7 +251,7 @@ function timeline(d, day) {
     const a = tmin(r.st), b = tmin(r.en);
     r.mem.forEach(m => {
       if (!lane[m] || (r.how === 'seated' && lane[m].some(x => x.cls === 'pe'))) return;
-      lane[m].push({ cls: (r.how === 'past' ? 'seated' : r.how) + (r.clash ? ' clash' : ''), a, b, id: r.id, drag: !!r.rid && r.how !== 'past', t1: nm(r) || '（没有名字）', t2: `${r.over ? '⚠' : ''}${r.moved ? '🕘' : ''}${r.st} ${r.ppl}人${special(r).length ? ' ❗' : ''}`, tip: `${r.st}〜${r.en} ${nm(r)} ${r.ppl}名 ${HOW[r.how] || ''} ${r.clash || ''}` });
+      lane[m].push({ cls: (r.how === 'past' ? 'seated' : r.how) + (r.clash ? ' clash' : ''), a, b, id: r.id, drag: !!r.rid && r.how !== 'past', t1: nm(r) || '（没有名字）', t2: `${r.over ? '⚠' : ''}${r.moved ? '🕘' : ''}${r.st} ${r.ppl}人${special(r).length ? ' ❗' : ''}`, tip: `${r.st}〜${r.en} ${nm(r)} ${r.ppl}名 ${howT(r)} ${r.clash || ''}` });
     });
   });
   let h = `<div class="card"><div class="ct">🗓 包厢时间轴 <small>${esc(day.label)}　上下拖＝换桌　左右拖＝改时间　拉右边＝延长　点一下看客人　点空白加散客（手机・平板按住再拖）</small><button onclick="openX()">🚧 包厢停用</button></div><div class="tl"><div class="tlin" style="--h:${H}%"><div class="tlh">`;
@@ -290,7 +292,7 @@ function listHtml(day) {
   return `<div class="card"><div class="ct">📋 预约 <small>排不下、撞桌的在最上面；点一下看详细</small></div><div class="list">` + L.map(r => {
     const sug = r.how === 'cannot' ? '排不下' : r.mem.length ? r.mem.map(short).join('＋') : r.sug || '—', hs = histTxt(r), sp = special(r);
     return `<div class="it ${r.how}${r.big ? ' big' : ''}${r.clash ? ' clash' : ''}${r.id === HL ? ' hl' : ''}" onclick="hl('${r.id}')"><div class="t">${esc(r.st)}</div><div class="p">${r.ppl}<small>名</small></div>`
-      + `<div class="s"><span class="nm2">${esc(nm(r) || '（没有名字）')}</span>${esc(sug)}<small>${esc(HOW[r.how] || '')}${r.note ? (HOW[r.how] ? '・' : '') + esc(r.note) : ''}</small></div>`
+      + `<div class="s"><span class="nm2">${esc(nm(r) || '（没有名字）')}</span>${esc(sug)}<small>${esc((r.note || '').startsWith(howT(r)) ? '' : howT(r) + (r.note && HOW[r.how] ? '・' : ''))}${esc(r.note || '')}</small></div>`
       + `<div class="c">${lateTag(r)}${r.clash ? `<span class="tag tr">${esc(r.clash)}</span>` : ''}${r.moved ? `<span class="tag ty">🕘 ${esc(r.moved)}</span>` : ''}${r.over ? `<span class="tag tr">${esc(r.over)}</span>` : ''}${r.warn ? '<span class="tag ty">⏱ 可能超时</span>' : ''}${dup(r, day) ? '<span class="tag tr">可能重复预约</span>' : ''}${r.cf ? `<span class="tag ${/^已确认/.test(r.cf) ? 'tg' : 'ty'}">📞 ${esc(r.cf)}</span>` : ''}${sp.map(x => `<span class="tag ty">${esc(x)}</span>`).join('')}${hs ? `<span class="tag tg">${esc(hs)}</span>` : ''}${r.route ? `<span class="tag">${esc(r.route)}</span>` : ''}${r.memo2 ? `<span class="tag tg">📝 ${esc(r.memo2)}</span>` : ''}〜${esc(r.en)} ${esc(r.course === '-' ? '' : r.course || '')}</div></div>`;
   }).join('') + '</div></div>';
 }
@@ -314,7 +316,7 @@ function openR(id) {
   const r = VIEW.find(x => x.id === id); if (!r) return;
   ED = { id, rid: r.rid, day: D.days[DAY].date, mem: r.how === 'cannot' ? [] : r.mem.slice(), st: r.st, en: r.en, ppl: r.ppl };
   const row = (k, v) => v ? `<tr><th>${k}</th><td>${esc(v).replace(/\n/g, '<br>')}</td></tr>` : '', sp = special(r);
-  modal(`<h2>${esc(nm(r) || '（没有名字）')} <small>${esc(r.kanji && r.kanji !== r.name ? r.kanji : '')}</small></h2><div class="big1">${esc(r.st)}〜${esc(r.en)}　<b>${r.ppl}</b> 人　${esc(HOW[r.how] || '')}${r.sat ? '（' + esc(r.sat) + '）' : ''}</div>`
+  modal(`<h2>${esc(nm(r) || '（没有名字）')} <small>${esc(r.kanji && r.kanji !== r.name ? r.kanji : '')}</small></h2><div class="big1">${esc(r.st)}〜${esc(r.en)}　<b>${r.ppl}</b> 人　${esc(howT(r))}${r.sat ? '（' + esc(r.sat) + '）' : ''}</div>`
     + (r.clash ? `<p class="e">⚠ ${esc(r.clash)}</p>` : '') + (r.moved ? `<p class="w">🕘 在这里改过时间，${esc(r.moved)}</p>` : '') + (r.warn ? `<p class="w">⏱ ${esc(r.warn)}，后面接的客人要小心</p>` : '') + (sp.length ? `<p class="w">❗ ${esc(sp.join('・'))}</p>` : '')
     + (dup(r, D.days[DAY]) ? '<p class="e">⚠ 同一个电话同一天有别的预约，可能重复，请打电话确认</p>' : '')
     + '<table class="inf">' + row('课程', r.walk ? '' : !r.course || r.course === '-' ? '没写（席のみ）' : r.course) + row('每人', r.price ? '¥' + r.price.toLocaleString() : '') + row('クーポン', (r.cp || []).join('・')) + row('客人要求', r.req) + row('台账备注', r.memo) + row('标签', (r.tags || []).join('・'))
@@ -582,12 +584,12 @@ function openT() {
 function roomsNow(day) {
   if (!day.today) return '';
   const n = nowMin();
-  return `<div class="card" style="margin-bottom:10px"><div class="ct">🏠 现在各包厢 <small>${day.pe_at ? '收银台 ' + esc(day.pe_at) + ' 的数据＋店员标的到店' : '收银台还没有最新数据，只看店员标的到店'}</small></div><div class="rooms">` + D.tables.map((t, i) => {
+  return `<div class="card" style="margin-bottom:10px"><div class="ct">🏠 现在各包厢 <small>${day.pe_at ? '收银台 ' + esc(day.pe_at) + ' 的数据＋店员标的到店' : '收银台还没有最新数据，只看店员标的到店'}</small></div>${(day.occ || []).filter(o => o.q).map(o => `<div class="rbn oq">⚠ ${esc(o.q)}。请看一眼，没人就在收银台关台，桌子就能放出来</div>`).join('')}<div class="rooms">` + D.tables.map((t, i) => {
     const o = occAt(t.name, n, n + 1), s = VIEW.find(r => r.how === 'seated' && r.mem.includes(t.name) && tmin(r.en) + 60 > n), nx = VIEW.filter(r => ['plan', 'combo', 'fixed', 'manual'].includes(r.how) && r.mem.includes(t.name) && tmin(r.en) > n).sort((x, y) => tmin(x.st) - tmin(y.st))[0];
     const end = o ? o.b : s ? tmin(s.en) : 0, use = !!(o || s), hot = use && nx && tmin(nx.st) < end + 5, soon = !use && nx && tmin(nx.st) - n <= 30;
-    const bk = blkAt(t.name, n, n + 1), left = o && o.fh ? o.b - n : null;
+    const bk = blkAt(t.name, n, n + 1), left = o && o.fh && !o.pre ? o.b - n : null;
     if (bk && !use) return `<div class="rm off" onclick="openX(${i})"><b>${esc(short(t.name))}</b><small>🚧 停用到 ${bk.b >= 1739 ? '打烊' : hhmm(bk.b)}<br>${esc(bk.note)}</small></div>`;
-    return `<div class="rm ${use ? 'use' : soon ? 'soon' : 'fre'}${hot ? ' hot' : ''}" onclick="${s ? `hl('${s.id}')` : nx ? `hl('${nx.id}')` : `openW(D.tables[${i}].name)`}"><b>${esc(short(t.name))}</b><small>${use ? `${esc(s ? nm(s) : o.name ? o.name + ' 様' : '在用')} ${s ? s.ppl : o.ppl}人<br>${o && !o.fh ? '估' : '约'} ${hhmm(end)} 空${o && !o.fh ? '（单点）' : ''}` : '空'}</small><small>${nx ? `下一组 ${esc(nx.st)} ${esc(nx.name || '')} ${nx.ppl}人` : '后面没有预约'}</small>${left != null && left <= 30 ? `<em>⏰ 放题${left > 0 ? '剩 ' + left + ' 分' : '时间到了'}</em> ` : ''}${hot ? '<em>⚠ 可能接不上</em>' : ''}</div>`;
+    return `<div class="rm ${use ? 'use' : soon ? 'soon' : 'fre'}${hot ? ' hot' : ''}" onclick="${s ? `hl('${s.id}')` : nx ? `hl('${nx.id}')` : `openW(D.tables[${i}].name)`}"><b>${esc(short(t.name))}</b><small>${use ? `${esc(s ? nm(s) : o.name ? o.name + ' 様' : '在用')} ${s ? s.ppl : o.ppl}人<br>${o && o.pre ? `先开台，等 ${esc((o.rsv || '').split(' ')[0])} 的客人` : `${o && !o.fh ? '估' : '约'} ${hhmm(end)} 空${o && !o.fh ? '（单点）' : ''}`}` : '空'}</small><small>${nx ? `下一组 ${esc(nx.st)} ${esc(nx.name || '')} ${nx.ppl}人` : '后面没有预约'}</small>${left != null && left <= 30 ? `<em>⏰ 放题${left > 0 ? '剩 ' + left + ' 分' : '时间到了'}</em> ` : ''}${hot ? '<em>⚠ 可能接不上</em>' : ''}${o && o.q ? '<em>⚠ 一直没消费</em>' : ''}</div>`;
   }).join('') + '</div></div>';
 }
 const NOTE = 'rdaynote1';
@@ -623,7 +625,7 @@ function callWhy(r, day) {
   if (r.reg) { const n = Math.round((Date.parse(day.date) - Date.parse(r.reg)) / 864e5); if (n >= 21) w.push(n + ' 天前订的'); }
   return w;
 }
-const callList = (day, V) => V.filter(r => !r.walk && r.rid && !OFF(r) && !['seated', 'past'].includes(r.how)).map(r => [r, callWhy(r, day)]).filter(x => x[1].length);
+const callList = (day, V) => V.filter(r => !r.walk && r.rid && !OFF(r) && (r.pre || !['seated', 'past'].includes(r.how))).map(r => [r, callWhy(r, day)]).filter(x => x[1].length);
 function openK() {
   const S = D.days.slice(0, 8).map((d, i) => [d, i, callList(d, viewRows(d)).filter(x => i < 3 || x[0].ppl >= 20)]).filter(x => x[2].length), top = $('dlg').firstChild ? $('dlg').firstChild.scrollTop : 0, was = openK.on && $('dlg').style.display !== 'none'; HL = '';
   modal('<h2>📞 确认电话</h2><p class="msg">今天起 3 天：大团、取消过、3 周以前就订的、台账写要連絡／仮予約、可能重复的；再加 7 天内 20 人以上的。电话号码请在レストランボード 查（这里只有末 4 位）。再点一次＝取消标记。</p>' + (S.length ? S.map(([d, i, L]) => `<h3>${d.today ? '今天 ' : ''}${esc(d.label)} <small>${L.filter(x => /^已确认/.test(x[0].cf)).length}／${L.length} 已确认</small></h3>` + L.map(([r, w]) => `<div class="callr"><div><b>${esc(r.st)} ${esc(nm(r) || '（没有名字）')}</b> ${r.ppl}人 ${r.tel4 ? '<small class="msg">末4位 ' + esc(r.tel4) + '</small>' : ''}<br><small class="msg">${w.map(esc).join('・')}</small></div><button class="${/^已确认/.test(r.cf) ? 'on' : ''}" onclick="callT('${d.date}','${r.rid}','已确认')">✅ 已确认</button><button class="${/^没接/.test(r.cf) ? 'on2' : ''}" onclick="callT('${d.date}','${r.rid}','没接')">📵 没接</button>${r.cf ? `<small class="msg">${esc(r.cf)}</small>` : ''}</div>`).join('')).join('') : '<p class="yes">✅ 没有要打的</p>'));
