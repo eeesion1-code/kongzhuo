@@ -82,7 +82,7 @@ header .days{flex-wrap:nowrap;overflow-x:auto;max-width:100%;flex:1 1 320px;scro
 .callr{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0;align-items:center}.callr>div{flex:1 1 220px;min-width:0}.callr button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 11px}.callr button.on{background:var(--plan);border-color:var(--plan);color:#fff}.callr button.on2{background:var(--warn);border-color:var(--warn);color:#fff}
 .pick{display:grid;gap:8px;margin-top:10px}.pick button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px}.pick small{display:block;color:var(--sub)}
 #prt{display:none}@media print{.ptag{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.ptag>div{height:88mm;border:1.5px solid #333;border-radius:4mm;break-inside:avoid;text-align:center;display:flex;flex-direction:column;justify-content:center;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;overflow:hidden;padding:3mm}.ptag i{font-style:normal;font-size:16pt;letter-spacing:.3em}.ptag strong{font-size:32pt;line-height:1.35;overflow-wrap:anywhere}.ptag u{text-decoration:none;font-size:17pt}.pbd{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;text-align:center}.pbd h1{font-size:30pt;margin:4mm 0}#prt .pbd td{font-size:19pt;border:0;border-bottom:1px solid #999;padding:3mm;text-align:center}body>*{display:none!important}#prt{display:block!important;color:#000;background:#fff}#prt h2{font-size:16px}#prt table{width:100%;border-collapse:collapse;font-size:11px}#prt th,#prt td{border:1px solid #888;padding:3px 5px;text-align:left}@page{size:A4 landscape;margin:10mm}}
-.gback{display:inline-block;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 12px;white-space:nowrap}body.gg #hd [title="换密码"],body.ro .bar [onclick="openW()"],body.ro .dbox .acts{display:none}body.ro .blk{cursor:pointer}
+.gback{display:inline-block;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 12px;white-space:nowrap}body.gg #hd [title="换密码"],body.ro .bar [onclick="openW()"],body.ro .dbox .acts,body.ro .ct [onclick="openX()"],body.ro .callr button,body.ro #fo button,body.ro .wq button{display:none}body.ro .blk{cursor:pointer}
 </style>
 </head>
 <body>
@@ -545,6 +545,7 @@ const blkAt = (t, a, b, day) => blocks(day || D.days[DAY]).find(k => k.mem.inclu
 const cfId = r => 'rcf' + String(r.rid || '').slice(1);
 const dup = (r, day) => (r.also || []).some(a => a.d === day.date);
 function openX(ti) {
+  if (RO) return;
   const day = D.days[DAY], L = blocks(day);
   ED = { id: '', mem: ti != null ? [D.tables[ti].name] : [], st: '5:00', en: '4:59', ppl: 0, day: day.date };
   modal(`<h2>🚧 包厢停用 <small>${esc(day.label)}</small></h2><p class="msg">空调坏了、要留给临时客人、包场等。停用的时段，自动排位、查空位都不会用这间。只在这个APP有效，网上预约要停请在レストランボード 也设。</p>`
@@ -572,7 +573,7 @@ function openK() {
   modal('<h2>📞 确认电话</h2><p class="msg">今天起 3 天：大团、取消过、3 周以前就订的、台账写要連絡／仮予約、可能重复的；再加 7 天内 20 人以上的。电话号码请在レストランボード 查（这里只有末 4 位）。再点一次＝取消标记。</p>' + (S.length ? S.map(([d, i, L]) => `<h3>${d.today ? '今天 ' : ''}${esc(d.label)} <small>${L.filter(x => /^已确认/.test(x[0].cf)).length}／${L.length} 已确认</small></h3>` + L.map(([r, w]) => `<div class="callr"><div><b>${esc(r.st)} ${esc(nm(r) || '（没有名字）')}</b> ${r.ppl}人 ${r.tel4 ? '<small class="msg">末4位 ' + esc(r.tel4) + '</small>' : ''}<br><small class="msg">${w.map(esc).join('・')}</small></div><button class="${/^已确认/.test(r.cf) ? 'on' : ''}" onclick="callT('${d.date}','${r.rid}','已确认')">✅ 已确认</button><button class="${/^没接/.test(r.cf) ? 'on2' : ''}" onclick="callT('${d.date}','${r.rid}','没接')">📵 没接</button>${r.cf ? `<small class="msg">${esc(r.cf)}</small>` : ''}</div>`).join('')).join('') : '<p class="yes">✅ 没有要打的</p>'));
   if (was) $('dlg').firstChild.scrollTop = top; openK.on = 1;
 }
-function callT(day, rid, v) { const k = cfId({ rid }), o = ((D.ops || {})[day] || {})[k], t = new Date(), on = o && String(o.note || '').startsWith(v), p = put(day, [[k, { note: on ? '' : `${v} ${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}` }]], on ? '已取消标记' : '已记下', 1); openK(); p.then(ok => { if (!ok && $('dlg').style.display !== 'none') openK(); }); }
+function callT(day, rid, v) { if (RO) return; const k = cfId({ rid }), o = ((D.ops || {})[day] || {})[k], t = new Date(), on = o && String(o.note || '').startsWith(v), p = put(day, [[k, { note: on ? '' : `${v} ${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}` }]], on ? '已取消标记' : '已记下', 1); openK(); p.then(ok => { if (!ok && $('dlg').style.display !== 'none') openK(); }); }
 // 现在来几个人，最早几点有位（照在用的桌几点空、后面的预约算）
 function quote(ppl, me, len) { const n = nowMin(); len = len || D.stay || 120; for (let s = n; s <= n + 240; s = s === n ? Math.ceil((n + 1) / 5) * 5 : s + 5) { const f = fits(ppl, s, s + len, me); if (f.length) return { s, w: s - n, mem: f[0].mem, soft: s > n && f[0].mem.some(t => { const o = occAt(t, n, n + 1, me); return o && !o.fh; }) }; } return null; }
 const SOFT = '，单点的桌，可能差半小时以上';
@@ -610,7 +611,7 @@ function refit(ppl, a, b, day, V) {
 }
 const mvTxt = mv => mv.map(([r, m]) => `${nm(r) || '（没有名字）'} ${r.ppl}人 ${memTxt(r.mem)}→${memTxt(m)}`);
 let RF = null;
-function useRF() { const x = RF; if (!x) return; closeD(); put(x.day, x.mv.map(([r, m]) => [r.rid, { mem: m }]), '已经挪好，接着填新客人', 1).then(ok => { if (ok) useF(x.s, x.len, x.p, x.mem.map(m => D.tables.findIndex(t => t.name === m)).join('.')); }); }
+function useRF() { const x = RF; if (!x || RO) return; closeD(); put(x.day, x.mv.map(([r, m]) => [r.rid, { mem: m }]), '已经挪好，接着填新客人', 1).then(ok => { if (ok) useF(x.s, x.len, x.p, x.mem.map(m => D.tables.findIndex(t => t.name === m)).join('.')); }); }
 function seatW(id, ix) { hl(id); if (ix && ED) { ED.mem = ix.split('.').map(i => D.tables[+i].name); chips(); } }
 // 哪天有位：一张日历看到最后一天
 function openCal(p) {
