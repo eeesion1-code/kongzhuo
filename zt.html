@@ -53,6 +53,10 @@ main{padding:10px 14px 30px}
 .keybox button{font:inherit;font-size:18px;padding:10px 30px;border-radius:12px;border:0;background:var(--ink);color:var(--card)}
 .msg{color:var(--sub)}.msg.e{color:var(--bad)}.empty{padding:40px;text-align:center;color:var(--sub)}
 .foot{color:var(--sub);font-size:12px;margin-top:12px}
+.blk.dg{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.blk.lift{z-index:9;opacity:.88;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:grabbing}.dragging,.dragging *{cursor:grabbing!important;user-select:none!important}.dragging .blk{pointer-events:none}
+.hd2{position:absolute;right:0;top:0;bottom:0;width:11px;cursor:ew-resize;border-right:3px solid currentColor;opacity:.3;border-radius:0 5px 5px 0}.hd2:hover{opacity:.8}.blk.un{background:var(--bad2);border-color:var(--bad)}.urow{background:var(--bg)}.urow .lane .msg{font-size:12px;line-height:40px}
+.lane.ok{box-shadow:0 0 0 2px var(--plan) inset;background-color:var(--plan2)}.lane.ng{box-shadow:0 0 0 2px var(--bad) inset;background-color:var(--bad2)}
+#tip{position:fixed;z-index:40;background:var(--ink);color:var(--card);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:700;pointer-events:none;display:none}#tip.on{display:block}#tip.bad{background:var(--bad);color:#fff}#toast button{font:inherit;margin-left:12px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:3px 10px;cursor:pointer}#toast.on button{pointer-events:auto}
 /* 12/14 名字・客人名片・改桌・散客・简报・打印 */
 .bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px 0}.bar input{flex:1;min-width:180px;max-width:340px}.bar input,.bar button,.dbox input,.dbox .acts button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 12px}.bar button,.dbox button{cursor:pointer}
 .bar .pri,.dbox .acts .pri{background:var(--ink);color:var(--card);border-color:var(--ink)}.bdg{background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;margin-left:4px}
@@ -73,7 +77,7 @@ main{padding:10px 14px 30px}
 <header id="hd" style="display:none"><h1 id="ttl">预约总台站</h1><select id="sel" style="display:none" onchange="pick(this.value)"></select><div class="days" id="days"></div><span class="sp"></span><span class="at" id="at"></span><button onclick="load(1)">🔄</button><button onclick="logout()" title="换密码">🔑</button></header>
 <div class="temp" id="temp" style="display:none"></div>
 <div class="bar" id="bar" style="display:none"><input id="q" type="search" placeholder="🔍 查名字・电话末4位・课程" oninput="Q=this.value;render()"><button class="pri" onclick="openW()">➕ 散客・候位</button><button id="chg" onclick="openC()">🔔 变化</button><button onclick="openB()">📋 开店前简报</button><button onclick="printDay()">🖨 打印</button></div>
-<div id="dlg" style="display:none" onclick="closeD()"></div><div id="toast"></div><div id="prt"></div>
+<div id="dlg" style="display:none" onclick="closeD()"></div><div id="toast"></div><div id="tip"></div><div id="prt"></div>
 <main id="main"><div class="empty">读取中…</div></main>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
@@ -101,7 +105,7 @@ function pick(v) { ST = v; LS.set('ztst', v); D = null; DAY = 0; load(1); }
 
 function load(force) {
   if (!K) { showKey(''); return; }
-  if (busy) return; busy = true;
+  if (busy || DRAG || WAIT) return; busy = true;
   if (force) $('at').textContent = '读取中…';
   api(ST ? '&st=' + encodeURIComponent(ST) : '').then(d => {
     if (d && d.error === 'key') { K = ''; try { localStorage.removeItem('ztk'); } catch (e) {} showKey(d.locked ? '这台设备暂时被锁住（输错太多次），请 1 小时后再试' : '密码不对'); return; }
@@ -115,6 +119,7 @@ function load(force) {
     }
     if (d && d.error === 'nodata') { $('hd').style.display = ''; $('main').innerHTML = '<div class="empty">这家店还没有数据（电脑每 5 分钟传一次）</div>'; return; }
     if (!d || !d.days) throw new Error((d && d.error) || '读不到');
+    if (DRAG || WAIT) return;   // 正在拖或正在存：不要用旧数据盖掉
     D = d; OWN = !!d.owner; if (OWN && !STORES.length) api('').then(x => { if (x && x.stores) { STORES = x.stores; renderSel(); } }).catch(() => {});
     if (DAY >= D.days.length) DAY = 0;
     render();
@@ -145,6 +150,8 @@ function viewRows(day) {
       r.memo2 = o.note || ''; r.sat = o.sat || ''; r.os = o.s || '';
       if (r.walk) { r.st = o.st || r.st; r.en = o.en || r.en; r.ppl = o.ppl || r.ppl; r.name = o.name || r.name; }
       const mem = o.mem || [];
+      r.lt = r0.lt || `${r0.st}-${r0.en}`;
+      if (!r.walk) { const use = o.st && o.en && o.base === r.lt, l = r.lt.split('-'); r.st = use ? o.st : l[0]; r.en = use ? o.en : l[1]; r.moved = use && `${r.st}-${r.en}` !== r.lt ? `台账是 ${l.join('〜')}` : ''; }
       if (o.s === 'out' || o.s === 'no') { r.how = o.s === 'out' ? 'done' : 'noshow'; r.mem = mem; r.sug = mem.join('+'); }
       else if (mem.length) {
         if (r.how !== 'seated' || r.mem.join() !== mem.join()) r.how = o.s === 'in' ? 'seated' : 'manual';
@@ -161,6 +168,10 @@ function viewRows(day) {
   });
   const act = out.filter(r => !OFF(r) && r.how !== 'past' && r.how !== 'cannot' && r.mem.length);
   act.forEach(r => { const a = tmin(r.st), b = tmin(r.en), c = act.find(x => x !== r && x.mem.some(m => r.mem.includes(m)) && tmin(x.st) < b && a < tmin(x.en)); r.clash = c ? `和 ${c.st} ${c.name || ''} ${c.ppl}人 撞桌` : ''; });
+  out.forEach(r => {   // 店员定的桌坐不下：提醒（拼桌有专门人数的按拼桌算）
+    if (!['manual', 'seated'].includes(r.how) || !r.mem.length) return; const k = r.mem.slice().sort().join(), cb = (D.combos || []).find(x => x.mem.slice().sort().join() === k), cap = cb ? cb.cap : D.tables.filter(t => r.mem.includes(t.name)).reduce((q, t) => q + t.cap, 0);
+    r.over = cap < r.ppl ? `${r.ppl}人坐不下，最多 ${cap} 人` : ''; if (r.over && /^人比桌多/.test(r.note || '')) r.note = '';
+  });
   const n = nowMin();
   out.forEach(r => { r.late = day.today && !r.walk && day.pe_at && ['plan', 'combo', 'fixed', 'manual', 'past', 'cannot'].includes(r.how) ? n - tmin(r.st) : 0; if (r.late > 90) r.late = 0; });
   return out.sort((x, y) => tmin(x.st) - tmin(y.st) || y.ppl - x.ppl);
@@ -190,7 +201,7 @@ function render() {
     + `<div><small>取消</small><b>${(day.cancel || []).length}</b> 组</div>`
     + `<div><small>数据</small>${esc(day.src)}${day.today && day.pe_at ? `<br>收银台 ${esc(day.pe_at)}（在用 ${day.pe_n} 桌）` : day.today ? '<br>收银台：没有最新数据' : ''}</div></div>`;
   h += '<div class="wrap"><div>' + timeline(d, day) + arrive(day) + freeHtml(day) + '</div>' + listHtml(day) + '</div>';
-  h += `<div class="foot">这里改的桌号、到店、散客只存在这个APP，<b>不会改レストランボード</b>；定好的桌号请在レストランボード 也输入。排法：大团先排 → 坐得下的最小的桌 → 优先接在同一张桌前一组后面 → 两组之间留 ${d.gap} 分钟收拾 → 单桌不够才拼桌；店员定的桌优先。`
+  h += `<div class="foot">这里改的桌号、时间、到店、散客只存在这个APP，<b>不会改レストランボード</b>；改好的桌号、时间请在レストランボード 也输入。排法：大团先排 → 坐得下的最小的桌 → 优先接在同一张桌前一组后面 → 两组之间留 ${d.gap} 分钟收拾 → 单桌不够才拼桌；店员定的桌优先。`
     + `「来过几次」按电话认人${d.hist_from ? '，从 ' + ymd(d.hist_from) + ' 的预约开始算' : ''}。「来店済み」状态店员常提前按，不拿来判断到店。电脑每 5 分钟重算，这页每分钟自动刷新。</div>`;
   $('main').innerHTML = h;
 }
@@ -204,20 +215,24 @@ function timeline(d, day) {
     lane[o.room].push({ cls: 'pe', a: o.a, b: o.b, t1: o.name ? o.name + ' 様' : '在用', t2: `${o.ppl}人 到${o.free}`, id: o.rid || '', tip: `收银台 ${o.pe} 号 ${o.open} 开台 ${o.ppl} 人，预计 ${o.free} 空出${o.rsv ? '（预约 ' + o.rsv + '）' : ''}` });
   });
   rows.forEach(r => {
-    if (r.how === 'cannot' || OFF(r)) return;
+    if (OFF(r) || r.how === 'cannot' || !r.mem.length) return;
     const a = tmin(r.st), b = tmin(r.en);
     r.mem.forEach(m => {
       if (!lane[m] || (r.how === 'seated' && lane[m].some(x => x.cls === 'pe'))) return;
-      lane[m].push({ cls: (r.how === 'past' ? 'seated' : r.how) + (r.clash ? ' clash' : ''), a, b, id: r.id, t1: nm(r) || '（没有名字）', t2: `${r.st} ${r.ppl}人${special(r).length ? ' ❗' : ''}`, tip: `${r.st}〜${r.en} ${nm(r)} ${r.ppl}名 ${HOW[r.how] || ''} ${r.clash || ''}` });
+      lane[m].push({ cls: (r.how === 'past' ? 'seated' : r.how) + (r.clash ? ' clash' : ''), a, b, id: r.id, drag: !!r.rid && r.how !== 'past', t1: nm(r) || '（没有名字）', t2: `${r.over ? '⚠' : ''}${r.moved ? '🕘' : ''}${r.st} ${r.ppl}人${special(r).length ? ' ❗' : ''}`, tip: `${r.st}〜${r.en} ${nm(r)} ${r.ppl}名 ${HOW[r.how] || ''} ${r.clash || ''}` });
     });
   });
-  let h = `<div class="card"><div class="ct">🗓 包厢时间轴 <small>${esc(day.label)}　点色块看客人、改桌；点空白处加散客</small></div><div class="tl"><div class="tlin" style="--h:${H}%"><div class="tlh">`;
+  let h = `<div class="card"><div class="ct">🗓 包厢时间轴 <small>${esc(day.label)}　上下拖＝换桌　左右拖＝改时间　拉右边＝延长　点一下看客人　点空白加散客（手机・平板按住再拖）</small></div><div class="tl"><div class="tlin" style="--h:${H}%"><div class="tlh">`;
   for (let m = a0; m <= a1; m += 60) h += `<span style="left:${X(m)}%">${(m / 60) % 24}:00</span>`;
   h += '</div>';
-  const n = nowMin();
+  const n = nowMin(), blk = (x, m) => { const l = Math.max(0, X(x.a)), w = Math.max(1.5, Math.min(100, X(x.b)) - l); return `<div class="blk ${x.cls}${x.id && x.id === HL ? ' hl' : ''}${x.drag ? ' dg' : ''}"${x.drag ? ` data-r="${x.id}" data-m="${esc(m)}"` : ''} style="left:${l}%;width:${w}%${x.top != null ? `;top:${x.top}px;bottom:auto;height:34px` : ''}" title="${esc(x.tip)}" onclick="event.stopPropagation();${x.id ? `hl('${x.id}')` : ''}"><b>${esc(x.t1)}</b><br>${esc(x.t2)}${x.drag && m ? '<i class="hd2"></i>' : ''}</div>`; };
+  // 最上面一行：还没排到桌的，拖到下面的包厢就排上
+  const un = rows.filter(r => !OFF(r) && (r.how === 'cannot' || r.how === 'wait' || (!r.mem.length && r.how !== 'past'))), lv = [];
+  const ub = un.map(r => { const a = tmin(r.st), b = tmin(r.en); let k = lv.findIndex(e => e <= a); if (k < 0) k = lv.length; lv[k] = b; return blk({ cls: 'un', a, b, id: r.id, drag: !!r.rid, top: 4 + k * 38, t1: nm(r) || '（没有名字）', t2: `${r.st} ${r.ppl}人`, tip: `${r.st}〜${r.en} ${nm(r)} ${r.ppl}名 还没排到桌` }, ''); }).join('');
+  h += `<div class="row urow" style="height:${Math.max(1, lv.length) * 38 + 6}px"><div class="nm">未排桌<small>${un.length} 组</small></div><div class="lane" data-t="" data-w="${W}">${ub || '<span class="msg">都排好了</span>'}</div></div>`;
   d.tables.forEach((t, ti) => {
-    h += `<div class="row"><div class="nm">${esc(short(t.name))}<small>${esc(t.kind || '')} ${t.cap}人</small></div><div class="lane" onclick="laneAdd(event,this,${ti},${a0},${W})">`;
-    lane[t.name].forEach(x => { const l = Math.max(0, X(x.a)), w = Math.max(1.5, Math.min(100, X(x.b)) - l); h += `<div class="blk ${x.cls}${x.id && x.id === HL ? ' hl' : ''}" style="left:${l}%;width:${w}%" title="${esc(x.tip)}" onclick="event.stopPropagation();${x.id ? `hl('${x.id}')` : ''}"><b>${esc(x.t1)}</b><br>${esc(x.t2)}</div>`; });
+    h += `<div class="row"><div class="nm">${esc(short(t.name))}<small>${esc(t.kind || '')} ${t.cap}人</small></div><div class="lane" data-t="${esc(t.name)}" data-w="${W}" onclick="laneAdd(event,this,${ti},${a0},${W})">`;
+    lane[t.name].forEach(x => { h += blk(x, t.name); });
     if (day.today && n > a0 && n < a1) h += `<div class="now" style="left:${X(n)}%"></div>`;
     h += '</div></div>';
   });
@@ -246,13 +261,13 @@ function listHtml(day) {
     const sug = r.how === 'cannot' ? '排不下' : r.mem.length ? r.mem.map(short).join('＋') : r.sug || '—', hs = histTxt(r), sp = special(r);
     return `<div class="it ${r.how}${r.big ? ' big' : ''}${r.clash ? ' clash' : ''}${r.id === HL ? ' hl' : ''}" onclick="hl('${r.id}')"><div class="t">${esc(r.st)}</div><div class="p">${r.ppl}<small>名</small></div>`
       + `<div class="s"><span class="nm2">${esc(nm(r) || '（没有名字）')}</span>${esc(sug)}<small>${esc(HOW[r.how] || '')}${r.note ? (HOW[r.how] ? '・' : '') + esc(r.note) : ''}</small></div>`
-      + `<div class="c">${lateTag(r)}${r.clash ? `<span class="tag tr">${esc(r.clash)}</span>` : ''}${r.warn ? '<span class="tag ty">⏱ 可能超时</span>' : ''}${sp.map(x => `<span class="tag ty">${esc(x)}</span>`).join('')}${hs ? `<span class="tag tg">${esc(hs)}</span>` : ''}${r.route ? `<span class="tag">${esc(r.route)}</span>` : ''}${r.memo2 ? `<span class="tag tg">📝 ${esc(r.memo2)}</span>` : ''}〜${esc(r.en)} ${esc(r.course === '-' ? '' : r.course || '')}</div></div>`;
+      + `<div class="c">${lateTag(r)}${r.clash ? `<span class="tag tr">${esc(r.clash)}</span>` : ''}${r.moved ? `<span class="tag ty">🕘 ${esc(r.moved)}</span>` : ''}${r.over ? `<span class="tag tr">${esc(r.over)}</span>` : ''}${r.warn ? '<span class="tag ty">⏱ 可能超时</span>' : ''}${sp.map(x => `<span class="tag ty">${esc(x)}</span>`).join('')}${hs ? `<span class="tag tg">${esc(hs)}</span>` : ''}${r.route ? `<span class="tag">${esc(r.route)}</span>` : ''}${r.memo2 ? `<span class="tag tg">📝 ${esc(r.memo2)}</span>` : ''}〜${esc(r.en)} ${esc(r.course === '-' ? '' : r.course || '')}</div></div>`;
   }).join('') + '</div></div>';
 }
 // ---- 弹窗 ----
 function modal(h) { $('dlg').innerHTML = `<div class="dbox" onclick="event.stopPropagation()"><button class="x" onclick="closeD()">✕</button>${h}</div>`; $('dlg').style.display = ''; }
 function closeD() { $('dlg').style.display = 'none'; ED = null; if (HL) { HL = ''; if (D) render(); } }
-function toast(s, bad) { const t = $('toast'); t.textContent = s; t.className = bad ? 'on bad' : 'on'; clearTimeout(toast.h); toast.h = setTimeout(() => t.className = '', 4500); }
+function toast(s, bad) { const t = $('toast'); t.textContent = s; t.className = bad ? 'on bad' : 'on'; clearTimeout(toast.h); toast.h = setTimeout(() => t.className = '', 8000); }
 function busyAt(t, st, en, me) {
   const a = tmin(st), b = tmin(en), r = VIEW.find(x => x.id !== me && !OFF(x) && x.how !== 'past' && x.how !== 'cannot' && x.mem.includes(t) && tmin(x.st) < b && a < tmin(x.en));
   if (r) return `${r.st} ${r.name || ''}`;
@@ -269,7 +284,7 @@ function openR(id) {
   ED = { id, rid: r.rid, day: D.days[DAY].date, mem: r.how === 'cannot' ? [] : r.mem.slice(), st: r.st, en: r.en, ppl: r.ppl };
   const row = (k, v) => v ? `<tr><th>${k}</th><td>${esc(v).replace(/\n/g, '<br>')}</td></tr>` : '', sp = special(r);
   modal(`<h2>${esc(nm(r) || '（没有名字）')} <small>${esc(r.kanji && r.kanji !== r.name ? r.kanji : '')}</small></h2><div class="big1">${esc(r.st)}〜${esc(r.en)}　<b>${r.ppl}</b> 人　${esc(HOW[r.how] || '')}${r.sat ? '（' + esc(r.sat) + '）' : ''}</div>`
-    + (r.clash ? `<p class="e">⚠ ${esc(r.clash)}</p>` : '') + (r.warn ? `<p class="w">⏱ ${esc(r.warn)}，后面接的客人要小心</p>` : '') + (sp.length ? `<p class="w">❗ ${esc(sp.join('・'))}</p>` : '')
+    + (r.clash ? `<p class="e">⚠ ${esc(r.clash)}</p>` : '') + (r.moved ? `<p class="w">🕘 在这里改过时间，${esc(r.moved)}</p>` : '') + (r.warn ? `<p class="w">⏱ ${esc(r.warn)}，后面接的客人要小心</p>` : '') + (sp.length ? `<p class="w">❗ ${esc(sp.join('・'))}</p>` : '')
     + '<table class="inf">' + row('课程', r.walk ? '' : !r.course || r.course === '-' ? '没写（席のみ）' : r.course) + row('每人', r.price ? '¥' + r.price.toLocaleString() : '') + row('客人要求', r.req) + row('台账备注', r.memo) + row('标签', (r.tags || []).join('・'))
     + row('来源', r.route) + row('以前', r.hist ? histTxt(r) + (r.hist.last ? `（上次 ${ymd(r.hist.last)}）` : '') : '') + row('用积分', r.point ? r.point.toLocaleString() + ' 点' : '') + row('电话末4位', r.tel4) + row('台账桌号', r.rb) + row('台账状态', r.walk ? '' : r.status) + row('说明', r.note) + '</table>'
     + (r.rid ? `<h3>桌号</h3><div id="chips" class="chips"></div><p id="capn" class="msg"></p><h3>店里备注</h3><input id="nt" maxlength="120" value="${esc(r.memo2 || '')}" placeholder="例：要两个儿童椅">`
@@ -291,7 +306,7 @@ function saveR(o) {
   if (o.s || r.how === 'manual' || key(ED.mem) !== key(r.mem) || $('nt').value === (r.memo2 || '')) op.mem = ED.mem;
   send(ED.day, ED.rid, op, o.s === 'in' ? '已到店' : o.s === 'out' ? '已离店，桌子空出来了' : o.s === 'no' ? '记为没来，桌子空出来了' : '已保存。桌号请在レストランボード 也输入');
 }
-function resetR() { send(ED.day, ED.rid, { mem: [], s: '' }, '已恢复，5 分钟内重新排'); }
+function resetR() { send(ED.day, ED.rid, ED.rid[0] === 'w' ? { mem: [], s: '' } : { mem: [], s: '', st: '', en: '', base: '' }, '已恢复，5 分钟内重新排'); }
 function delW() { send(ED.day, ED.rid, { del: 1 }, '已删掉'); }
 function laneAdd(ev, el, ti, a0, W) { const b = el.getBoundingClientRect(); openW(D.tables[ti].name, Math.floor((a0 + W * (ev.clientX - b.left) / b.width) / 15) * 15); }
 function openW(tb, m) {
@@ -332,6 +347,96 @@ function printDay() {
   window.print();
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && D && $('dlg').style.display !== 'none') closeD(); });
+// ---- 12/14 拖动（照 OpenTable・Simpleerb・Tock 的时间轴做法）：上下拖＝换桌，左右拖＝改时间，拉右边＝延长／缩短，
+//      没排到桌的在最上面一行，拖下来就排上；拖回最上面＝恢复自动。手机・平板按住 0.3 秒再拖（直接滑是滚动）。 ----
+let DRAG = null, SKIP = 0;
+const overlap = (r, t, a, b) => VIEW.find(x => x.id !== r.id && !OFF(x) && x.how !== 'past' && x.how !== 'cannot' && x.mem.includes(t) && tmin(x.st) < b && a < tmin(x.en));
+const peBusy = (r, t, a, b) => (D.days[DAY].occ || []).find(o => o.room === t && (!o.rid || o.rid !== r.id) && o.a < b && a < o.b);
+function dragInit(ev) {
+  const el = ev.target.closest && ev.target.closest('.blk[data-r]'); if (!el || ev.button > 0 || DRAG) return;
+  const r = VIEW.find(x => x.id === el.dataset.r); if (!r || !r.rid) return;
+  const lane = el.closest('.lane'), touch = ev.pointerType !== 'mouse';
+  DRAG = { el, r, rm: el.dataset.m || '', x: ev.clientX, y: ev.clientY, w: lane.getBoundingClientRect().width, W: +lane.dataset.w, pid: ev.pointerId, edge: !!ev.target.closest('.hd2'), ax: '', on: !touch, a: tmin(r.st), b: tmin(r.en) };
+  if (touch) DRAG.tm = setTimeout(() => { if (DRAG) { DRAG.on = true; DRAG.el.classList.add('lift'); if (navigator.vibrate) navigator.vibrate(20); } }, 300);
+}
+function dragMove(ev) {
+  const g = DRAG; if (!g || ev.pointerId !== g.pid) return;
+  const dx = ev.clientX - g.x, dy = ev.clientY - g.y;
+  if (!g.on) { if (Math.abs(dx) + Math.abs(dy) > 10) dragStop(); return; }   // 触屏：还没按够 0.3 秒就滑＝滚动
+  if (!g.ax) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; g.ax = g.edge ? 'e' : Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'; if (g.ax !== 'y' && !g.rm) g.ax = 'y'; g.el.classList.add('lift'); document.body.classList.add('dragging'); }
+  ev.preventDefault();
+  let bad = '';
+  if (g.ax === 'y') {
+    g.el.style.transform = `translateY(${dy}px)`;
+    const ln = [...document.querySelectorAll('.tlin .lane')].find(l => { const b = l.getBoundingClientRect(); return ev.clientY >= b.top && ev.clientY < b.bottom; });
+    document.querySelectorAll('.lane.ok,.lane.ng').forEach(l => l.classList.remove('ok', 'ng'));
+    g.to = ln ? ln.dataset.t : null;
+    if (ln && g.to) { const c = overlap(g.r, g.to, g.a, g.b), p = peBusy(g.r, g.to, g.a, g.b); bad = c ? `${c.st} ${c.name} 在用` : p ? `收银台在用到 ${p.free}` : ''; ln.classList.add(bad ? 'ng' : 'ok'); }
+    dragTip(ev, ln ? g.to ? `→ ${short(g.to)}${bad ? '　⚠ ' + bad : ''}` : '→ 恢复自动' : '放开＝取消', bad);
+    if (ev.clientY < 70) scrollBy(0, -12); else if (ev.clientY > innerHeight - 50) scrollBy(0, 12);
+  } else {
+    const d = Math.round(dx / g.w * g.W / 15) * 15;
+    g.na = g.ax === 'e' ? g.a : Math.max(300, g.a + d); g.nb = g.ax === 'e' ? Math.max(g.a + 30, g.b + d) : g.na + g.b - g.a; g.nb = Math.min(g.nb, 1739);
+    const px = v => v / g.W * g.w;
+    document.querySelectorAll(`.blk[data-r="${g.r.id}"]`).forEach(x => { if (g.ax === 'e') { x.style.width = px(g.nb - g.a) + 'px'; } else x.style.transform = `translateX(${px(g.na - g.a)}px)`; });
+    const c = g.r.mem.map(t => overlap(g.r, t, g.na, g.nb)).find(Boolean); bad = c ? `撞 ${c.st} ${c.name}` : '';
+    dragTip(ev, `${hhmm(g.na)}〜${hhmm(g.nb)}${bad ? '　⚠ ' + bad : ''}`, bad);
+  }
+}
+function dragTip(ev, s, bad) { const t = $('tip'); t.textContent = s; t.className = bad ? 'on bad' : 'on'; t.style.left = Math.min(innerWidth - 190, ev.clientX + 14) + 'px'; t.style.top = Math.max(4, ev.clientY - 40) + 'px'; }
+function dragStop() { const g = DRAG; DRAG = null; if (!g) return; clearTimeout(g.tm); document.body.classList.remove('dragging'); $('tip').className = ''; if (g.ax || g.on) render(); return g; }
+function dragEnd(ev) {
+  const g = DRAG; if (!g || ev.pointerId !== g.pid) return;
+  if (!g.ax) { clearTimeout(g.tm); DRAG = null; g.el.classList.remove('lift'); return; }   // 没拖动＝普通点击
+  SKIP = Date.now(); dragStop();
+  if (ev.type === 'pointercancel') return;
+  const r = g.r, day = D.days[DAY].date;
+  if (g.ax !== 'y') {
+    if (g.na == null || (g.na === g.a && g.nb === g.b)) return;
+    const led = r.walk ? '' : '　台账的时间也请改', op = { st: hhmm(g.na), en: hhmm(g.nb), mem: r.mem };
+    if (!r.walk) op.base = r.lt || `${r.st}-${r.en}`;
+    put(day, [[r.rid, op]], `${nm(r)} ${hhmm(g.na)}〜${hhmm(g.nb)}${led}`); return;
+  }
+  if (g.to == null) return;
+  if (g.to === '') { if (g.rm) put(day, [[r.rid, { mem: [], s: '', st: r.walk ? r.st : '', en: r.walk ? r.en : '', base: '' }]], '恢复自动，5 分钟内重新排'); return; }
+  if (g.to === g.rm) return;
+  const mem = [...new Set(g.rm ? r.mem.map(t => t === g.rm ? g.to : t) : [g.to])], c = overlap(r, g.to, g.a, g.b);
+  const go = () => {
+    const cap = D.tables.filter(t => mem.includes(t.name)).reduce((s, t) => s + t.cap, 0);
+    put(day, [[r.rid, { mem }]], `${nm(r)} → ${mem.map(short).join('＋')}`).then(ok => { if (ok && cap < r.ppl) { hl(r.id); toast(`这几间只能坐 ${cap} 人，请再加选桌`, 1); } });
+  };
+  if (!c || (g.rm && r.mem.includes(g.to))) { go(); return; }
+  const canSwap = !!g.rm && c.rid && !c.mem.includes(g.rm);
+  modal(`<h2>${esc(short(g.to))} 那时段有人</h2><p>${esc(c.st)}〜${esc(c.en)}　<b>${esc(nm(c))}</b> ${c.ppl}人</p><div class="acts">${canSwap ? '<button class="pri" id="b1">🔁 两组对调</button>' : ''}<button id="b2">照样放进去</button><button onclick="closeD()">取消</button></div>`);
+  if (canSwap) $('b1').onclick = () => { closeD(); put(day, [[r.rid, { mem }], [c.rid, { mem: c.mem.map(t => t === g.to ? g.rm : t) }]], `已对调：${nm(r)} ⇄ ${nm(c)}`); };
+  $('b2').onclick = () => { closeD(); go(); };
+}
+// 先在画面上生效，再存后台；存不上就退回去。每次都能撤销
+function put(day, list, msg, undo) {
+  D.ops = D.ops || {}; const O = D.ops[day] = D.ops[day] || {}, store = D.store, old = list.map(([rid]) => [rid, O[rid] ? Object.assign({}, O[rid]) : null]);
+  const back = () => { old.forEach(([rid, o]) => { if (o) O[rid] = o; else delete O[rid]; }); };
+  list.forEach(([rid, op]) => { O[rid] = Object.assign({}, O[rid], op); }); WAIT++; render();
+  return Promise.all(list.map(([rid, op]) => post1(store, day, rid, op).then(x => { O[rid] = x.op; }))).then(() => {
+    WAIT--; if (D.ops[day] !== O) D.ops[day] = O; if (!DRAG) render();
+    if (undo) toast(msg); else {
+      toast(msg); const b = document.createElement('button'); b.textContent = '↩ 撤销'; $('toast').appendChild(b);
+      b.onclick = () => { $('toast').className = ''; put(day, old.map(([rid, o]) => { o = o || {}; const n = { mem: o.mem || [], s: o.s || '' }; if (rid[0] !== 'w' || o.st) Object.assign(n, { st: o.st || '', en: o.en || '', base: o.base || '' }); return [rid, n]; }), '已撤销', 1); };
+    }
+    return true;
+  }).catch(e => { WAIT--; back(); if (D.ops[day] !== O) D.ops[day] = O; if (!DRAG) render(); toast('⚠ 没保存，已退回：' + (e.message || e), 1); load(0); return false; });
+}
+let WAIT = 0;
+function post1(store, day, rid, op) {
+  return fetch(API, { method: 'POST', body: JSON.stringify({ what: 'ztdo', k: K, dv: DV, ua: DVUA + '・总台站', store, day, rid, op }) }).then(x => x.json()).then(x => {
+    if (!x || !x.ok) throw new Error(x && x.error === 'device' ? '这台设备还没登记' : x && x.error === 'key' ? '密码不对或被锁住' : (x && x.error) || '没存上'); return x; });
+}
+document.addEventListener('pointerdown', dragInit);
+document.addEventListener('pointermove', dragMove, { passive: false });
+document.addEventListener('pointerup', dragEnd);
+document.addEventListener('pointercancel', dragEnd);
+document.addEventListener('touchmove', e => { if (DRAG && DRAG.on) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (DRAG) e.preventDefault(); });
+document.addEventListener('click', e => { if (Date.now() - SKIP < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
 if (window.ZT_TEST) { D = window.ZT_TEST; render(); } else { load(1); setInterval(() => { if (!document.hidden) load(0); }, 60000); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && K && !window.ZT_TEST) load(0); });
 </script>
