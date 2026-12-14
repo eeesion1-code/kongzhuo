@@ -350,7 +350,7 @@ function openW(tb, m) {
     + `<h3>桌号 <small>不选＝候位，电脑 5 分钟内帮忙找桌</small></h3><div id="chips" class="chips"></div><p id="capn" class="msg"></p><p id="wqt"></p><h3>备注</h3><input id="nt" maxlength="120"><div class="acts">${day.today ? `<button class="pri" onclick="saveW('in')">✅ 现在入座</button>` : ''}<button onclick="saveW('')">📌 先占位／候位</button></div><p class="msg">正式的预约请照旧输入レストランボード，5 分钟内会自动出现在这里。</p>`);
   chips(); wqt();
 }
-function wqt() { const e = $('wqt'); if (!e) return; if (!D.days[DAY].today) { e.textContent = ''; return; } const q = quote(ED.ppl); e.innerHTML = !q ? `⏳ ${ED.ppl} 人：4 小时内都没有空的包厢` : q.w <= 0 ? `✅ ${ED.ppl} 人现在就能坐：<b>${esc(memTxt(q.mem))}</b>` : `⏳ ${ED.ppl} 人大约等 <b>${q.w} 分钟</b>（${hhmm(q.s)}，${esc(memTxt(q.mem))}）`; }
+function wqt() { const e = $('wqt'); if (!e) return; if (!D.days[DAY].today) { e.textContent = ''; return; } const q = quote(ED.ppl); e.innerHTML = !q ? `⏳ ${ED.ppl} 人：4 小时内都没有空的包厢` : q.w <= 0 ? `✅ ${ED.ppl} 人现在就能坐：<b>${esc(memTxt(q.mem))}</b>` : `⏳ ${ED.ppl} 人大约等 <b>${q.w} 分钟</b>（${hhmm(q.s)}，${esc(memTxt(q.mem))}${q.soft ? SOFT : ''}）`; }
 function wch(s) { ED.ppl = Math.max(1, +$('wp').value || 1); const a = $('ws').value || hhmm(nowMin()); ED.st = hhmm(tmin(a)); if (s) $('we').value = hhmm(tmin(a) + (D.stay || 120)).padStart(5, '0'); ED.en = hhmm(tmin($('we').value || a)); chips(); wqt(); }
 function saveW(s) {
   wch(); if (s === 'in' && !ED.mem.length) { toast('入座请先选坐哪一间', 1); return; } if (tmin(ED.en) <= tmin(ED.st)) { toast('结束时间要比开始晚', 1); return; }
@@ -531,7 +531,7 @@ function roomsNow(day) {
     const end = o ? o.b : s ? tmin(s.en) : 0, use = !!(o || s), hot = use && nx && tmin(nx.st) < end + 5, soon = !use && nx && tmin(nx.st) - n <= 30;
     const bk = blkAt(t.name, n, n + 1), left = o && o.fh ? o.b - n : null;
     if (bk && !use) return `<div class="rm off" onclick="openX(${i})"><b>${esc(short(t.name))}</b><small>🚧 停用到 ${bk.b >= 1739 ? '打烊' : hhmm(bk.b)}<br>${esc(bk.note)}</small></div>`;
-    return `<div class="rm ${use ? 'use' : soon ? 'soon' : 'fre'}${hot ? ' hot' : ''}" onclick="${s ? `hl('${s.id}')` : nx ? `hl('${nx.id}')` : `openW(D.tables[${i}].name)`}"><b>${esc(short(t.name))}</b><small>${use ? `${esc(s ? nm(s) : o.name ? o.name + ' 様' : '在用')} ${s ? s.ppl : o.ppl}人<br>约 ${hhmm(end)} 空` : '空'}</small><small>${nx ? `下一组 ${esc(nx.st)} ${esc(nx.name || '')} ${nx.ppl}人` : '后面没有预约'}</small>${left != null && left <= 30 ? `<em>⏰ 放题${left > 0 ? '剩 ' + left + ' 分' : '时间到了'}</em> ` : ''}${hot ? '<em>⚠ 可能接不上</em>' : ''}</div>`;
+    return `<div class="rm ${use ? 'use' : soon ? 'soon' : 'fre'}${hot ? ' hot' : ''}" onclick="${s ? `hl('${s.id}')` : nx ? `hl('${nx.id}')` : `openW(D.tables[${i}].name)`}"><b>${esc(short(t.name))}</b><small>${use ? `${esc(s ? nm(s) : o.name ? o.name + ' 様' : '在用')} ${s ? s.ppl : o.ppl}人<br>${o && !o.fh ? '估' : '约'} ${hhmm(end)} 空${o && !o.fh ? '（单点）' : ''}` : '空'}</small><small>${nx ? `下一组 ${esc(nx.st)} ${esc(nx.name || '')} ${nx.ppl}人` : '后面没有预约'}</small>${left != null && left <= 30 ? `<em>⏰ 放题${left > 0 ? '剩 ' + left + ' 分' : '时间到了'}</em> ` : ''}${hot ? '<em>⚠ 可能接不上</em>' : ''}</div>`;
   }).join('') + '</div></div>';
 }
 const NOTE = 'rdaynote1';
@@ -574,10 +574,11 @@ function openK() {
 }
 function callT(day, rid, v) { const k = cfId({ rid }), o = ((D.ops || {})[day] || {})[k], t = new Date(), on = o && String(o.note || '').startsWith(v), p = put(day, [[k, { note: on ? '' : `${v} ${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}` }]], on ? '已取消标记' : '已记下', 1); openK(); p.then(ok => { if (!ok && $('dlg').style.display !== 'none') openK(); }); }
 // 现在来几个人，最早几点有位（照在用的桌几点空、后面的预约算）
-function quote(ppl, me, len) { const n = nowMin(); len = len || D.stay || 120; for (let s = n; s <= n + 240; s = s === n ? Math.ceil((n + 1) / 5) * 5 : s + 5) { const f = fits(ppl, s, s + len, me); if (f.length) return { s, w: s - n, mem: f[0].mem }; } return null; }
+function quote(ppl, me, len) { const n = nowMin(); len = len || D.stay || 120; for (let s = n; s <= n + 240; s = s === n ? Math.ceil((n + 1) / 5) * 5 : s + 5) { const f = fits(ppl, s, s + len, me); if (f.length) return { s, w: s - n, mem: f[0].mem, soft: s > n && f[0].mem.some(t => { const o = occAt(t, n, n + 1, me); return o && !o.fh; }) }; } return null; }
+const SOFT = '，单点的桌，可能差半小时以上';
 function waitBox(day) {
   if (!day.today) return ''; const n = nowMin(), W = VIEW.filter(r => r.walk && !OFF(r) && ['wait', 'plan', 'combo', 'cannot', 'past'].includes(r.how) && tmin(r.st) <= n); if (!W.length) return '';
-  return `<div class="card" style="margin-bottom:10px"><div class="ct">🚶 正在等的客人 ${W.length} 组 <small>照收银台和预约估算，5〜10 分钟会有出入</small></div>` + W.map(r => { const q = quote(r.ppl, r.id); return `<div class="wq"><b>${esc(r.name)} ${r.ppl}人</b><span>等了 ${n - tmin(r.st)} 分</span><span class="${q && q.w <= 0 ? 'yes' : ''}">${!q ? '4 小时内没有空的包厢' : q.w <= 0 ? '✅ 现在能坐 ' + esc(memTxt(q.mem)) : `大约再等 ${q.w} 分（${hhmm(q.s)} ${esc(memTxt(q.mem))}）`}</span><button class="r" onclick="seatW('${r.id}','${q && q.w <= 0 ? q.mem.map(m => D.tables.findIndex(t => t.name === m)).join('.') : ''}')">${q && q.w <= 0 ? '入座' : '打开'}</button></div>`; }).join('') + '</div>';
+  return `<div class="card" style="margin-bottom:10px"><div class="ct">🚶 正在等的客人 ${W.length} 组 <small>估算：放题的桌多半差 15 分钟以内，单点的桌可能差半小时以上，先去包厢看一下再告诉客人</small></div>` + W.map(r => { const q = quote(r.ppl, r.id); return `<div class="wq"><b>${esc(r.name)} ${r.ppl}人</b><span>等了 ${n - tmin(r.st)} 分</span><span class="${q && q.w <= 0 ? 'yes' : ''}">${!q ? '4 小时内没有空的包厢' : q.w <= 0 ? '✅ 现在能坐 ' + esc(memTxt(q.mem)) : `大约再等 ${q.w} 分（${hhmm(q.s)} ${esc(memTxt(q.mem))}${q.soft ? SOFT : ''}）`}</span><button class="r" onclick="seatW('${r.id}','${q && q.w <= 0 ? q.mem.map(m => D.tables.findIndex(t => t.name === m)).join('.') : ''}')">${q && q.w <= 0 ? '入座' : '打开'}</button></div>`; }).join('') + '</div>';
 }
 // 没有空的包厢时，试试把「建议」的组换个包厢（店员定的、台账已排的、在用的不动），最多连着挪两层；找换得最少的
 function refit(ppl, a, b, day, V) {
