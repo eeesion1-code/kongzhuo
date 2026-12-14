@@ -190,7 +190,7 @@ function viewRows(day) {
   const act = out.filter(r => !OFF(r) && r.how !== 'past' && r.how !== 'cannot' && r.mem.length);
   act.forEach(r => { const a = tmin(r.st), b = tmin(r.en), c = act.find(x => x !== r && x.mem.some(m => r.mem.includes(m)) && tmin(x.st) < b && a < tmin(x.en)); r.clash = c ? `和 ${c.st} ${c.name || ''} ${c.ppl}人 撞桌` : ''; if (!r.clash && r.how !== 'seated') { const k = r.mem.map(m => blkAt(m, a, b, day)).find(Boolean); if (k) r.clash = '包厢停用' + (k.note ? '（' + k.note + '）' : ''); } });
   out.forEach(r => {   // 店员定的桌坐不下：提醒（拼桌有专门人数的按拼桌算）
-    if (!['manual', 'seated'].includes(r.how) || !r.mem.length) return; const k = r.mem.slice().sort().join(), cb = (D.combos || []).find(x => x.mem.slice().sort().join() === k), cap = cb ? cb.cap : D.tables.filter(t => r.mem.includes(t.name)).reduce((q, t) => q + t.cap, 0);
+    if (!['manual', 'seated'].includes(r.how) || !r.mem.length) return; const cap = capOf(r.mem);
     r.over = cap < r.ppl ? `${r.ppl}人坐不下，最多 ${cap} 人` : ''; if (r.over && /^人比桌多/.test(r.note || '')) r.note = '';
   });
   const n = nowMin();
@@ -260,7 +260,7 @@ function timeline(d, day) {
   const ub = un.map(r => { const a = tmin(r.st), b = tmin(r.en); let k = lv.findIndex(e => e <= a); if (k < 0) k = lv.length; lv[k] = b; return blk({ cls: 'un', a, b, id: r.id, drag: !!r.rid, top: 4 + k * 38, t1: nm(r) || '（没有名字）', t2: `${r.st} ${r.ppl}人`, tip: `${r.st}〜${r.en} ${nm(r)} ${r.ppl}名 还没排到桌` }, ''); }).join('');
   h += `<div class="row urow" style="height:${Math.max(1, lv.length) * 38 + 6}px"><div class="nm">未排桌<small>${un.length} 组</small></div><div class="lane" data-t="" data-w="${W}">${ub || '<span class="msg">都排好了</span>'}</div></div>`;
   d.tables.forEach((t, ti) => {
-    h += `<div class="row"><div class="nm" title="点一下可以停用这间" onclick="openX(${ti})">${esc(short(t.name))}<small>${esc(t.kind || '')} ${t.cap}人</small></div><div class="lane" data-t="${esc(t.name)}" data-w="${W}" onclick="laneAdd(event,this,${ti},${a0},${W})">`;
+    h += `<div class="row"><div class="nm" title="点一下可以停用这间" onclick="openX(${ti})">${esc(short(t.name))}<small>${esc(t.kind || '')} ${capT(t)}</small></div><div class="lane" data-t="${esc(t.name)}" data-w="${W}" onclick="laneAdd(event,this,${ti},${a0},${W})">`;
     lane[t.name].forEach(x => { h += blk(x, t.name); });
     if (day.today && n > a0 && n < a1) h += `<div class="now" style="left:${X(n)}%"></div>`;
     h += '</div></div>';
@@ -304,9 +304,9 @@ function busyAt(t, st, en, me) {
   const o = occAt(t, a, b, me); return o ? `在用到${o.free}` : '';
 }
 function chips() {
-  const key = a => a.slice().sort().join(), sum = D.tables.filter(t => ED.mem.includes(t.name)).reduce((s, t) => s + t.cap, 0), cb = (D.combos || []).find(x => key(x.mem) === key(ED.mem)), cap = cb ? cb.cap : sum;
-  $('chips').innerHTML = D.tables.map((t, i) => { const b = busyAt(t.name, ED.st, ED.en, ED.id), on = ED.mem.includes(t.name); return `<button class="chip${on ? ' on' : ''}${b ? ' bs' : ''}" onclick="tg(${i})">${esc(short(t.name))}<small>${t.cap}人${b ? '・' + esc(b) : ''}</small></button>`; }).join('');
-  $('capn').innerHTML = ED.mem.length ? `选了 ${ED.mem.length} 间，最多坐 <b>${cap}</b> 人${cap < ED.ppl ? '　<span class="e">人比桌多</span>' : ''}${ED.mem.some(m => busyAt(m, ED.st, ED.en, ED.id)) ? '　<span class="e">有一间那时段已经有人</span>' : ''}` : '还没选桌';
+  const cap = capOf(ED.mem);
+  $('chips').innerHTML = D.tables.map((t, i) => { const b = busyAt(t.name, ED.st, ED.en, ED.id), on = ED.mem.includes(t.name); return `<button class="chip${on ? ' on' : ''}${b ? ' bs' : ''}" onclick="tg(${i})">${esc(short(t.name))}<small>${capT(t)}${b ? '・' + esc(b) : ''}</small></button>`; }).join('');
+  $('capn').innerHTML = ED.mem.length ? `选了 ${ED.mem.length} 间，最多坐 <b>${cap}</b> 人${ED.mem.length > 1 && !cbOf(ED.mem) ? '　<span class="e">店里的座位表上没有这个连法</span>' : ''}${cap < ED.ppl ? '　<span class="e">人比桌多</span>' : ''}${ED.mem.some(m => busyAt(m, ED.st, ED.en, ED.id)) ? '　<span class="e">有一间那时段已经有人</span>' : ''}` : '还没选桌';
 }
 function tg(i) { const n = D.tables[i].name, k = ED.mem.indexOf(n); if (k >= 0) ED.mem.splice(k, 1); else ED.mem.push(n); chips(); }
 function openR(id) {
@@ -410,7 +410,7 @@ function dragMove(ev) {
     g.to = ln ? ln.dataset.t : null;
     if (ln && g.to) { const c = overlap(g.r, g.to, g.a, g.b), p = peBusy(g.r, g.to, g.a, g.b); bad = blkAt(g.to, g.a, g.b) ? '停用中' : c ? `${c.st} ${c.name} 在用` : p ? `收银台在用到 ${p.free}` : ''; ln.classList.add(bad ? 'ng' : 'ok'); }
     dragTip(ev, ln ? g.to ? `→ ${short(g.to)}${bad ? '　⚠ ' + bad : ''}` : '→ 恢复自动' : '放开＝取消', bad);
-    if (ev.clientY < 70) scrollBy(0, -12); else if (ev.clientY > innerHeight - 50) scrollBy(0, 12);
+    if (ev.clientY < 70 && dy < 0) scrollBy(0, -12); else if (ev.clientY > innerHeight - 50 && dy > 0) scrollBy(0, 12);   // 往边缘拖才滚，从最下面一行往上拖不会跑位
   } else {
     const d = Math.round(dx / g.w * g.W / 15) * 15;
     g.na = g.ax === 'e' ? g.a : Math.max(300, g.a + d); g.nb = g.ax === 'e' ? Math.max(g.a + 30, g.b + d) : g.na + g.b - g.a; g.nb = Math.min(g.nb, 1739);
@@ -440,7 +440,7 @@ function dragEnd(ev) {
   if (blkAt(g.to, g.a, g.b)) { toast(`${short(g.to)} 那时段停用，要用请先解除停用`, 1); return; }
   const mem = [...new Set(g.rm ? r.mem.map(t => t === g.rm ? g.to : t) : [g.to])], c = overlap(r, g.to, g.a, g.b);
   const go = () => {
-    const cap = D.tables.filter(t => mem.includes(t.name)).reduce((s, t) => s + t.cap, 0);
+    const cap = capOf(mem);
     put(day, [[r.rid, { mem }]], `${nm(r)} → ${mem.map(short).join('＋')}`).then(ok => { if (ok && cap < r.ppl) { hl(r.id); toast(`这几间只能坐 ${cap} 人，请再加选桌`, 1); } });
   };
   if (!c || (g.rm && r.mem.includes(g.to))) { go(); return; }
@@ -483,9 +483,12 @@ function fits(ppl, a, b, me, day, V) {
   day = day || D.days[DAY]; V = V || VIEW;
   const g = D.gap || 15, free = t => !blkAt(t, a, b, day) && !V.some(x => x.id !== me && !OFF(x) && x.how !== 'past' && x.how !== 'cannot' && x.mem.includes(t) && tmin(x.st) < b + g && a < tmin(x.en) + g) && !occAt(t, a, b + g, me, day);
   const ok = {}; D.tables.forEach(t => ok[t.name] = free(t.name));
-  const one = D.tables.filter(t => t.cap >= ppl && ok[t.name]).map(t => ({ mem: [t.name], cap: t.cap })), two = (D.combos || []).filter(c => c.cap >= ppl && c.mem.every(m => ok[m])).map(c => ({ mem: c.mem, cap: c.cap }));
+  const one = D.tables.filter(t => MX(t) >= ppl && ok[t.name]).map(t => ({ mem: [t.name], cap: MX(t) })), two = (D.combos || []).filter(c => c.cap >= ppl && c.mem.every(m => ok[m])).map(c => ({ mem: c.mem, cap: c.cap }));
   return one.sort((x, y) => x.cap - y.cap).concat(two.sort((x, y) => x.cap - y.cap || x.mem.length - y.mem.length));
 }
+// 几人坐得下：单间看挤一挤最多（没写就是平时人数），几间连起来先看店里座位表的「組合」
+const MX = t => t.max || t.cap, capT = t => t.cap + (t.max > t.cap ? '〜' + t.max : '') + '人', mkey = m => m.slice().sort().join();
+const cbOf = m => (D.combos || []).find(c => mkey(c.mem) === mkey(m)), capOf = m => { const c = cbOf(m); return c ? c.cap : D.tables.filter(t => m.includes(t.name)).reduce((q, t) => q + MX(t), 0); };
 const memTxt = m => m.map(short).join('＋');
 function altTimes(ppl, a, len, me) {   // 前后 3 小时里坐得下的时间
   const L = [], lo = D.days[DAY].today ? nowMin() : 0;
@@ -585,7 +588,7 @@ function waitBox(day) {
 function refit(ppl, a, b, day, V) {
   const g = D.gap || 15, act = V.filter(r => !OFF(r) && r.how !== 'past' && r.how !== 'cannot' && r.mem.length), can = r => ['plan', 'combo'].includes(r.how) && !r.op, loc = {};
   act.forEach(r => loc[r.id] = r.mem);
-  const opts = n => D.tables.filter(t => t.cap >= n).map(t => ({ mem: [t.name], cap: t.cap })).sort((x, y) => x.cap - y.cap).concat((D.combos || []).filter(c => c.cap >= n).sort((x, y) => x.cap - y.cap || x.mem.length - y.mem.length));
+  const opts = n => D.tables.filter(t => MX(t) >= n).map(t => ({ mem: [t.name], cap: MX(t) })).sort((x, y) => x.cap - y.cap).concat((D.combos || []).filter(c => c.cap >= n).sort((x, y) => x.cap - y.cap || x.mem.length - y.mem.length));
   const place = (n, s, e, me, L, busy2, deep) => {   // L＝现在各组在哪；busy2＝已经不能再动的组
     let best = null;
     for (const o of opts(n)) {
