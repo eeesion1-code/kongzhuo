@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <base href="../">
-<meta name="test-base" content="c3d9f7c0b01a">
+<meta name="test-base" content="9a69aa4b0e20">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>空桌一览</title>
@@ -485,6 +485,7 @@ nav button.on span{transform:scale(1.15)}
 .svmini b{display:block;color:var(--ink);font-size:16px;font-weight:800;margin:2px 0 1px}
 .svmini .dl{font-size:12px}
 .svshbar button{font-size:12px;padding-left:4px;padding-right:4px}
+.rzt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12px,3.4vw,15px)}.rzt th{font-size:12px;font-weight:400;color:var(--sub);text-align:right;padding:4px 3px;vertical-align:bottom}.rzt td{text-align:right;padding:9px 3px;border-top:1px solid var(--line);white-space:nowrap}.rzt th:first-child,.rzt td:first-child{text-align:left;white-space:normal}.rzt td:last-child,.rzt .on td{font-weight:700}
 .svlyst{font-size:12.5px;line-height:1.55;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 8px}
 .svlyst b{color:var(--ink)}
 .svcmpt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
@@ -677,7 +678,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v221';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v227';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1820,7 +1821,7 @@ function svMonAct(y, m) {
 // 分页：总览（最重要的几个数）｜每日（月历・某天对比）｜时段（每小时对比）｜各店（排名・增减）｜预测
 // 全页一个「对比」开关（svCmpM：去年同期／上个月同期／上周同日），所有增减都跟着它
 let svTab = LS.get('svTab', 'ov'), svStSort = LS.get('svStSort', 'amt');
-const SV_TABS = [['ov', '总览'], ['day', '每日'], ['hr', '时段'], ['st', '各店'], ['fc', '预测'], ['lab', '人工'], ['tb', '⭐ T排名'], ['tc', '⚔ T竞争对手'], ['so', '品切れ']];   // tb＝11/30 食べログ 分数＋T排名（集团才有）   // so＝三幸園才有（11/16）
+const SV_TABS = [['ov', '总览'], ['day', '每日'], ['hr', '时段'], ['st', '各店'], ['fc', '预测'], ['lab', '人工'], ['tb', '⭐ T排名'], ['tc', '⚔ T竞争对手'], ['rz', '🏦 融资'], ['so', '品切れ']];   // tb＝11/30 食べログ 分数＋T排名（集团才有）   // so＝三幸園才有（11/16）
 function svGo(tab, ds) { { const pt = svTab, pd = svDay, pm = svMon; if (pt !== tab || ds) navPush('sv', () => { svDay = pd; svMon = pm; svTab = pt; LS.set('svTab', pt); renderSales(); }); } if (ds) { svDay = ds; svMon = ds.slice(0, 7); svRg = null; svRgCal = null; } svTab = tab; LS.set('svTab', tab); renderSales(); const v = document.getElementById('salesView'); if (v) v.scrollTop = 0; }
 function svStep(n) { const d = svAdd(svDay, n); if (d <= svToday()) svPick(d); }
 function svSetSort(s) { svStSort = s; LS.set('svStSort', s); renderSales(); }
@@ -2239,19 +2240,43 @@ function renderSales() {
   if (svTab === 'lab' && !svHasLab()) svTab = 'ov';
   if (svTab === 'so' && !SV.sk) svTab = 'ov';
   if ((svTab === 'tb' || svTab === 'tc') && SV.sk) svTab = 'ov';
+  if (svTab === 'rz' && !rzOk()) svTab = 'ov';
   if (SV_AC) svTab = 'lab';
   document.getElementById('svTitle').textContent = SV_AC ? '👷 人工（会计部）' : SV.sk ? '🥩 三幸園 营业额' : '💴 集团总营业额';
   let h = (!SV_YY && SVK && SVK.days.length && SVG && SVG.days.length ? `<div class="svco"><button class="${SV.sk ? '' : 'on'}" onclick="svSetCo('')">💴 集团</button><button class="${SV.sk ? 'on' : ''}" onclick="svSetCo('sk')">🥩 三幸園</button></div>` : '')
-    + '<div class="svtabs">' + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !((k === 'tb' || k === 'tc') && SV.sk) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
-  if (svTab !== 'fc' && svTab !== 'lab' && svTab !== 'so' && svTab !== 'tb' && svTab !== 'tc') h += svCmpBar();
-  h += ({ ov: svTabOv, day: svTabDay, hr: svTabHr, st: svTabSt, fc: svTabFc, lab: SV.sk ? svTabLabSk : svTabLab, tb: svTabTb, tc: svTabTc, so: svTabSo }[svTab] || svTabOv)(today);
+    + '<div class="svtabs">' + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !((k === 'tb' || k === 'tc') && SV.sk) && !(k === 'rz' && !rzOk()) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
+  if (svTab !== 'fc' && svTab !== 'lab' && svTab !== 'so' && svTab !== 'tb' && svTab !== 'tc' && svTab !== 'rz') h += svCmpBar();
+  h += ({ ov: svTabOv, day: svTabDay, hr: svTabHr, st: svTabSt, fc: svTabFc, lab: SV.sk ? svTabLabSk : svTabLab, tb: svTabTb, tc: svTabTc, rz: svTabRz, so: svTabSo }[svTab] || svTabOv)(today);
   h += SV.sk ? `<div class="foot">三幸園（麻布十番，コーズ经营）：每天的数字来自三幸園 ダイニー 后台（含税，取消的单不算），不算进集团合计；今天是实时程序读的（折扣前，以第二天日报为准）。营业额含外卖（Uber・便当）；外卖单都是晚上集中补登的，所以组数・客数・客单价・时段只算堂食。最后更新：${esc(SV.at || '')}</div>`
     : SV_AC ? `<div class="foot">会计部看的人工页：和股东的「人工」同一份数据（指纹打卡・各店工资表），营业额金额不显示。最后更新：${esc(SV.at || '')}</div>`
+    : svTab === 'rz' ? `<div class="foot">按融资表每月约定还的本金推算，不含利息；每月 1 日电脑自动更新到上个月末。最后更新：${esc(RZ && RZ.at || '')}</div>`
     : (svTab === 'tb' || svTab === 'tc') ? `<div class="foot">食べログ 分数・口コミ数来自 KA广告部 每日评分表（工作日 10 点读）；T排名＝食べログ 各市「居酒屋 予約人気ランキング」（每天 9:10 读）。电脑每天 10:50 传上来。最后更新：${esc(TB && TB.at || '')}</div>`
     : `<div class="foot">每天的数字来自 12 点日报（收银台下载，含税）；今天是实时程序读的，晚上会变。集团不含三幸園（三幸園单独看）。最后更新：${esc(SV.at || '')}</div>`;
   el.innerHTML = SV_AC ? svAcStrip(h) : h;
   { const w = el.closest('.svwrap') || el.querySelector('.svwrap') || document.querySelector('#salesView .svwrap'); if (w) w.classList.toggle('wide', svTab === 'tc' || svTab === 'tb'); }
   if (svTab === 'tc') tbmScroll();
+}
+
+// ===== 12/14 股东：「加一个只能股东密码能确认的融资按键」→ 各公司银行借款剩余；公司只写简称，博大两笔分开 =====
+// 电脑 融资还款\每月融资.py 每月写后台「融资」表；what=rz 只给股东密码（金额不进公开仓库）。k=m 月份和表头、b 五家、d 博大每笔、n 说明
+let RZ = null, RZerr = '', RZing = false;
+const rzOk = () => !!(D && D.owner) && !SV.sk && !SV_YY && !SV_AC;
+function rzLoad(force) {
+  if (RZing || (RZ && !force)) return; RZing = true; RZerr = '';
+  fetch(API + '?fmt=json&what=rz' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
+    if (d.error) throw new Error(d.error === 'what' ? '后台还没部署新版本' : d.error === 'owner' ? '只有股东密码能看' : d.error);
+    if (!(d.rows || []).some(r => r.k === 'm')) throw new Error('还没有数据');
+    RZ = d;
+  }).catch(e => { RZerr = e.message; }).finally(() => { RZing = false; if (svTab === 'rz') renderSales(); });
+}
+function svTabRz() {
+  if (!RZ) { if (!RZerr) rzLoad(); return `<div class="svcard">${RZerr ? `读不到：${esc(RZerr)} <button class="chip" onclick="rzLoad(1);renderSales()">再试一次</button>` : '读取中…'}</div>`; }
+  const M = RZ.rows.find(r => r.k === 'm'), B = RZ.rows.filter(r => r.k === 'b'), X = RZ.rows.filter(r => r.k === 'd'), n = v => Number(v || 0).toLocaleString('en-US');
+  const sum = a => [0, 1, 2].map(i => a.reduce((q, r) => q + r.v[i], 0)), tr = (nm, v, c) => `<tr${c ? ` class="${c}"` : ''}><td>${nm}</td>${v.map(x => `<td>${n(x)}</td>`).join('')}</tr>`;
+  const tbl = (th, a, f) => `<table class="rzt"><tr><th>${th}</th>${M.h.map(x => `<th>${esc(x)}</th>`).join('')}</tr>${a.map(r => tr(f(r), r.v)).join('')}${tr('合计', sum(a), 'on')}</table>`;
+  return `<div class="svcard"><div class="svct">🏦 银行借款 还剩 ${svOku(sum(B)[2])}<small>${M.y} 年 ${M.m} 月末，${B.length} 家合计，日元</small></div>${tbl('公司', B, r => esc(r.c))}</div>`
+    + `<div class="svcard"><div class="svct">🏦 博大 还剩 ${svOku(sum(X)[2])}<small>${X.length} 笔分开，不算进上面的合计</small></div>${tbl('博大', X, r => esc(r.n))}</div>`
+    + RZ.rows.filter(r => r.k === 'n').map(r => `<div class="svlyst">⚠ ${esc(r.t)}</div>`).join('');
 }
 
 // ===== 11/30 用户：「人工旁边加个键。T排名，ka云端有T食べログ內每日評價。明天早上3点会更新分数，2点半・3点・3点半…每半小时搜到6点」=====
