@@ -622,14 +622,14 @@ function upNotice(rows, key, open) {
 }
 function xqWho() {
   const w = (($('xqw') || {}).value || LS.get('ggWho', '')).trim(), dp = (($('xqd') || {}).value || LS.get('ggDept', '')).trim();
-  if (w) LS.set('ggWho', w);
+  if (w) meSave(w);
   if (dp) LS.set('ggDept', dp);
   return ((dp ? dp + ' ' : '') + w).trim();
 }
 async function xqDo(q, okText, after) {
   xqMsg = '<div class="msg">保存中…</div>'; render();
   try {
-    const d = await api('&what=acreq&app=gg' + q + '&who=' + encodeURIComponent(xqWho()));
+    const d = await api('&what=acreq&app=gg' + q + '&who=' + encodeURIComponent(/^&act=(add|reply)&/.test(q) ? whoTag(xqWho()) : xqWho()));
     if (d.error) throw new Error(d.error === 'device' ? '这台设备没登记' : d.error);
     XQ = d; LS.set('ggxq', JSON.stringify(d)); xqDb = false; xqOpen = ''; xqMsg = `<div class="msg s">✓ ${okText}</div>`; if (after) after();
   } catch (e) { xqMsg = `<div class="msg e">没保存：${esc(e.message)}</div>`; }
@@ -652,6 +652,89 @@ function xqReply(id) { const v = (($('xqr_' + id) || {}).value || '').trim(); if
    回完放「要问你」＝等员工；员工再回一句 → 回到「新」→ Claude 接着回；解决了 Claude 标「已上线」＝已解决。后台不用改。 */
 const CHAT_TAG = '【对话】';
 const isChat = r => String(r.v || '').indexOf(CHAT_TAG) === 0;
+/* 12/17 股东：「根据他们的手机识别，把他们的对话框放在最上面，不然要一直往下拉」「追加搜索自己号就能找到自己所有跟你聊的」。
+   认人：① 从这台手机发的，名字后面自动带手机编号（DV 前 6 位，「陈 #527977」，画面上不显示，搜得到）；② 以前没带编号的，按这台手机写过的名字对（「Claude（代 X）」也算 X 的）。
+   后台不用改。后台一次给最近 100 条，再以前的搜不到。 */
+const DV6 = DV.slice(0, 6);
+const whoN = w => String(w || '').replace(/ ?#[0-9a-f]{6}$/, '').trim() || '（没写名字）';
+const whoTag = w => (String(w || '').trim().slice(0, 12) + ' #' + DV6).trim();
+const txN = v => String(v || '').replace(/(\n【补充 [^】]*?) ?#[0-9a-f]{6}】/g, '$1】');
+const meNorm = s => whoN(s).replace(/^Claude（代 ?(.*)）$/, '$1').replace(/\s+/g, '').toLowerCase();
+let fdQ = '', fdKeep = null, meChat = false, meOld = false, meAll = false, otChat = null, otRq = null;
+function meNames() {   // 这台手机写过的名字（改过名字也记得以前的）
+  let L = [];
+  try { L = JSON.parse(LS.get('rqMeNames', '[]')) || []; } catch (e) { L = []; }
+  return L.concat(LS.get('ggWho', ''), LS.get('ggDept', '') + LS.get('ggWho', '')).map(meNorm).filter((x, i, a) => x && x !== '（没写名字）' && a.indexOf(x) === i);
+}
+function meSave(w) {
+  w = String(w || '').trim(); LS.set('ggWho', w);
+  if (w) { let L = []; try { L = JSON.parse(LS.get('rqMeNames', '[]')) || []; } catch (e) { L = []; } if (L.indexOf(w) < 0) LS.set('rqMeNames', JSON.stringify(L.concat(w).slice(-8))); }
+}
+function isMine(r) {
+  if (String(r.who || '').endsWith('#' + DV6) || String(r.v || '').indexOf('#' + DV6 + '】') >= 0) return true;
+  const N = meNames(); if (!N.length) return false;
+  const W = [r.who], re = /\n【补充 \S+ \S+ ([^】]*)】/g; let m;
+  while ((m = re.exec(String(r.v || '')))) W.push(m[1]);
+  return W.some(w => N.indexOf(meNorm(w)) >= 0);
+}
+const rqDone = r => r.st === '已上线' || r.st === '不做';
+const rqAsk = r => r.st === '要问你' || r.st === '部门确认中' ? 0 : 1;   // 要自己回的排前面
+function fdHit(r, q) {   // 几个词用空格分开＝都要有；搜编号时那条排第一，后面是提到它的
+  const s = [r.who, txN(r.v), r.note, r.back].join('\n').toLowerCase(), s2 = s.replace(/\s+/g, ''), id = String(r.id).toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(t => { t = t.replace(/^#/, ''); return id === t || (t === DV6 && isMine(r)) || (/^[a-z]\d+$/.test(t) ? new RegExp('(^|[^a-z0-9])' + t + '(?!\\d)').test(s) : s2.indexOf(t) >= 0); });
+}
+function fdHtml() {
+  const q = fdQ.trim(); if (!q) return '';
+  const R = (XQ ? XQ.rows || [] : []).filter(r => fdHit(r, q)), ex = R.filter(r => String(r.id).toLowerCase() === q.toLowerCase()), c = R.filter(isChat), o = R.filter(r => !isChat(r)), no = r => ex.indexOf(r) < 0;
+  return `<div class="card" style="border:2px solid var(--brand)"><div class="ct">🔍 找到 ${R.length} 条：对话 ${c.length}・需求 ${o.length}</div>`
+    + (R.length ? '' : '<div class="note">没找到。名字写短一点试试（例「曾」），或用编号（例「G10」）。</div>')
+    + ex.map(r => isChat(r) ? chatHtml(r) : rqRow(r)).join('') + c.filter(no).slice(0, 40).map(chatHtml).join('') + o.filter(no).slice(0, 40).map(rqRow).join('') + (Math.max(c.length, o.length) > 40 ? '<div class="note">太多了，先显示最近的；再加一个词缩小。</div>' : '') + '</div>';
+}
+function fdVals() { const k = {}; document.querySelectorAll('#fdrest input, #fdrest textarea').forEach(e => { if (e.id && e.value) k[e.id] = e.value; }); return k; }
+function fdPut(k) { Object.keys(k || {}).forEach(i => { const e = $(i); if (e && !e.value) e.value = k[i]; }); }
+function fdRe() { const k = fdVals(); render(); fdPut(k); }   // 重画，但写到一半的字留着
+function fdGo(v) {   // 搜的时候只重画结果，输入框不动（中文输入法不会被打断）；写到一半的字先收着，清空搜索再放回来
+  const was = !!fdQ.trim(), now = !!v.trim(); fdQ = v;
+  if (!was && now) { fdKeep = fdVals(); $('fdrest').innerHTML = ''; }
+  if (was && !now) { render(); fdPut(fdKeep); fdKeep = null; const e = $('fdq'); if (e) e.focus(); return; }
+  if ($('fdb')) $('fdb').innerHTML = fdHtml();
+}
+function fdBox() {
+  return `<input id="fdq" type="search" placeholder="🔍 搜名字・编号・内容" value="${esc(fdQ)}" maxlength="40" oninput="fdGo(this.value)" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)">`
+    + `<div class="note">写好名字，<b>自己的对话和需求就在最上面</b>。这台手机编号 <b>${DV6}</b>（从这台手机发的会自动记住）。</div>`;
+}
+const fdLnk = (js, t) => `<div class="note"><a onclick="${js}" style="color:var(--brand);cursor:pointer;display:inline-block;padding:6px 0">${t}</a></div>`;
+function myRqCard() {   // 🙋 我提的需求：要自己看・回的在前，已上线的收起来
+  const R = XQ ? (XQ.rows || []).filter(r => !isChat(r) && isMine(r)) : [];
+  if (!R.length) return '';
+  const on = R.filter(r => !rqDone(r)).sort((a, b) => rqAsk(a) - rqAsk(b)), old = R.filter(rqDone), show = meAll ? on : on.slice(0, 5);
+  return `<div class="card" style="border:2px solid var(--brand)"><div class="ct">🙋 我提的需求（${on.length} 条在做${old.length ? '・' + old.length + ' 条已结束' : ''}）</div>`
+    + (on.length ? show.map(rqRow).join('') : '<div class="note">现在没有在做的。</div>')
+    + (on.length > 5 ? fdLnk('meAll=!meAll;fdRe()', meAll ? '收起' : '看全部 ' + on.length + ' 条') : '')
+    + (old.length ? fdLnk('meOld=!meOld;fdRe()', (meOld ? '收起' : '看') + '我以前的（' + old.length + '）') + (meOld ? old.map(rqRow).join('') : '') : '') + '</div>';
+}
+function chatLists() {   // 对话分成：我的（展开）・我以前的・别人的（收起；还没写名字认不出时照旧展开）
+  const C = XQ ? (XQ.rows || []).filter(isChat) : [], me = C.filter(isMine), ot = C.filter(r => me.indexOf(r) < 0);
+  const on = me.filter(r => !rqDone(r)), old = me.filter(rqDone), oOn = ot.filter(r => !rqDone(r)), oOld = ot.filter(rqDone), shut = otChat == null ? !!meNames().length : !otChat;
+  // 最近 2 个展开，还有的收起来，免得又要往下拉很久
+  return { top: (meChat ? on : on.slice(0, 2)).map(chatHtml).join('') + (on.length > 2 ? fdLnk('meChat=!meChat;fdRe()', meChat ? '收起' : '看我另外 ' + (on.length - 2) + ' 个对话') : ''),
+    bot: (old.length ? fdLnk('chatOld=!chatOld;fdRe()', (chatOld ? '收起' : '看') + '我以前的对话（' + old.length + '）') + (chatOld ? old.map(chatHtml).join('') : '') : '')
+      + (ot.length ? fdLnk('otChat=' + shut + ';fdRe()', (shut ? '看' : '收起') + '别人的对话（' + ot.length + '）') + (shut ? '' : oOn.concat(oOld.slice(0, 10)).map(chatHtml).join('')) : '') };
+}
+function otherRq(rows) {   // 别人的需求：有自己的名字就先收起来
+  const O = rows.filter(r => !isMine(r)), shut = otRq == null ? !!meNames().length : !otRq;
+  return `<div class="card"><div class="ct">${O.length < rows.length ? '别人的需求' : '全部需求'}（${O.length} 条）</div>` + (O.length ? (shut ? '' : O.map(rqRow).join('')) + fdLnk('otRq=' + shut + ';fdRe()', shut ? '看别人的需求' : '收起') : '<div class="note">没有。</div>') + '</div>';
+}
+function rqRow(r) {
+  const [pc, pt] = XQ_PILL[r.st] || ['', r.st], ask = r.st === '要问你';
+  return `<div class="xqr"${ask ? ' style="background:var(--warnBg);border-radius:10px;padding:8px"' : ''}><span class="xqp ${pc}">${esc(pt)}</span>　<small>${esc(r.id)}　${esc(whoN(r.who))}　${esc(r.t.slice(5))}</small>`
+    + `<div style="white-space:pre-wrap;word-break:break-word">${imgTxt(txN(r.v))}</div>`
+    + (r.note ? `<div class="note">${ask ? '❓ Claude 问：' : '🛠 Claude：'}${esc(r.note)}</div>` : '')
+    + (r.back ? `<div class="note">意见：${esc(r.back)}</div>` : '')
+    + (ask || xqOpen === r.id ? `<div class="row2"><input id="xqr_${esc(r.id)}" placeholder="${ask ? '回答 Claude 的问题' : '补充一句'}" maxlength="500"><button class="go" onclick="xqReply(${jq(r.id)})">补充</button></div>`
+      : (r.st !== '不做' && r.st !== '已上线' ? `<div class="note"><a onclick="xqOpen=${jq(r.id)};xqMsg='';render()" style="color:var(--brand);cursor:pointer">➕ 补充</a></div>` : ''))
+    + '</div>';
+}
 let chatMsg = '', chatOld = false, chatLast = false;
 function chatParts(r) {
   const s = String(r.v || '').slice(CHAT_TAG.length), out = [], re = /\n【补充 ([^】]*)】/g;
@@ -683,7 +766,7 @@ function chatReply(id) {
 function chatHtml(r) {
   const wait = r.st === '新' || r.st === '处理中', ask = r.st === '要问你', done = r.st === '已上线' || r.st === '不做';
   const b = chatParts(r).map(p => `<div style="display:flex;justify-content:${p.me ? 'flex-end' : 'flex-start'};margin:6px 0"><div style="max-width:85%;padding:8px 10px;border-radius:12px;white-space:pre-wrap;word-break:break-word;${p.me ? 'background:var(--soft)' : 'background:var(--card);border:1.5px solid var(--brand)'}">`
-    + `<small style="opacity:.7">${p.me ? esc(p.who || '我') : '🤖 Claude'}　${esc(String(p.t || '').slice(5))}</small><br>${imgTxt(p.v.trim())}</div></div>`).join('');
+    + `<small style="opacity:.7">${p.me ? esc(p.who ? whoN(p.who) : '我') : '🤖 Claude'}　${esc(String(p.t || '').slice(5))}</small><br>${imgTxt(p.v.trim())}</div></div>`).join('');
   const st = wait ? `<div class="note">⏳ Claude 在看，一般几分钟内回（这页会自动刷新）</div>`
     : done ? `<div class="note">✓ 已解决${r.note ? '：' + esc(r.note.replace(/^已解决：?/, '')) : ''}</div>`
     : `<div class="row2"><input id="chr_${esc(r.id)}" placeholder="${ask ? '回 Claude' : '再说一句'}" maxlength="500"><button class="go" onclick="chatReply(${jq(r.id)})">发送</button></div>`;
@@ -701,41 +784,32 @@ function renderXq() {
   $('at').textContent = XQ ? (xqBusy ? '读取中…' : XQ.now.slice(5) + ' 更新') : '';
   const dp = LS.get('ggDept', '');
   let h = tabsHtml();
-  const all = XQ ? XQ.rows || [] : [], chats = all.filter(isChat), open = chats.filter(r => r.st !== '已上线' && r.st !== '不做'), old = chats.filter(r => open.indexOf(r) < 0);
-  h += `<div class="card" style="border:2px solid var(--brand)"><div class="ct">💬 问 Claude：有问题直接问</div><div class="note">像聊天一样：数字不对、表没出来、不知道怎么用、想查什么，都可以问。<b>Claude 一般几分钟内回</b>，可以一直问下去；要改 APP 的，它会帮你转成下面的「💡 提需求」。</div>`
-    + `<div class="row2"><select id="xqd" style="flex:0 0 auto;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px"><option value="">选部门</option>${['预约中心', '广告部'].map(x => `<option${x === dp ? ' selected' : ''}>${x}</option>`).join('')}</select>`
-    + `<input id="xqw" placeholder="你的名字" maxlength="14" value="${esc(LS.get('ggWho', ''))}"></div>`
-    + open.map(chatHtml).join('')
+  const all = XQ ? XQ.rows || [] : [], L = chatLists();
+  h += `<div class="card">` + `<div class="row2"><select id="xqd" onchange="LS.set('ggDept',this.value);fdRe()" style="flex:0 0 auto;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px"><option value="">选部门</option>${['预约中心', '广告部'].map(x => `<option${x === dp ? ' selected' : ''}>${x}</option>`).join('')}</select>`
+    + `<input id="xqw" onchange="meSave(this.value);fdRe()" placeholder="你的名字" maxlength="8" value="${esc(LS.get('ggWho', ''))}"></div>` + fdBox() + `</div><div id="fdb">${fdHtml()}</div><div id="fdrest">`;
+  if (fdQ.trim()) return paint(h + '</div>');   // 正在搜：下面先不画
+  h += `<div class="card" style="border:2px solid var(--brand)"><div class="ct">💬 问 Claude：有问题直接问</div>${L.top}<div class="note">像聊天一样：数字不对、表没出来、不知道怎么用、想查什么，都可以问。<b>Claude 一般几分钟内回</b>，可以一直问下去；要改 APP 的，它会帮你转成下面的「💡 提需求」。</div>`
     + `<textarea id="chv" class="xqta" placeholder="开一个新问题：哪一页、哪天、哪家店、看到什么（最多 900 字）" maxlength="900"></textarea>`
     + `<div class="row2"><button class="go" style="flex:1" onclick="chatSend()">发给 Claude</button></div>${chatMsg || (chatLast ? xqMsg : '')}`
-    + (old.length ? `<div class="note"><a onclick="chatOld=!chatOld;render()" style="color:var(--brand);cursor:pointer">${chatOld ? '收起' : '看'}以前的对话（${old.length}）</a></div>` + (chatOld ? old.slice(0, 10).map(chatHtml).join('') : '') : '')
-    + `</div>`;
+    + L.bot
+    + `</div>` + myRqCard();
   h += `<div class="card"><div class="ct">💡 想改什么、想加什么，直接写</div><div class="note">例：「无断取消想按公司分开看」「网页检查想加一个只看谷歌的按钮」。<br>`
     + `提了以后：<b>Claude 一般 30 分钟内做好</b>，先放<b>测试版</b> → <b>你们先看</b>，还要改就写意见、满意就按「交股东」 → <b>股东按「上线」</b> → 大家自动更新。写不清楚的，Claude 会在下面问你。</div>`
     + `<textarea id="xqv" class="xqta" placeholder="写在这里（最多 1000 字）：哪一页、想改成什么样" maxlength="1000"></textarea>`
     + `<div class="row2"><button class="go" style="flex:1" onclick="chatLast=false;xqSend()">发送</button></div>${xqMsg && !xqDb && !chatLast ? xqMsg : ''}</div>`;
-  if (!XQ) return paint(h + `<div class="card"><div class="note">${xqBusy ? '读取中…' : esc(xqErr || '还没有数据')}</div></div>`);
+  if (!XQ) return paint(h + `<div class="card"><div class="note">${xqBusy ? '读取中…' : esc(xqErr || '还没有数据')}</div></div></div>`);
   if (xqErr) h += `<div class="msg e">${esc(xqErr)}（显示的是上次读到的）</div>`;
   const rows = all.filter(r => !isChat(r)), dept = rows.filter(r => r.st === '部门确认中');
   if (dept.length) {
     const url = (dept.find(r => r.test) || {}).test || XQ.test || './test/gg.html';
     h += `<div class="card" style="border:2px solid #2563eb"><div class="ct">🧪 测试版做好了：请先看（${dept.length} 条）</div>`
-      + dept.map(r => `<div class="xqr"><b>${esc(r.id)}</b>　<small>${esc(r.who)}　${esc(r.t.slice(5))}</small><div style="white-space:pre-wrap">${imgTxt(r.v)}</div>${r.note ? `<div class="note">🛠 Claude：${esc(r.note)}</div>` : ''}</div>`).join('')
+      + dept.map(r => `<div class="xqr"><b>${esc(r.id)}</b>　<small>${esc(whoN(r.who))}　${esc(r.t.slice(5))}</small><div style="white-space:pre-wrap">${imgTxt(txN(r.v))}</div>${r.note ? `<div class="note">🛠 Claude：${esc(r.note)}</div>` : ''}</div>`).join('')
       + `<div class="xbtn" style="grid-template-columns:1fr"><a href="${esc(url)}" target="_blank" style="background:var(--soft);color:var(--ink)">🧪 打开测试版看看</a></div>`
       + `<div class="xbtn"><button style="background:var(--good)" onclick="xqDok()">👍 满意，交股东</button><button style="background:var(--bad)" onclick="xqDb=!xqDb;xqMsg='';render()">✏️ 还要改</button></div>`
       + (xqDb ? `<textarea id="xqwhy" class="xqta" placeholder="还要改哪里、改成什么样（必填）" maxlength="500"></textarea><div class="row2"><button class="go" style="flex:1" onclick="xqDbGo()">交给 Claude 接着改</button></div>${xqMsg}` : '')
       + `<div class="note">在测试版里可以随便看；按的按钮会真的记下来。${XQ.owner ? '你是股东：也可以在空桌一览「✅ 上线审批」直接上线。' : ''}</div></div>`;
   }
-  h += `<div class="card"><div class="ct">全部需求（${rows.length} 条）</div>` + (rows.length ? rows.map(r => {
-    const [pc, pt] = XQ_PILL[r.st] || ['', r.st], ask = r.st === '要问你';
-    return `<div class="xqr"${ask ? ' style="background:var(--warnBg);border-radius:10px;padding:8px"' : ''}><span class="xqp ${pc}">${esc(pt)}</span>　<small>${esc(r.id)}　${esc(r.who)}　${esc(r.t.slice(5))}</small>`
-      + `<div style="white-space:pre-wrap;word-break:break-word">${imgTxt(r.v)}</div>`
-      + (r.note ? `<div class="note">${ask ? '❓ Claude 问：' : '🛠 Claude：'}${esc(r.note)}</div>` : '')
-      + (r.back ? `<div class="note">意见：${esc(r.back)}</div>` : '')
-      + (ask || xqOpen === r.id ? `<div class="row2"><input id="xqr_${esc(r.id)}" placeholder="${ask ? '回答 Claude 的问题' : '补充一句'}" maxlength="500"><button class="go" onclick="xqReply(${jq(r.id)})">补充</button></div>`
-        : (r.st !== '不做' && r.st !== '已上线' ? `<div class="note"><a onclick="xqOpen=${jq(r.id)};xqMsg='';render()" style="color:var(--brand);cursor:pointer">➕ 补充</a></div>` : ''))
-      + '</div>';
-  }).join('') : '<div class="note">还没有。</div>') + '</div>';
+  h += otherRq(rows) + '</div>';
   if (XQ.owner) h += `<div class="note" style="text-align:center;margin:10px">股东：所有部门等上线的都在 <a href="./sp.html" style="color:var(--brand);font-weight:700">✅ 上线审批</a></div>`;
   paint(h);
 }
