@@ -788,11 +788,12 @@ function renderXq() {
   h += `<div class="card">` + `<div class="row2"><select id="xqd" onchange="LS.set('ggDept',this.value);fdRe()" style="flex:0 0 auto;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px"><option value="">选部门</option>${['预约中心', '广告部'].map(x => `<option${x === dp ? ' selected' : ''}>${x}</option>`).join('')}</select>`
     + `<input id="xqw" onchange="meSave(this.value);fdRe()" placeholder="你的名字" maxlength="8" value="${esc(LS.get('ggWho', ''))}"></div>` + fdBox() + `</div><div id="fdb">${fdHtml()}</div><div id="fdrest">`;
   if (fdQ.trim()) return paint(h + '</div>');   // 正在搜：下面先不画
-  h += `<div class="card" style="border:2px solid var(--brand)"><div class="ct">💬 问 Claude：有问题直接问</div>${L.top}<div class="note">像聊天一样：数字不对、表没出来、不知道怎么用、想查什么，都可以问。<b>Claude 一般几分钟内回</b>，可以一直问下去；要改 APP 的，它会帮你转成下面的「💡 提需求」。</div>`
+  h += (L.top ? '' : myRqCard())   // 没有对话的人：自己提的需求排第一（12/17 股东）
+    + `<div class="card" style="border:2px solid var(--brand)"><div class="ct">💬 问 Claude：有问题直接问</div>${L.top}<div class="note">像聊天一样：数字不对、表没出来、不知道怎么用、想查什么，都可以问。<b>Claude 一般几分钟内回</b>，可以一直问下去；要改 APP 的，它会帮你转成下面的「💡 提需求」。</div>`
     + `<textarea id="chv" class="xqta" placeholder="开一个新问题：哪一页、哪天、哪家店、看到什么（最多 900 字）" maxlength="900"></textarea>`
     + `<div class="row2"><button class="go" style="flex:1" onclick="chatSend()">发给 Claude</button></div>${chatMsg || (chatLast ? xqMsg : '')}`
     + L.bot
-    + `</div>` + myRqCard();
+    + `</div>` + (L.top ? myRqCard() : '');
   h += `<div class="card"><div class="ct">💡 想改什么、想加什么，直接写</div><div class="note">例：「无断取消想按公司分开看」「网页检查想加一个只看谷歌的按钮」。<br>`
     + `提了以后：<b>Claude 一般 30 分钟内做好</b>，先放<b>测试版</b> → <b>你们先看</b>，还要改就写意见、满意就按「交股东」 → <b>股东按「上线」</b> → 大家自动更新。写不清楚的，Claude 会在下面问你。</div>`
     + `<textarea id="xqv" class="xqta" placeholder="写在这里（最多 1000 字）：哪一页、想改成什么样" maxlength="1000"></textarea>`
