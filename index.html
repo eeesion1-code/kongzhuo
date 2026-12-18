@@ -693,7 +693,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v248';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v249';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1438,6 +1438,16 @@ function openSales(ds) {
   svMon = svDay.slice(0, 7);
   renderSales();
   svPrefetch();
+  svTabsPrefetch();
+}
+// 12/18 股东「APP 加载数据变慢了，不流畅」：后台每次读都要 1.5〜4 秒（T排名有时 7 秒）。打开集团总营业额时就先在后台把 资金・融资・T排名 读好（只放在内存，不存手机），
+//   点到那一页马上有；已经读过超过 10 分钟的，先显示旧的、后台再换新的（以前读过一次就不再更新，要关掉 APP 才有新数）。
+let svTpT = 0;
+function svTabsPrefetch() {
+  if (!D || !D.owner || SV_YY || SV_AC) return;
+  const old = x => !!x && Date.now() - (x._t || 0) > 600e3;
+  clearTimeout(svTpT);
+  svTpT = setTimeout(() => { if (!rzOk()) return; if (!ZJ || old(ZJ)) zjLoad(1); if (!RZ || old(RZ)) rzLoad(1); setTimeout(() => { if (!TB || old(TB)) tbLoad(1); }, 1500); }, 400);
 }
 function closeSales() { navDone('sales'); document.getElementById('salesView').style.display = 'none'; document.body.style.overflow = ''; if (D) render(); }
 // 某天的数据：今天用实时（D.sales、各店 s.sales），以前用日报
@@ -2276,13 +2286,13 @@ function renderSales() {
 // ===== 12/14 股东：「加一个只能股东密码能确认的融资按键」→ 各公司银行借款剩余；公司只写代号（和会计 APP 一样），「程」两笔分开 =====
 // 电脑 融资还款\每月融资.py 每月写后台「融资」表；what=rz 只给股东密码（金额不进公开仓库）。k=m 月份和表头、b 五家、d「程」每笔、n 说明
 let RZ = null, RZerr = '', RZing = false;
-const rzOk = () => !!(D && D.owner) && !SV.sk && !SV_YY && !SV_AC;
+const rzOk = () => !!(D && D.owner) && !(SV && SV.sk) && !SV_YY && !SV_AC;
 function rzLoad(force) {
   if (RZing || (RZ && !force)) return; RZing = true; RZerr = '';
   fetch(API + '?fmt=json&what=rz' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
     if (d.error) throw new Error(d.error === 'what' ? '后台还没部署新版本' : d.error === 'owner' ? '只有股东密码能看' : d.error);
     if (!(d.rows || []).some(r => r.k === 'm')) throw new Error('还没有数据');
-    RZ = d;
+    RZ = d; RZ._t = Date.now();
   }).catch(e => { RZerr = e.message; }).finally(() => { RZing = false; if (svTab === 'rz') renderSales(); });
 }
 // 12/14 股东：「公司点进去有银行的简称，和每个银行什么时候贷款的，什么时候到期的。一个月还多少」→ 点一行展开。r.l＝[银行, 借款日, 到期, 每月还, 还剩, 当初贷的总额（股东「贷款的总金额也要加入」）]，还剩由电脑每月减
@@ -2312,7 +2322,7 @@ function zjLoad(force) {
   fetch(API + '?fmt=json&what=zj' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
     if (d.error) throw new Error(d.error === 'what' ? '后台还没部署新版本' : d.error === 'owner' ? '只有股东密码能看' : d.error);
     if (!(d.rows || []).some(r => r.k === 'h')) throw new Error('还没有数据');
-    ZJ = d;
+    ZJ = d; ZJ._t = Date.now();
   }).catch(e => { ZJerr = e.message; }).finally(() => { ZJing = false; if (svTab === 'zj') renderSales(); });
 }
 function svTabZj() {
@@ -2405,7 +2415,7 @@ function tbLoad(force) {
     if (d.error) throw new Error(d.error === 'what' ? '后台还没部署新版本' : d.error === 'owner' ? '这个密码看不到' : d.error);
     const o = { at: d.at, s: [], t: [], w: [] }; (d.rows || []).forEach(r => { if (o[r.k]) o[r.k].push(r); });
     o.s.forEach(x => { const a = x.h || []; x.hc = a.filter(e => e[2] != null); x.h = a.filter(e => e[1] != null); });   // 12/1 晚：推算的口コミ条数（第 4 个值 2）没有分数 → 分数用 h、条数用 hc
-    TB = o;
+    TB = o; TB._t = Date.now();
   }).catch(e => { TBerr = e.message; }).finally(() => { TBing = false; if (svTab === 'tb' || svTab === 'tc') renderSales(); });
 }
 const tbF = v => v == null ? '—' : (+v).toFixed(2);
