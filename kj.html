@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--ink:#16181d;--sub:#6b7280;--line:#e5e7eb;--soft:#f0f1f4;--brand:#6d28d9;--warnbg:#fef3c7;--warn:#78350f;--ok:#15803d;--bad:#dc2626}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eceef2;--sub:#9aa1ad;--line:#2a2e36;--soft:#22262e;--brand:#8b5cf6;--warnbg:#3a2f12;--warn:#fde68a}}
+:root{--bg:#f5f6f8;--card:#fff;--ink:#16181d;--sub:#6b7280;--line:#e5e7eb;--soft:#f0f1f4;--brand:#6d28d9;--warnbg:#fef3c7;--warn:#78350f;--ok:#15803d;--bad:#dc2626;--hlr:#fbefe8;--hlo:#f9f5f0;--hly:#f9f6e8;--redbg:#fbf1f1;--p1b:#e9f5ec;--p1c:#166534;--p2b:#f8f0dc;--p2c:#8a4a12;--p3b:#f8e9e9;--p3c:#962626}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eceef2;--sub:#9aa1ad;--line:#2a2e36;--soft:#22262e;--brand:#8b5cf6;--warnbg:#3a2f12;--warn:#fde68a;--hlr:#35261e;--hlo:#2a2520;--hly:#2e2b1c;--redbg:#33201f;--p1b:#1c3326;--p1c:#9fdcb3;--p2b:#3a3018;--p2c:#f2d58a;--p3b:#3d2224;--p3c:#f4aaaa}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:720px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
@@ -58,7 +58,7 @@ textarea{min-height:120px;resize:vertical}
 .bt3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.bt3 button{padding:12px 4px;border:0;border-radius:10px;font:inherit;font-size:15.5px;font-weight:700;color:#fff}
 .bt3 .b1{background:#16a34a}.bt3 .b2{background:#d97706}.bt3 .b3{background:#dc2626}.bt3 button.cur{outline:3px solid var(--ink);outline-offset:1px}.bt3 button:disabled{opacity:.5}
 .stk{margin-top:8px}.stk input{margin-top:0}.stk .btn{margin-top:6px;background:#dc2626}
-.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}.p1{background:#dcfce7;color:#166534}.p2{background:#fef3c7;color:#92400e}.p3{background:#fee2e2;color:#991b1b}.p0{background:var(--soft);color:var(--sub)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}.p1{background:var(--p1b);color:var(--p1c)}.p2{background:var(--p2b);color:var(--p2c)}.p3{background:var(--p3b);color:var(--p3c)}.p0{background:var(--soft);color:var(--sub)}
 .kp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.kp div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}.kp b{display:block;font-size:22px;line-height:1.2}.kp small{font-size:12px;color:var(--sub)}.kp .r b{color:var(--bad)}
 .row{border-top:1px solid var(--line);padding:8px 0;font-size:14px;line-height:1.5}.row:first-of-type{border-top:0}.row small{color:var(--sub)}.row .kd{color:var(--bad);font-weight:600}
 .bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--brand)}
@@ -87,6 +87,15 @@ textarea{min-height:120px;resize:vertical}
 .an{margin:0;padding-left:18px}.an li{margin:4px 0;font-size:14px;line-height:1.65}
 .nw{display:inline-block;font-size:11px;font-weight:700;background:var(--bad);color:#fff;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .lbov table{width:100%;border-collapse:collapse;font-size:13.5px}.lbov th{font-size:11px;font-weight:400;color:var(--sub);padding:3px 1px;line-height:1.25}.lbov th:first-child,.lbov td:first-child{text-align:left;white-space:nowrap}.lbov td{text-align:center;padding:7px 1px;border-top:1px solid var(--line);cursor:pointer}.lbov td small{display:block;font-size:10px;color:var(--sub)}.lbov td i{color:#d1d5db;font-style:normal}.lbov tr.on td{background:rgba(250,204,21,.12)}.lbov td.dt:first-child{white-space:normal}.lbov td.dt{text-align:left;padding:6px 6px 10px;border-top:0;cursor:default}.lbov td.dt small{display:inline}.lbov .ptsg{margin-top:8px}
+/* 12/17 🪪 在留卡・新人 */
+.zlk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.zlk div{background:var(--soft);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:var(--sub);line-height:1.3}.zlk b{display:block;font-size:24px;line-height:1.2;color:var(--ink)}.zlk .r b{color:var(--bad)}.zlk .g b{color:var(--ok)}.zlk .o b{color:var(--warn)}
+.zlt{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}.zlt th{font-size:12px;font-weight:400;color:var(--sub);padding:4px 2px;line-height:1.3}.zlt th:first-child,.zlt td:first-child{text-align:left;width:32%}.zlt td{border-top:1px solid var(--line);padding:11px 2px;text-align:center}.zlt tr{cursor:pointer}.zlt tr.on td{background:var(--soft)}.zlt td.r{color:var(--bad);font-weight:700}.zlt td.o{color:var(--warn);font-weight:700}.zlt td.g{color:var(--ok)}
+.zls{padding:4px 0 10px}.zlb{color:var(--bad);font-size:14px;margin-top:3px;line-height:1.5}.zly{color:var(--warn);font-size:13.5px;margin-top:3px;line-height:1.5}.it .nm small{font-weight:400;font-size:12px;color:var(--sub);margin-left:8px}
+.zlbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.zlbt button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;font-weight:600}.zlbt button.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.zlgr{display:inline-block;background:#e3f1d9;color:#2f6b12;border-radius:8px;font-size:12px;font-weight:700;padding:2px 7px;margin-left:6px}.zlsel{flex:1 1 100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;font:inherit;font-size:14.5px}.seg2.zl3 button{font-size:14px;padding-left:4px;padding-right:4px}
+.zlck{display:inline-block!important;width:20px!important;height:20px;margin:0 8px 0 0!important;vertical-align:-4px}
+.zlcan{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.zlcan button{padding:13px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700}.zlcan .y{background:#16a34a;border-color:#16a34a;color:#fff}.zlcan .n{background:#dc2626;border-color:#dc2626;color:#fff}
+.zlh{background:var(--soft);border-radius:8px;padding:7px 10px;font-size:13.5px;margin-top:6px;line-height:1.5}.zlfm{border-top:1px dashed var(--line);margin-top:10px}
 </style>
 </head>
 <body>
@@ -111,7 +120,7 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v58';   // 12/14 潇潇课长：每日表加「👷 人工」一列，加人工异常总览（按店×最近 7 天，能签名）
+const APPV = 'kuaiji-v59';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
 // v56：   // 12/11 🔎 当月预估表异常：每条写表格第几行・第几列，改每周五查上周五〜本周四
 // v55：   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
 // v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
@@ -143,7 +152,7 @@ const PVAC = IN_KZ && LS.get('asRole', '') === 'ac';
 function exitPreview() { ['asRole', 'asStaff', 'last', 'acrq'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); location.href = './'; }
 const api = q => fetch(API + '?fmt=json' + q + '&k=' + encodeURIComponent(K) + '&dv=' + DV + '&ua=' + encodeURIComponent(DVUA) + (PVAC ? '&as=ac' : ''), { cache: 'no-store' }).then(r => r.json());
 
-const TABS = [['sx', '📋 事项汇报'], ['td', '📅 潇潇课长'], ['ns', '💴 取消料'], ['cy', '🔎 当月预估表异常'], ['nh', '📷 纳品书异常'], ['pt', '🎫 积分对账'], ['bb', '🎁 BB 费用'], ['gz', '💰 工资・社内对账'], ['lab', '👷 人工'], ['bk', '🏦 会计入力银行数校对'], ['msg', '💡 提需求'], ['cash', '资金余额'], ['pay', '要付的钱'], ['pl', '月度损益']];   // 11/19 用户：「没有提需求这个键」——第 5 个在手机上被挤到右边看不见 → 放第 2 个，标签换行全部看得到
+const TABS = [['sx', '📋 事项汇报'], ['td', '📅 潇潇课长'], ['zl', '🪪 在留卡・新人'], ['cfo', '👔 CFO 每周确认'], ['ns', '💴 取消料'], ['cy', '🔎 当月预估表异常'], ['nh', '📷 纳品书异常'], ['pt', '🎫 积分对账'], ['ppy', '💳 PayPay 核对'], ['rf', '📋 日报格式核对'], ['bb', '🎁 BB 费用'], ['gz', '💰 工资・社内对账'], ['lab', '👷 人工'], ['fk', '💸 付款闭环'], ['bk', '🏦 会计入力银行数校对'], ['msg', '💡 提需求'], ['cash', '资金余额'], ['pay', '要付的钱'], ['pl', '月度损益']];   // 11/19 用户：「没有提需求这个键」——第 5 个在手机上被挤到右边看不见 → 放第 2 个，标签换行全部看得到
 const INFO = {
   cash: ['各公司银行・现金余额，这个月进了多少、出了多少。', 'Google Drive「11家流水」整理出来的现金流（残高）表。'],
   pay: ['请求书・信用卡要付的钱：哪天付、付多少，快到期的标出来。', '公司档案里的请求书、信用卡明细。'],
@@ -178,13 +187,14 @@ async function load() {
     AC = d; LS.set('acc', JSON.stringify(d));
   } catch (e) { if (!AC) return showKey('读不到（' + e.message + '），等一下再试'); }
   render();
-  if (tab === 'sx') loadSx();
   if (tab === 'td') tdLoad();
-  if (tab === 'msg') loadRq();
+  if (tab === 'sx') loadSx();
+  if (tab === 'msg') loadRq(); else setTimeout(loadRq, 2500);   // 12/3 打开 APP 也读一次需求：刚上线的要提醒（upNotice）
   if (tab === 'ns') loadNs();
   if (tab === 'cy') loadCy();
   if (tab === 'nh') loadNh();
-  if (tab === 'pt' || tab === 'bb' || tab === 'gz' || tab === 'wc' || tab === 'bk') loadPt();
+  if (tab === 'zl') loadZl();
+  if (tab === 'pt' || tab === 'ppy' || tab === 'rf' || tab === 'bb' || tab === 'gz' || tab === 'wc' || tab === 'bk' || tab === 'fk' || tab === 'cfo' || tab === 'cash' || tab === 'pay') loadPt();
 }
 // 11/28 用户：「这一块人工（空桌一览・集团总营业额的「人工」），也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 框架打开空桌一览同一页的会计部模式（?ac=1：只有人工，营业额金额不显示）；后台 what=labsales（会计部密码）
@@ -195,7 +205,7 @@ function labShow() {
   if (tab === 'lab' && !w.firstChild) w.innerHTML = `<iframe src="https://eeesion1-code.github.io/kongzhuo/?ac=1" title="人工" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:var(--card)"></iframe>`;
   w.style.display = tab === 'lab' ? 'block' : 'none';
 }
-function go(t) { tab = t; LS.set('acTab', t); sendMsg = ''; render(); window.scrollTo(0, 0); if (t === 'td') tdLoad(); if (t === 'sx') loadSx(); if (t === 'msg') loadRq(); if (t === 'ns') loadNs(); if (t === 'cy') loadCy(); if (t === 'nh') loadNh(); if (t === 'pt' || t === 'bb' || t === 'gz' || t === 'wc' || t === 'bk') loadPt(); }
+function go(t) { tab = t; LS.set('acTab', t); sendMsg = ''; render(); window.scrollTo(0, 0); if (t === 'td') tdLoad(); if (t === 'sx') loadSx(); if (t === 'msg') loadRq(); if (t === 'ns') loadNs(); if (t === 'cy') loadCy(); if (t === 'nh') loadNh(); if (t === 'zl') loadZl(); if (t === 'pt' || t === 'ppy' || t === 'rf' || t === 'bb' || t === 'gz' || t === 'wc' || t === 'bk' || t === 'fk' || t === 'cfo' || t === 'cash' || t === 'pay') loadPt(); }
 function ask(t) { const nm = TABS.find(x => x[0] === t)[1]; draft = `【${nm}】`; go('msg'); setTimeout(() => { const e = $('mv'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 50); }
 function render() {
   $('keybox').style.display = 'none'; $('main').style.display = 'block';
@@ -208,11 +218,18 @@ function render() {
   else if (tab === 'ns') h += renderNs();
   else if (tab === 'cy') h += renderCy();
   else if (tab === 'nh') h += renderNh();
+  else if (tab === 'zl') h += renderZl();
   else if (tab === 'pt') h += renderPt();
+  else if (tab === 'ppy') h += renderPy();
+  else if (tab === 'rf') h += renderRf();
   else if (tab === 'bb') h += renderBb();
   else if (tab === 'gz') h += renderGz();
   else if (tab === 'lab') h += renderLab();
   else if (tab === 'bk') h += renderBk();
+  else if (tab === 'fk') h += renderFk();
+  else if (tab === 'cfo') h += renderCfo();
+  else if (tab === 'cash') h += renderCash();
+  else if (tab === 'pay') h += renderPay();
   else if (tab === 'wc') h += renderWc();
   else {
     const nm = TABS.find(x => x[0] === tab)[1], [what, src] = INFO[tab];
@@ -220,7 +237,7 @@ function render() {
       + `<div class="card"><div class="ct">接上以后这里显示</div><div class="note">${what}</div><div class="ct" style="margin-top:10px">数据从哪里来</div><div class="note">${src}</div>`
       + `<button class="btn sub" onclick="ask(${jq(tab)})">💬 对这一页提意见</button></div>`;
   }
-  $('body').innerHTML = h; labShow();
+  $('body').innerHTML = h; labShow(); $('tabs').style.position = tab === 'zl' ? 'static' : '';   /* 12/17 在留卡页要往下看很多人，标签不固定在上面挡着 */
   $('foot').innerHTML = `只有会计部密码和股东密码看得到。<br><a onclick="changeKey()">🔑 换密码</a>　版本 ${APPV.replace('kuaiji-v', '')}`;
 }
 
@@ -237,7 +254,30 @@ let edMsg = '', edSt = '', edSel = '';
 // 只有几个人、百分比；营业额・人工金额・员工名字不放。
 const LB_WHY = ['已通知店长', '机子已修好', '已让店里补卡', '确认过没问题', '其他'];
 let lbOpen = '', lbMsg = '', lbSaving = false;
-const lbItems = () => ((PT && PT.rows) || []).filter(x => x && x.k === 'lbi');
+const lbItems = () => ((PT && PT.rows) || []).filter(x => x && (x.k === 'lbi' || x.k === 'lbd'));   // lbd＝12/15 考勤机断网（正式版旧画面不认识，所以另起 k）
+// ===== 12/15 K13 考勤机断网实时提醒（会计部 潇潇）=====
+// 电脑 会计部\人工异常\考勤机断网.py 10:00〜24:00 每 15 分钟只读打卡后台的考勤机列表，连续 2 次（约 30 分钟）没连上才算断；停用的机子不报。
+// 行 k＝lbk（现在断着的，潇潇课长最上面红条）、lbd 店栏「考勤机断网」（每次断网一条，人工异常总览里签名）。只有店名・机子名・时间。
+const KD_ROW = '考勤机断网';
+const kdT = s => Date.parse(String(s || '').replace(' ', 'T') + ':00+09:00');
+function kdDur(ms) { const m = Math.max(0, Math.round(ms / 6e4)); return m >= 1440 ? `${Math.floor(m / 1440)} 天${m % 1440 >= 60 ? ' ' + Math.floor(m % 1440 / 60) + ' 小时' : ''}` : m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分钟`; }
+const kdWho = x => String(x.m || '').indexOf(x.st) === 0 ? x.m : `${x.st}・${x.m}`;
+function kdHM(s) { const t = String(s || ''), td = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); return t.slice(0, 10) === td ? t.slice(11, 16) : `${edMD(t.slice(0, 10))} ${t.slice(11, 16)}`; }
+function kdLine(x) {
+  if (x.am) return `${kdWho(x)}：最晚 ${edMD(x.am.slice(0, 10))} 起就没连上（每天早上的打卡日报都是没连上），已经 ${kdDur(Date.now() - kdT(x.am))}以上`;
+  return `${kdWho(x)}：${x.pre ? '最晚 ' + kdHM(x.from) + ' 起就没连上' : kdHM(x.from) + ' 开始断'}，已经断了 ${kdDur(Date.now() - kdT(x.from))}${x.pre ? '以上' : ''}`;
+}
+function renderKd() {
+  const k = ((PT && PT.rows) || []).find(x => x && x.k === 'lbk'); if (!k) return '';
+  const on = k.on || [], hr = new Date(Date.now() + 9 * 3600e3).getUTCHours(), stale = k.at && hr >= 11 && Date.now() - kdT(k.at) > 4 * 3600e3;
+  let h = '';
+  if (on.length) h += `<div class="card" id="kdbar" style="border:2px solid var(--bad);background:var(--redbg)"><div class="ct" style="color:var(--bad)">🔴 考勤机现在没连上 ${on.length} 台（实时监控）</div>`
+    + on.map(x => `<div class="dl">・${esc(kdLine(x))}</div>`).join('')
+    + `<div class="note" style="margin:6px 0 0">没连上＝打了卡也传不上后台，请店里看看网线・Wi-Fi・电源。电脑 10:00〜24:00 每 15 分钟查，连续 2 次（约 30 分钟）没连上才算断；连回来这里自动消失。每次断网在下面「👷 人工异常总览」的「考勤机断网」那行记一笔，可以签名。（${esc(kdHM(k.at))} 传上来的）</div></div>`;
+  if (k.err) h += `<div class="miss">考勤机实时监控：电脑从 ${esc(kdHM(k.errAt))} 起读不到打卡后台，现在的断网情况可能不准。</div>`;
+  else if (stale) h += `<div class="miss">考勤机实时监控：电脑 ${esc(kdHM(k.at))} 以后没再传上来，可能停了。</div>`;
+  return h;
+}
 function lbTog(s, jump) { lbOpen = lbOpen === s && !jump ? '' : s; lbMsg = ''; render(); if (jump) { const e = $('lbov'); if (e) e.scrollIntoView(); } }
 async function lbDo(undo) {
   if (lbSaving) return;
@@ -259,7 +299,7 @@ async function lbDo(undo) {
   lbSaving = false; render();
 }
 function lbStuck(I, to) {   // 到最后一天为止连着几天都是 🔴 的店
-  const R = {}; I.filter(x => x.lv === 'r').forEach(x => (R[x.st] = R[x.st] || new Set()).add(x.d));
+  const R = {}; I.filter(x => x.lv === 'r' && x.st !== KD_ROW).forEach(x => (R[x.st] = R[x.st] || new Set()).add(x.d));
   return Object.keys(R).map(s => { let n = 0; for (let d = to; R[s].has(d); d = edAdd(d, -1)) n++; return [s, n, (I.find(x => x.st === s && x.d === to) || {}).t || '']; }).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
 }
 function lbGroup(L, sg) {   // 连着几天一模一样的合成一行 → [最后一天那条, 第一天]
@@ -269,7 +309,7 @@ function lbGroup(L, sg) {   // 连着几天一模一样的合成一行 → [最�
 }
 function renderLbOv() {
   const hd = ((PT && PT.rows) || []).find(x => x && x.k === 'lbh'); if (!hd || !hd.to) return PT ? '<div class="miss">👷 人工异常：还没有数据（每天早上 6 点多更新）</div>' : '';
-  const I = lbItems(), sg = PT.sg || {}, ds = []; for (let i = 6; i >= 0; i--) { const d = edAdd(hd.to, -i); if (d >= hd.from) ds.push(d); }
+  const I = lbItems(), sg = PT.sg || {}, ds = [], kd = I.filter(x => x.st === KD_ROW).map(x => x.d).sort().pop(), to = kd && kd > hd.to ? kd : hd.to; for (let i = 6; i >= 0; i--) { const d = edAdd(to, -i); if (d >= hd.from) ds.push(d); }   // 12/15 考勤机断网是今天的 → 表多到今天
   const by = {}, r7 = new Set(I.filter(x => x.d >= ds[0]).map(x => x.st)), old = I.filter(x => !r7.has(x.st) && !sg[x.id]).length;   // 最近 7 天没问题的店不列
   I.forEach(x => { if (r7.has(x.st) && (x.d >= ds[0] || !sg[x.id])) (by[x.st] = by[x.st] || []).push(x); });
   const cnt = (L, lv) => L.filter(x => x.lv === lv && !sg[x.id]).length;
@@ -281,14 +321,186 @@ function renderLbOv() {
   h += `<table><tr><th>店</th>${ds.map(d => `<th>${edMD(d)}<br>${ED_WK[edDow(d)]}</th>`).join('')}</tr>`;
   ks.forEach(s => {
     const L = by[s], on = lbOpen === s;
-    h += `<tr class="${on ? 'on' : ''}" onclick="lbTog(${jq(s)})"><td><b>${esc(s)}</b></td>` + ds.map(d => { const x = L.find(y => y.d === d); return `<td>${!x ? '<i>·</i>' : sg[x.id] ? '✅' : (x.lv === 'r' ? '🔴' : '🟡') + (x.c ? `<small>${x.c}家</small>` : '')}</td>`; }).join('') + '</tr>';
+    h += `<tr class="${on ? 'on' : ''}" onclick="lbTog(${jq(s)})"><td><b>${esc(s)}</b></td>` + ds.map(d => { const X = L.filter(y => y.d === d), o = X.filter(y => !sg[y.id]), x = o.find(y => y.lv === 'r') || o[0]; return `<td>${!X.length ? '<i>·</i>' : !o.length ? '✅' : (x.lv === 'r' ? '🔴' : '🟡') + (x.c ? `<small>${x.c}家</small>` : o.length > 1 ? `<small>${o.length}${s === KD_ROW ? '台' : '条'}</small>` : '')}</td>`; }).join('') + '</tr>';
     if (!on) return;
     const op = L.filter(x => !sg[x.id]), dn = L.length - op.length;
     h += `<tr class="on"><td colspan="${ds.length + 1}" class="dt">` + lbGroup(L, sg).map(([x, d0]) => { const g = sg[x.id], n = Math.round((Date.parse(x.d) - Date.parse(d0)) / 864e5) + 1; return `<div class="dl">${g ? '✅' : x.lv === 'r' ? '🔴' : '🟡'} <b>${d0 === x.d ? `${edMD(x.d)}（${ED_WK[edDow(x.d)]}）` : `${edMD(d0)}〜${edMD(x.d)}（连续 ${n} 天）`}</b> ${esc(x.t)}${x.n && d0 === x.d ? `　那天打卡 ${x.n} 人` : ''}${g ? `<br><small>${esc(g[0])}　${esc(String(g[1] || '').slice(5, 16))}${g[2] ? '：' + esc(g[2]) : ''}</small>` : ''}</div>`; }).join('')
       + (op.length ? `<div class="ptsg"><input id="lbw" value="${esc(LS.get('acWho', '') || (AC && AC.owner ? '股东' : ''))}" placeholder="你的名字"><select id="lbr"><option value="">怎么处理的…</option>${LB_WHY.map(w => `<option>${w}</option>`).join('')}</select><input id="lbn" placeholder="说明（选其他必填）"><button onclick="lbDo()"${lbSaving ? ' disabled' : ''}>✅ 这 ${op.length} 条已处理</button></div>` : '')
       + (dn ? `<a onclick="lbDo(1)" style="color:var(--sub);font-size:13px;cursor:pointer">撤销签名</a>` : '') + `<div id="lbm">${lbMsg}</div></td></tr>`;
   });
-  return h + `</table><div class="note" style="margin:6px 0 0">🔴 开门了但没人打卡／考勤机没连上　🟡 缺卡（只打了一次）・超过 14 小时或不到 1 小时・机子刚断　✅ 已签名　· 没问题。「人件费率」＝那天超过本店罚线的店数（周一〜四平时就偏高，参考）。${old ? `最近 7 天没问题、更早还没签名的 ${old} 条不列在这里。` : ''}打卡每天早上 6 点多更新（${esc(String(hd.at).slice(5))}）。</div></div>`;
+  return h + `</table><div class="note" style="margin:6px 0 0">🔴 开门了但没人打卡／考勤机没连上　🟡 缺卡（只打了一次）・超过 14 小时或不到 1 小时・机子刚断　✅ 已签名　· 没问题。「人件费率」＝那天超过本店罚线的店数（周一〜四平时就偏高，参考）。「考勤机断网」＝电脑 10〜24 点每 15 分钟实时查到的（连续约 30 分钟没连上才记；早上 6 点的打卡日报是另外查的）。${old ? `最近 7 天没问题、更早还没签名的 ${old} 条不列在这里。` : ''}打卡每天早上 6 点多更新（${esc(String(hd.at).slice(5))}）。</div></div>`;
+}
+
+// ===== 12/17 🪪 在留卡・新人 =====
+// 股东：「在会计部APP里面做一个员工的在留卡异常分析，每一家店铺需要对方的在留卡和履历书的时候我们才能发工资」
+//   「每家店铺新添加的人需要名字，生日年月，性别，住所，什么签证，可以不可以做。这个只能会计部确认」
+// 名单：电脑 会计部\在留卡核对\在留卡核对.py（指纹打卡的人 × KA 在留卡表・社员名簿）。后台 what=zl（会计部・股东密码能看）、POST what=zldo（只有会计部密码）。
+// 员工个人资料：不存在手机里（不用 LS），写的时候用 POST，不放网址。
+let ZL = null, zlBusy = false, zlErr = '', zlV = 's', zlOpen = '', zlF = null, zlMsg = '', zlSaving = false, zlCk = {}, zlOnly = true;
+const ZL_VISA = ['留学', '家族滞在', '永住者', '日本人の配偶者等', '永住者の配偶者等', '定住者', '日本人', '特定技能1号', '技能', '技術・人文知識・国際業務', '特定活動', '経営・管理', '短期滞在', '其他'];
+async function loadZl(force) {
+  if (zlBusy || (ZL && !force)) return; zlBusy = true; zlErr = '';
+  if (tab === 'zl') render();
+  try { const d = await api('&what=zl'); if (d.error) throw new Error(d.error === 'owner' ? '这个密码不能看' : d.error); if (!d.rows) throw new Error('后台没有回数据'); ZL = d; }
+  catch (e) { zlErr = e.message; }
+  zlBusy = false; if (tab === 'zl') render();
+}
+const zlToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const zlDays = e => Math.round((Date.parse(e) - Date.parse(zlToday())) / 864e5);
+function zlHint(v) {
+  v = String(v || '');
+  if (!v) return '';
+  if (/短期/.test(v)) return '短期滞在不可以工作';
+  if (/日本人$|日籍|永住|定住|配偶|日配|永配/.test(v)) return '没有工作限制，什么工作都可以做';
+  if (/留学|家族/.test(v)) return '要有「資格外活動許可」（看卡背面），而且每周 28 小时以内';
+  if (/特定技能/.test(v)) return '只能在许可的公司和工作范围里做';
+  if (/特定活/.test(v)) return '要看护照里的「指定書」写了能不能工作';
+  if (/技能/.test(v)) return '只能做许可的工作（例：中国料理的厨师）';
+  if (/技術|技术|人文|国際|国际/.test(v)) return '一般不能做店里接客・厨房，先问行政書士';
+  return '看卡上「就労制限の有無」写了什么';
+}
+// 一个人现在的样子：r 红（没齐）・y 黄（提醒）・d 在留卡资料齐了・res 履历书・ok 全齐
+function zlSt(x) {
+  const R = (ZL.R || {})[x.id] || {}, I = R.info, s = R.same && (x.sus || []).concat(zlLeft(x.st)).find(q => q.nm === R.same[0]), B = I ? { v: I.v, e: I.e || '', src: '会计部确认' } : s ? Object.assign({}, s, { src: s.src + '「' + s.nm + '」' }) : x.src ? x : null;
+  const r = [], y = [], g = !!(x.g || (s && s.g));   // g＝表里名字绿色底：发 10 月工资时会计部已经确认（12/17 股东）
+  if (I && I.can === '不可以') r.push('会计部确认：不可以做');
+  if (!B) r.push(x.sus ? `表里有「${x.sus.map(q => q.nm).join('」「')}」，名字差一点，是不是同一个人？` : '没有在留卡资料');
+  else {
+    const jp = /^日本人$|^日籍/.test(B.v || ''), n = B.e ? zlDays(B.e) : null, up = !I && (B.up || 0);
+    if (!B.v) (g ? y : r).push(g ? '10 月已确认，但表里签证种类没写，请补上' : '签证种类没写');
+    else if (!jp && !B.e) (g ? y : r).push(B.er ? `期限看不懂：${B.er}` : g ? '10 月已确认，但表里在留期限没写，请补上' : '在留期限没写');
+    if (n != null && n < 0) (I && I.can === '可以' && I.t.slice(0, 10).replace(/\//g, '-') > B.e ? y : r).push(`在留卡过期 ${-n} 天${up ? '（表里写更新中）' : ''}`);
+    else if (n != null && n <= 60) y.push(`还有 ${n} 天到期`);
+    if (/那页/.test(B.src || '')) y.push(`资料来自${B.src}，请看是不是同一个人`);
+  }
+  const nw = !!x.new && !I;
+  if (nw) r.push('新人，资料要会计部确认');
+  const res = R.res || (g ? ['绿底', ''] : null);
+  return { R, I, B, s, r, y, nw, g, bad: r.length > 0, res, ok: !r.length && !!res };
+}
+const zlLeft = s => ((ZL.rows.find(q => q.k === 'l' && q.st === s) || {}).L || []);   // 表里这家店还没对上人的名字
+const zlP = () => ZL.rows.filter(x => x.k === 'p').map(x => Object.assign({ S: zlSt(x) }, x));
+function zlSet(k, v) { zlF[k] = v; if (k === 'v' || k === 'can') render(); }
+function zlGo(v) { zlV = v; zlF = null; zlMsg = ''; render(); }
+function zlTog(s) { zlOpen = zlOpen === s ? '' : s; zlF = null; zlMsg = ''; zlCk = {}; render(); }
+function zlEdit(id) {
+  if (zlF && zlF.id === id) { zlF = null; render(); return; }
+  const x = ZL.rows.find(q => q.id === id), S = zlSt(x), b = S.I || {}, c = S.s || {}, e = S.B || {}, v = String(e.v || '');
+  zlF = { id, isNew: !!x.new, nm: b.nm || x.zn || x.nm, st: x.st, bd: b.bd || x.b || c.b || '', sex: b.sex || (/男/.test(x.s) ? '男' : /女/.test(x.s) ? '女' : ''), ad: b.ad || x.a || c.a || '', v: v, e: e.e || '', can: b.can || '', note: b.note || '' };
+  zlMsg = ''; render();
+}
+function zlAdd() { zlF = { id: '', isNew: true, nm: '', st: '', bd: '', sex: '', ad: '', v: '', e: '', can: '', note: '' }; zlMsg = ''; render(); }
+async function zlPost(act, ids, v, done) {
+  if (zlSaving) return;
+  const who = (($('zlw') || {}).value || LS.get('acWho', '') || '').trim();
+  if (!who) { zlMsg = '<div class="err">请先在最上面写你的名字</div>'; render(); return; }
+  LS.set('acWho', who); zlSaving = true; zlMsg = '<div class="note">保存中…</div>'; render();
+  try {
+    for (let i = 0; i < Math.max(1, ids.length); i += 50) {
+      const d = await fetch(API, { method: 'POST', body: JSON.stringify({ what: 'zldo', k: K, dv: DV, ua: DVUA, act, ids: ids.slice(i, i + 50), v, who, isNew: v && v.isNew ? 1 : 0 }) }).then(r => r.json());
+      if (d.error) throw new Error(d.error === 'device' ? '这台手机没登记' : d.error === 'key' ? '密码不对' : d.error);
+      if (!d.rows) throw new Error('后台没有回数据');
+      ZL = d;
+    }
+    zlMsg = `<div class="ok">✓ ${done}</div>`; zlF = null; zlCk = {};
+  } catch (e) { zlMsg = `<div class="err">没保存：${esc(e.message)}</div>`; }
+  zlSaving = false; render();
+}
+function zlSave() {
+  const f = zlF, jp = /^日本人$/.test(f.v), e = [];
+  if (!f.nm) e.push('名字'); if (!f.st) e.push('店铺');
+  if (f.isNew) { if (!f.bd) e.push('生日'); if (!f.sex) e.push('性别'); if (!f.ad) e.push('住所'); }
+  if (!f.v) e.push('签证种类'); if (!jp && !f.e) e.push('在留期限'); if (!f.can) e.push('可以做／不可以做');
+  if (e.length) { zlMsg = `<div class="err">还没写：${e.join('、')}</div>`; render(); return; }
+  if (f.can === '可以' && f.e && zlDays(f.e) < 0 && !f.note) { zlMsg = '<div class="err">卡已经过期还选「可以做」，请在备注写原因（例：更新申请中，看过申请受付票）</div>'; render(); return; }
+  zlPost(f.id ? 'info' : 'add', f.id ? [f.id] : [], f, `${f.nm}：已确认「${f.can}做」`);
+}
+function zlForm() {
+  const f = zlF, I = (k, l, t, ph) => `<label>${l}<input type="${t || 'text'}" value="${esc(f[k])}" placeholder="${ph || ''}" ${t === 'date' ? 'max="2099-12-31" ' : ''}oninput="zlF.${k}=this.value"></label>`;
+  const S = (k, l, O) => `<label>${l}<select onchange="zlSet('${k}',this.value)"><option value="">请选…</option>${O.map(o => `<option${o === f[k] ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+  const vs = !f.v || ZL_VISA.indexOf(f.v) >= 0 ? ZL_VISA : [f.v].concat(ZL_VISA), st = [...new Set(ZL.rows.filter(x => x.k === 'p').map(x => x.st))].sort();
+  return `<div class="fm zlfm">` + (f.id ? '' : S('st', '店铺', st)) + I('nm', '名字（照在留卡写）')
+    + (f.isNew ? I('bd', '生年月日', 'date') + S('sex', '性别', ['男', '女']) + I('ad', '住所', '', '看在留卡，搬过家看背面') : '')
+    + S('v', '什么签证（在留資格）', vs) + (f.v ? `<div class="zlh">💡 ${esc(zlHint(f.v))}</div>` : '') + (f.v === '日本人' ? '' : I('e', '在留期限', 'date'))
+    + `<label>可以不可以做</label><div class="zlcan"><button class="${f.can === '可以' ? 'y' : ''}" onclick="zlSet('can','可以')">⭕ 可以做</button><button class="${f.can === '不可以' ? 'n' : ''}" onclick="zlSet('can','不可以')">❌ 不可以做</button></div>`
+    + I('note', '备注（可以不写）') + `<button class="btn" onclick="zlSave()"${zlSaving ? ' disabled' : ''}>✅ 会计部确认，保存</button><button class="btn sub" onclick="zlF=null;zlMsg='';render()">取消</button>${zlMsg}</div>`;
+}
+function zlCard(x, can) {
+  const S = x.S, B = S.B || {}, I = S.I, on = zlF && zlF.id === x.id;
+  const line = [B.v, B.e ? `到 ${B.e.replace(/-/g, '/')}` : ''].filter(Boolean).join('　');
+  let h = `<div class="it ${S.r.length ? 'cr' : S.y.length || !S.res ? 'cyy' : 'sg'}"><div class="nm">${can && !S.res && zlV === 's' ? `<input type="checkbox" class="zlck" ${zlCk[x.id] ? 'checked' : ''} onchange="zlCk[${jq(x.id)}]=this.checked;zlBtn()">` : ''}${esc(x.nm)}${x.zn && x.zn !== x.nm ? `<small style="margin-left:6px">卡上：${esc(x.zn)}</small>` : ''}${x.new ? '<span class="nw">新人</span>' : ''}${S.g ? '<span class="zlgr">10月已确认</span>' : ''}<small>${x.man ? '手动加的' : x.n1 || x.n2 ? `${+ZL.rows[0].m1.slice(5)}月打卡 ${x.n1} 天${ZL.rows[0].m2 !== ZL.rows[0].m1 ? `・${+ZL.rows[0].m2.slice(5)}月 ${x.n2} 天` : ''}` : ''}${x.new && x.f ? `・${edMD(x.f)} 第一次` : ''}</small></div>`;
+  h += S.r.map(t => `<div class="zlb">🔴 ${esc(t)}</div>`).join('') + S.y.map(t => `<div class="zly">🟡 ${esc(t)}</div>`).join('');
+  if (line) h += `<div class="dl">🪪 ${esc(line)}</div>`;
+  if (I && x.new) h += `<div class="dl">${esc([I.bd && I.bd.replace(/-/g, '/') + ' 生', I.sex, I.ad].filter(Boolean).join('　'))}</div>`;
+  if (I) h += `<div class="sgd">${I.can === '可以' ? '⭕ 可以做' : '❌ 不可以做'}（${esc(I.w)} ${esc(I.t.slice(5))}）${I.note ? `<br>备注：${esc(I.note)}` : ''}${can ? `<a onclick="zlPost('${x.man ? 'del' : 'uninfo'}',[${jq(x.id)}],{},'已撤销')">撤销</a>` : ''}</div>`;
+  if (S.s && !I) h += `<div class="sgd">和「${esc(S.s.nm)}」是同一个人（${esc(S.R.same[1])} ${esc(S.R.same[2].slice(5))}）${can ? `<a onclick="zlPost('unsame',[${jq(x.id)}],{},'已撤销')">撤销</a>` : ''}</div>`;
+  const pf = x.pf || {}; if (pf.c || pf.r) h += `<div class="dl">📎 文件夹里已放：${[pf.c && `在留卡（${esc(pf.c)}）`, pf.r && `履历书（${esc(pf.r)}）`].filter(Boolean).join('、')}</div>`;
+  h += `<div class="dl">📄 履历书：${S.res && !S.R.res ? '✅ 10 月已确认（表里绿色底）' : S.res ? `✅ 有（${esc(S.res[0])} ${esc(S.res[1].slice(5))}）${can ? `　<a onclick="zlPost('unres',[${jq(x.id)}],{},'已撤销')">撤销</a>` : ''}` : '<b>还没确认</b>'}</div>`;
+  if (can) {
+    h += '<div class="zlbt">';
+    if (!S.B && x.sus) h += x.sus.map(q => `<button onclick="zlPost('same',[${jq(x.id)}],{as:${jq(q.nm)}},'已记住是同一个人')">就是「${esc(q.nm)}」</button>`).join('');
+    const lf = S.B ? [] : zlLeft(x.st).filter(q => !(x.sus || []).some(z => z.nm === q.nm));
+    if (lf.length) h += `<select class="zlsel" onchange="if(this.value)zlPost('same',[${jq(x.id)}],{as:this.value},'已记住是同一个人')"><option value="">表里是哪个名字？点这里选（${lf.length}）</option>${lf.map(q => `<option value="${esc(q.nm)}">${esc(q.nm)}${q.g ? '　🟢10月已确认' : ''}</option>`).join('')}</select>`;
+    h += `<button class="${S.r.length ? 'p' : ''}" onclick="zlEdit(${jq(x.id)})">${on ? '收起' : x.new && !I ? '填新人资料' : I ? '改资料' : S.r.length ? '看过卡，填资料' : '改资料'}</button>` + (S.res ? '' : `<button onclick="zlPost('res',[${jq(x.id)}],{},'履历书已确认')">履历书有了</button>`) + '</div>';
+  }
+  return h + (on ? zlForm() : '') + '</div>';
+}
+// 🟢 10月对照：在留卡表绿色底 × 26.10 工资明细 × 10 月打卡（12/17 股东：「绿色底的给工资明细也一起对照下」「也可以跟打卡机一起确认」）
+function zlCmp() {
+  const C = ZL.rows.filter(q => q.k === 'c'), t = f => C.reduce((a, q) => a + f(q), 0);
+  if (!C.length) return '<div class="miss">还没有对照数据</div>';
+  const bad = q => q.g0.length + q.w0.length + (q.p0 || []).length + q.k0.length, B = (c, l, L) => L.length ? `<div class="${c}">${l}（${L.length}）</div><div class="dl">${L.join('、')}</div>` : '';
+  let h = `<div class="card"><div class="ct">11 月发的 10 月工资：三边对得上吗</div><div class="zlk"><div><b>${t(q => q.g)}</b>绿底的人</div><div class="g"><b>${t(q => q.ok)}</b>工资明细<br>也有</div><div class="o"><b>${t(q => q.pr.length)}</b>名字写法<br>不同</div><div class="r"><b>${t(bad)}</b>处要看</div></div><div class="note">绿底＝KA 在留卡表里名字是绿色的（会计部已确认）。社员看名簿，不算在「没有绿底」里。三幸園没有打卡和这份工资明细，不在这里。</div></div>`;
+  C.slice().sort((a, b) => bad(b) - bad(a)).forEach(q => {
+    const n = bad(q), e = q.w0.map(w => esc(w[0]));
+    h += `<details class="it ${n ? 'cyy' : 'sg'}"><summary><b>${esc(q.st)}</b>　绿底 ${q.g}・工资明细也有 ${q.ok}　${n ? `<b style="color:var(--warn)">要看 ${n}</b>` : '✅'}</summary>`
+      + B('zlb', '🔴 工资明细有，在留卡表没有绿底', e) + B('zly', '🟡 绿底，工资明细里找不到这个名字', q.g0.map(esc))
+      + (q.g0.length && e.length ? '<div class="zlh">💡 上面两行很可能是同一批人（一边写片假名，一边写罗马字或汉字），请对一下</div>' : '')
+      + B('zly', '🟡 有工资，10 月没找到打卡', (q.p0 || []).map(esc)) + B('zly', '🟡 10 月有打卡，工资明细里找不到', q.k0.map(w => `${esc(w[0])} ${w[1]}天`))
+      + B('dl', '✏ 名字写法不同（绿底 → 工资明细），请统一', q.pr.map(w => `${esc(w[0])} → ${esc(w[1])}`))
+      + (q.p0 ? '' : `<div class="dl">🕘 这家店 10 月多数人没打卡（只对上 ${q.cov}%），打卡这边不比</div>`) + '</details>';
+  });
+  return h;
+}
+function zlBtn() { const n = Object.keys(zlCk).filter(k => zlCk[k]).length, b = $('zlall'); if (b) { b.disabled = !n; b.textContent = n ? `✅ 打勾的 ${n} 人：履历书有了` : '先在名字前面打勾'; } }
+function zlAllCk(ids) { const all = ids.every(i => zlCk[i]); zlCk = {}; if (!all) ids.forEach(i => { zlCk[i] = true; }); render(); }
+function renderZl() {
+  if (!ZL) return zlErr ? `<div class="miss">读不到：${esc(zlErr)}</div><button class="btn sub" onclick="loadZl(true)">再读一次</button>` : '<div class="note">读取中…</div>';
+  const H = ZL.rows[0] || {}; if (H.k !== 'h') return '<div class="miss">电脑还没有传名单</div>';
+  const P = zlP(), can = !!ZL.can, m = +H.m1.slice(5), n = f => P.filter(f).length, nw = P.filter(x => x.new), wait = nw.filter(x => !x.S.I);
+  let h = `<div class="card"><div class="ct">发 ${m} 月工资前：在留卡・履历书齐了没有</div><div class="zlk"><div><b>${P.length}</b>人</div><div class="g"><b>${n(x => x.S.ok)}</b>都齐了</div><div class="r"><b>${n(x => x.S.bad)}</b>在留卡有问题</div><div class="o"><b>${n(x => !x.S.res)}</b>履历书没确认</div></div>`
+    + (can ? `<input id="zlw" value="${esc(LS.get('acWho', ''))}" placeholder="你的名字（确认时会记下来）" onchange="LS.set('acWho',this.value.trim())">` : '<div class="note">🔒 这里只能看。确认只有会计部密码能做。</div>') + (zlF ? '' : zlMsg) + '</div>';
+  const bad = Object.keys(H.bad || {});
+  if (bad.length) h += `<div class="miss">⚠ ${bad.map(esc).join('、')}：考勤机最近常没连上，名单可能少人，发工资前请跟店里对一次人数。</div>`;
+  if ((H.why || []).length) h += `<div class="miss">${H.why.map(esc).join('<br>')}</div>`;
+  if (/^https:\/\/drive\.google\.com\//.test(H.url || '')) h += `<a class="btn sub" style="text-align:center;text-decoration:none" href="${esc(H.url)}" target="_blank" rel="noopener">📂 打开「在留卡履历书」文件夹（每家店・每个月，放 PDF 或照片）</a>`;
+  h += `<div class="seg2 zl3"><button class="${zlV === 's' ? 'on' : ''}" onclick="zlGo('s')">🏠 每家店检查</button><button class="${zlV === 'n' ? 'on' : ''}" onclick="zlGo('n')">🆕 新人 ${wait.length ? `还有 ${wait.length} 人` : '都确认了'}</button><button class="${zlV === 'c' ? 'on' : ''}" onclick="zlGo('c')">🟢 10月对照</button></div>`;
+  if (zlV === 'c') return h + zlCmp();
+  const sts = [...new Set(P.map(x => x.st))];
+  if (zlV === 's') {
+    const c = (s, f) => P.filter(x => x.st === s && f(x)).length;
+    sts.sort((a, b) => c(b, x => x.S.bad) - c(a, x => x.S.bad) || (a < b ? -1 : 1));
+    h += '<div class="card"><table class="zlt"><tr><th>店</th><th>人数</th><th>在留卡<br>有问题</th><th>履历书<br>没确认</th><th>都齐了</th></tr>';
+    sts.forEach(s => {
+      const L = P.filter(x => x.st === s), b = L.filter(x => x.S.bad).length, q = L.filter(x => !x.S.res).length, k = L.filter(x => x.S.ok).length;
+      h += `<tr class="${zlOpen === s ? 'on' : ''}" onclick="zlTog(${jq(s)})"><td><b>${esc(s)}</b> ${zlOpen === s ? '▴' : '▾'}</td><td>${L.length}</td><td class="${b ? 'r' : 'g'}">${b || '✓'}</td><td class="${q ? 'o' : 'g'}">${q || '✓'}</td><td>${k === L.length ? '✅' : k}</td></tr>`;
+      if (zlOpen !== s) return;
+      const V = zlOnly ? L.filter(x => !x.S.ok) : L, ids = V.filter(x => !x.S.res).map(x => x.id);
+      V.sort((a, b2) => b2.S.r.length - a.S.r.length);
+      h += `</table><div class="zls"><div class="zlbt"><button onclick="zlOnly=!zlOnly;render()">${zlOnly ? `只看没齐的（${V.length}）・点这里看全部` : '看全部中・点这里只看没齐的'}</button>${can && ids.length ? `<button onclick='zlAllCk(${esc(JSON.stringify(ids)).replace(/'/g, '&#39;')})'>全部打勾／取消</button>` : ''}</div>`
+        + (can && ids.length ? `<button class="btn" id="zlall" onclick="zlPost('res',Object.keys(zlCk).filter(k=>zlCk[k]),{},'履历书已确认')"${Object.keys(zlCk).some(k => zlCk[k]) ? '' : ' disabled'}>${Object.keys(zlCk).some(k => zlCk[k]) ? `✅ 打勾的 ${Object.keys(zlCk).filter(k => zlCk[k]).length} 人：履历书有了` : '先在名字前面打勾'}</button>` : '')
+        + ((H.un || {})[s] ? `<div class="miss">📎 文件夹里有 ${H.un[s].length} 个文件认不出是谁（文件名请写「名字_在留卡」或「名字_履历书」）：${H.un[s].map(esc).join('、')}</div>` : '')
+        + (V.length ? V.map(x => zlCard(x, can)).join('') : '<div class="ok">✅ 这家店都齐了</div>') + '</div><table class="zlt">';
+    });
+    h += '</table></div>';
+  } else {
+    h += `<div class="note" style="margin:0 2px 6px">新来的人要写全 6 项：名字・生日・性别・住所・什么签证・可以不可以做。${can ? '' : '由会计部填写确认。'}</div>` + (can ? (zlF && !zlF.id ? `<div class="it">${zlForm()}</div>` : `<button class="btn sub" onclick="zlAdd()">＋ 名单里没有的新人，手动加</button>`) : '');
+    const G = sts.map(s => [s, wait.filter(x => x.st === s)]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length), dn = nw.filter(x => x.S.I);
+    G.forEach(([s, L]) => { h += `<div class="grp">${esc(s)}　还有 ${L.length} 人</div>` + L.map(x => zlCard(x, can)).join(''); });
+    if (!wait.length) h += '<div class="ok">✅ 新人都确认了</div>';
+    if (dn.length) h += `<details><summary class="grp">已确认的新人 ${dn.length}</summary>${dn.map(x => zlCard(x, can)).join('')}</details>`;
+  }
+  return h + `<div class="note" style="margin-top:8px">名单＝指纹打卡 ${m} 月${H.m2 !== H.m1 ? `・${+H.m2.slice(5)} 月` : ''}打过卡的人（三幸園没有打卡，照在留卡表列）。在留卡资料＝KA 云端「各店铺兼职信息_在留卡」（${esc(H.card.slice(5))} 存的）和社员名簿。电脑 ${esc(H.at.slice(5))} 核对。新人＝11/1 以后第一次打卡，而且 10 月工资表里没有的人。在这里填的资料只存在 APP 后台，不会改 KA 的表。</div>`;
 }
 
 function tdLoad(force) { loadCy(force); loadNh(force); loadPt(force); loadNs(force); tdWait(); }
@@ -327,7 +539,7 @@ function edData() {
     (PT.rows || []).forEach(x => {
       if (!x) return;
       if (x.k === 'it') add('pt', tdDay(x.d), sg[x.id], `${x.st || ''} ${x.t || ''}`, x.lv);
-      else if (x.k === 'lbi') add('lb', x.d, sg[x.id], `${x.st}：${x.t}`, x.lv);
+      else if (x.k === 'lbi' || x.k === 'lbd') add('lb', x.d, sg[x.id], `${x.st}：${x.t}`, x.lv);
       else if (x.k === 'gzi' && !sg[x.id]) gz++;
       else if (x.k === 'bki' && !sg[x.id]) bk++;
     });
@@ -354,6 +566,7 @@ function edText(D) {
   });
   if (D.old.n) L.push(`更早还没处理：${D.old.n} 条`);
   { const hd = ((PT && PT.rows) || []).find(x => x && x.k === 'lbh'), st = hd && hd.to ? lbStuck(lbItems(), hd.to) : []; if (st.length) L.push('👷 人工一直没解决：' + st.map(x => `${x[0]} 连续 ${x[1]} 天没人打卡${/全都没连上/.test(x[2]) ? '（考勤机没连上）' : ''}`).join('；')); }
+  { const k = ((PT && PT.rows) || []).find(x => x && x.k === 'lbk'); if (k && (k.on || []).length) L.push('🔴 考勤机现在没连上（实时监控）：' + k.on.map(kdLine).join('；')); }
   if (D.O.length) L.push('不是每天出的，还没处理：' + D.O.map(o => `${o[1].replace(/^\S+ /, '')} ${o[2]} 条`).join('、'));
   L.push('APP：https://eeesion1-code.github.io/kuaiji/');
   return L.join('\n');
@@ -373,6 +586,7 @@ function renderTd() {
   const tc = D.days[0], tg = D.G[tc] || {}, isT = tc === D.today;
   let h = `<div class="note" style="margin:0 2px 6px">📅 <b>${ED_WHO}</b><br>每天出的异常有没有处理（在各页签了名＝处理了）。周二〜周五查前一天的，周一查上周五・六・日的。点格子看还没处理的是哪几条。${busy ? ' <b>读取中…</b>' : ''}</div>`;
   if (D.miss.length && !busy) h += `<div class="miss">还没读到：${esc(D.miss.join('、'))}（按下面「重新读取」）</div>`;
+  h += renderKd();   // 12/15 K13 考勤机断网实时提醒（最上面）
   // 今天要查的
   h += `<div class="card"><div class="ct">${isT ? '今天' : '最近一个工作日'} ${edLbl(tc)} 要查 ${edCover(tc).map(edMD).join('・')} 的异常</div><div class="kp" style="grid-template-columns:repeat(${ED_PG.length},1fr);margin:6px 0 0">`
     + ED_PG.map(([k, nm]) => { const a = tg[k] || { n: 0, done: 0, r: 0, rd: 0 }; const left = a.r - a.rd; return `<div style="cursor:pointer" onclick="edPick(${jq(tc + '|' + k)})"><b style="color:${!a.r ? '#9ca3af' : left ? 'var(--bad)' : '#16a34a'}">${a.r ? (left ? left : '✅') : '—'}</b><small>${nm}　🔴 出 ${a.r} 条、处理 ${a.rd}${a.n - a.r ? '<br>🟡 ' + (a.n - a.r) + ' 条要看、看了 ' + (a.done - a.rd) : ''}</small></div>`; }).join('') + '</div></div>';
@@ -381,7 +595,7 @@ function renderTd() {
   D.days.forEach(c => {
     const g = D.G[c] || {};
     h += `<tr style="border-top:1px solid #eee"><td style="padding:5px 2px;white-space:nowrap">${c === D.today ? '<b>今天</b> ' : ''}${edLbl(c)}</td><td style="color:#6b7280">${edCover(c).map(edMD).join('・')}</td>`
-      + ED_PG.map(([k]) => { const e = edCell(g[k], c === D.today), v = c + '|' + k; return `<td style="text-align:center;color:${e.c};font-weight:600;cursor:pointer;${edSel === v ? 'background:#fef3c7;' : ''}" onclick="edPick(${jq(v)})">${e.s}${e.y ? `<br><small style="color:#9ca3af;font-weight:400">${e.y}</small>` : ''}</td>`; }).join('') + '</tr>';
+      + ED_PG.map(([k]) => { const e = edCell(g[k], c === D.today), v = c + '|' + k; return `<td style="text-align:center;color:${e.c};font-weight:600;cursor:pointer;${edSel === v ? 'background:var(--warnbg);' : ''}" onclick="edPick(${jq(v)})">${e.s}${e.y ? `<br><small style="color:#9ca3af;font-weight:400">${e.y}</small>` : ''}</td>`; }).join('') + '</tr>';
   });
   h += '</table>';
   if (D.old.n) h += `<div class="note" style="margin:6px 2px 0">更早（10 个工作日以前）还没处理：${D.old.n} 条（${ED_PG.filter(p => D.old[p[0]]).map(p => p[1] + ' ' + D.old[p[0]]).join('、')}）</div>`;
@@ -540,7 +754,7 @@ async function loadRq() {
   if (rqBusy || Date.now() - rqAt < 20000) return; rqBusy = true; rqAt = Date.now();
   try {
     const d = await api('&what=acreq');
-    if (d && d.rows) { RQ = d; rqErr = ''; rqMsg = ''; LS.set('acrq', JSON.stringify(d)); }
+    if (d && d.rows) { RQ = d; rqErr = ''; rqMsg = ''; LS.set('acrq', JSON.stringify(d)); upNotice(d.rows, 'acUpSeen', () => go('msg')); }
     else rqErr = d && d.error === 'device' ? '这台手机没登记' : '读不到（' + ((d && d.error) || '') + '）';
   } catch (e) { rqErr = '读不到（' + e.message + '）'; }
   rqBusy = false; if (tab === 'msg') render();
@@ -548,7 +762,8 @@ async function loadRq() {
 async function rqDo(q, okText) {
   sendMsg = ''; rqMsg = '<div class="note">保存中…</div>'; render();   // 上一次的提示先清掉
   try {
-    const d = await api('&what=acreq' + q + '&who=' + encodeURIComponent(LS.get('acWho', '') || (RQ && RQ.owner ? '股东' : '')));
+    const w = LS.get('acWho', '') || (RQ && RQ.owner ? '股东' : '');
+    const d = await api('&what=acreq' + q + '&who=' + encodeURIComponent(/^&act=(add|reply)&/.test(q) ? whoTag(w) : w));
     if (d.error) throw new Error(d.error === 'device' ? '这台手机没登记' : d.error);
     RQ = d; LS.set('acrq', JSON.stringify(d)); rqOpen = ''; rqBack = false; rqMsg = `<div class="ok">✓ ${okText}</div>`;
   } catch (e) { rqMsg = `<div class="err">没保存：${esc(e.message)}</div>`; }
@@ -561,10 +776,120 @@ function rqDbackGo() { const w = ($('rqdwhy') || {}).value || ''; if (!w.trim())
 function rqYes(id, yes) { rqDo('&act=' + (yes ? 'yes' : 'no') + '&id=' + id, yes ? '同意做，Claude 下次处理。' : '这条不做了。'); }
 function rqReply(id) { const v = ($('rqr_' + id) || {}).value || ''; if (!v.trim()) return; rqDo('&act=reply&id=' + id + '&v=' + encodeURIComponent(v.trim()), '补充好了，Claude 下次一起处理。'); }
 function rqToggle(id) { rqOpen = rqOpen === id ? '' : id; rqMsg = ''; render(); }
+/* 12/3 用户：「上线时候他们会有什么提醒他们是上线了？」「加，四个部门都加」→ 部门提的需求 3 天内刚上线、这台手机还没看过：
+   底部出一条「🎉 新功能已上线」，点文字去「💡 提需求」、点 ✕ 关掉，看过的记在手机里不再提醒。对话（【对话】）不算。 */
+function upNotice(rows, key, open) {
+  let seen = [];
+  try { seen = JSON.parse(LS.get(key, '[]')) || []; } catch (e) { seen = []; }
+  const ts = r => Date.parse(String(r.up || r.t || '').replace(/\//g, '-').replace(' ', 'T') + ':00+09:00') || 0;
+  const fresh = (rows || []).filter(r => r.st === '已上线' && String(r.v || '').indexOf('【对话】') !== 0 && seen.indexOf(r.id) < 0 && Date.now() - ts(r) < 3 * 864e5);
+  let el = document.getElementById('upban');
+  if (!fresh.length) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'upban'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:16px;z-index:60;max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center;padding:12px 14px;border-radius:14px;background:#16a34a;color:#fff;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+  const txt = fresh.map(r => r.id + ' ' + String(r.v || '').replace(/^【[^】]*】/, '').split('\n')[0].slice(0, 30)).join('；');
+  el.innerHTML = `<span style="flex:1;cursor:pointer">🎉 新功能已上线：${esc(txt)}</span><b style="cursor:pointer;padding:0 6px;font-size:18px">✕</b>`;
+  const done = () => { LS.set(key, JSON.stringify(seen.concat(fresh.map(r => r.id)).slice(-200))); el.remove(); };
+  el.firstChild.onclick = () => { done(); open(); };
+  el.lastChild.onclick = done;
+}
 /* 12/3 用户：「也能跟你对话，解决问题」「现在三个部门一起加」。「💬 问 Claude」：单子开头【对话】，电脑每 1 分钟查（需求监视.py --chat），
    Claude 用 act=reply 回（名字 Claude），回完放「要问你」＝等员工；员工再回一句 → 后台回到「新」→ Claude 接着回；解决了标「已上线」＝已解决。后台不用改。 */
 const CHAT_TAG = '【对话】';
 const isChat = r => String(r.v || '').indexOf(CHAT_TAG) === 0;
+/* 12/17 股东：「根据他们的手机识别，把他们的对话框放在最上面，不然要一直往下拉」「追加搜索自己号就能找到自己所有跟你聊的」。
+   认人：① 从这台手机发的，名字后面自动带手机编号（DV 前 6 位，「陈 #527977」，画面上不显示，搜得到）；② 以前没带编号的，按这台手机写过的名字对（「Claude（代 X）」也算 X 的）。
+   后台不用改。后台一次给最近 100 条，再以前的搜不到。 */
+const DV6 = DV.slice(0, 6);
+const whoN = w => String(w || '').replace(/ ?#[0-9a-f]{6}$/, '').trim() || '（没写名字）';
+const whoTag = w => (String(w || '').trim().slice(0, 12) + ' #' + DV6).trim();
+const txN = v => String(v || '').replace(/(\n【补充 [^】]*?) ?#[0-9a-f]{6}】/g, '$1】');
+const meNorm = s => whoN(s).replace(/^Claude（代 ?(.*)）$/, '$1').replace(/\s+/g, '').toLowerCase();
+let fdQ = '', fdKeep = null, meChat = false, meOld = false, meAll = false, otChat = null, otRq = null;
+function meNames() {   // 这台手机写过的名字（改过名字也记得以前的）
+  let L = [];
+  try { L = JSON.parse(LS.get('rqMeNames', '[]')) || []; } catch (e) { L = []; }
+  return L.concat(LS.get('acWho', '')).map(meNorm).filter((x, i, a) => x && x !== '（没写名字）' && a.indexOf(x) === i);
+}
+function meSave(w) {
+  w = String(w || '').trim(); LS.set('acWho', w);
+  if (w) { let L = []; try { L = JSON.parse(LS.get('rqMeNames', '[]')) || []; } catch (e) { L = []; } if (L.indexOf(w) < 0) LS.set('rqMeNames', JSON.stringify(L.concat(w).slice(-8))); }
+}
+function isMine(r) {
+  if (String(r.who || '').endsWith('#' + DV6) || String(r.v || '').indexOf('#' + DV6 + '】') >= 0) return true;
+  const N = meNames(); if (!N.length) return false;
+  const W = [r.who], re = /\n【补充 \S+ \S+ ([^】]*)】/g; let m;
+  while ((m = re.exec(String(r.v || '')))) W.push(m[1]);
+  return W.some(w => N.indexOf(meNorm(w)) >= 0);
+}
+const rqDone = r => r.st === '已上线' || r.st === '不做';
+const rqAsk = r => r.st === '要问你' || r.st === '部门确认中' ? 0 : 1;   // 要自己回的排前面
+function fdHit(r, q) {   // 几个词用空格分开＝都要有；搜编号时那条排第一，后面是提到它的
+  const s = [r.who, txN(r.v), r.note, r.back].join('\n').toLowerCase(), s2 = s.replace(/\s+/g, ''), id = String(r.id).toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(t => { t = t.replace(/^#/, ''); return id === t || (t === DV6 && isMine(r)) || (/^[a-z]\d+$/.test(t) ? new RegExp('(^|[^a-z0-9])' + t + '(?!\\d)').test(s) : s2.indexOf(t) >= 0); });
+}
+function fdHtml() {
+  const q = fdQ.trim(); if (!q) return '';
+  const R = (RQ ? RQ.rows || [] : []).filter(r => fdHit(r, q)), ex = R.filter(r => String(r.id).toLowerCase() === q.toLowerCase()), c = R.filter(isChat), o = R.filter(r => !isChat(r)), no = r => ex.indexOf(r) < 0;
+  return `<div class="card" style="border:2px solid var(--brand)"><div class="ct">🔍 找到 ${R.length} 条：对话 ${c.length}・需求 ${o.length}</div>`
+    + (R.length ? '' : '<div class="note">没找到。名字写短一点试试（例「曾」），或用编号（例「K15」）。</div>')
+    + ex.map(r => isChat(r) ? chatHtml(r) : rqRow(r)).join('') + c.filter(no).slice(0, 40).map(chatHtml).join('') + o.filter(no).slice(0, 40).map(rqRow).join('') + (Math.max(c.length, o.length) > 40 ? '<div class="note">太多了，先显示最近的；再加一个词缩小。</div>' : '') + '</div>';
+}
+function fdVals() { const k = {}; document.querySelectorAll('#fdrest input, #fdrest textarea').forEach(e => { if (e.id && e.value) k[e.id] = e.value; }); return k; }
+function fdPut(k) { Object.keys(k || {}).forEach(i => { const e = $(i); if (e && !e.value) e.value = k[i]; }); }
+function fdRe() { const k = fdVals(); render(); fdPut(k); }   // 重画，但写到一半的字留着
+function fdGo(v) {   // 搜的时候只重画结果，输入框不动（中文输入法不会被打断）；写到一半的字先收着，清空搜索再放回来
+  const was = !!fdQ.trim(), now = !!v.trim(); fdQ = v;
+  if (!was && now) { fdKeep = fdVals(); $('fdrest').innerHTML = ''; }
+  if (was && !now) { render(); fdPut(fdKeep); fdKeep = null; const e = $('fdq'); if (e) e.focus(); return; }
+  if ($('fdb')) $('fdb').innerHTML = fdHtml();
+}
+let meEdit = false;
+const meKnown = () => !!LS.get('acWho', '');
+const hasMe = () => !!meNames().length || (RQ ? RQ.rows || [] : []).some(isMine);   // 写过名字，或这个登录编号提过
+function meHead() {   // 12/17 股东「他们登录的都是有号码的，你显示到最上面」：最上面是登录编号，按编号认人；名字存过就收起来，要改才点开
+  const w = LS.get('acWho', ''), M = (RQ ? RQ.rows || [] : []).filter(isMine), c = M.filter(isChat).length;
+  return `<div style="font-size:17px;font-weight:700">👤 登录编号 ${DV6}${w ? '・' + esc(w) : ''}${meKnown() ? ` <a onclick="meEdit=!meEdit;fdRe()" style="color:var(--brand);cursor:pointer;font-size:14px;font-weight:400;display:inline-block;padding:6px">${meEdit ? '收起' : '改名字'}</a>` : ''}</div>`
+    + `<div class="note">${!RQ ? '' : M.length ? `你提过的 <b>${M.length} 条</b>（对话 ${c}・需求 ${M.length - c}）排在下面最前面。` : '这个编号还没提过。提了以后，会自动排在最前面。'}</div>`;
+}
+const meHide = () => meKnown() && !meEdit ? ' style="display:none"' : '';
+function fdBox() {
+  return `<input id="fdq" type="search" placeholder="🔍 搜名字・编号・内容" value="${esc(fdQ)}" maxlength="40" oninput="fdGo(this.value)">`
+    + '';
+}
+const fdLnk = (js, t) => `<div class="note"><a onclick="${js}" style="color:var(--brand);cursor:pointer;display:inline-block;padding:6px 0">${t}</a></div>`;
+function myRqCard() {   // 🙋 我提的需求：要自己看・回的在前，已上线的收起来
+  const R = RQ ? (RQ.rows || []).filter(r => !isChat(r) && isMine(r)) : [];
+  if (!R.length) return '';
+  const on = R.filter(r => !rqDone(r)).sort((a, b) => rqAsk(a) - rqAsk(b)), old = R.filter(rqDone), show = meAll ? on : on.slice(0, 5);
+  return `<div class="card" style="border:2px solid var(--brand)"><div class="ct">🙋 我提的需求（${on.length} 条在做${old.length ? '・' + old.length + ' 条已结束' : ''}）</div>`
+    + (on.length ? show.map(rqRow).join('') : '<div class="note">现在没有在做的。</div>')
+    + (on.length > 5 ? fdLnk('meAll=!meAll;fdRe()', meAll ? '收起' : '看全部 ' + on.length + ' 条') : '')
+    + (old.length ? fdLnk('meOld=!meOld;fdRe()', (meOld ? '收起' : '看') + '我以前的（' + old.length + '）') + (meOld ? old.map(rqRow).join('') : '') : '') + '</div>';
+}
+function chatLists() {   // 对话分成：我的（展开）・我以前的・别人的（收起；还没写名字认不出时照旧展开）
+  const C = RQ ? (RQ.rows || []).filter(isChat) : [], me = C.filter(isMine), ot = C.filter(r => me.indexOf(r) < 0);
+  const on = me.filter(r => !rqDone(r)), old = me.filter(rqDone), oOn = ot.filter(r => !rqDone(r)), oOld = ot.filter(rqDone), shut = otChat == null ? hasMe() : !otChat;
+  // 最近 2 个展开，还有的收起来，免得又要往下拉很久
+  return { top: (meChat ? on : on.slice(0, 2)).map(chatHtml).join('') + (on.length > 2 ? fdLnk('meChat=!meChat;fdRe()', meChat ? '收起' : '看我另外 ' + (on.length - 2) + ' 个对话') : ''),
+    bot: (old.length ? fdLnk('chatOld=!chatOld;fdRe()', (chatOld ? '收起' : '看') + '我以前的对话（' + old.length + '）') + (chatOld ? old.map(chatHtml).join('') : '') : '')
+      + (ot.length ? fdLnk('otChat=' + shut + ';fdRe()', (shut ? '看' : '收起') + '别人的对话（' + ot.length + '）') + (shut ? '' : oOn.concat(oOld.slice(0, 10)).map(chatHtml).join('')) : '') };
+}
+function otherRq(rows) {   // 别人的需求：有自己的名字就先收起来
+  const O = rows.filter(r => !isMine(r)), shut = otRq == null ? hasMe() : !otRq;
+  return `<div class="card"><div class="ct">${O.length < rows.length ? '别人的需求' : '全部需求'}（${O.length} 条）</div>` + (O.length ? (shut ? '' : O.map(rqRow).join('')) + fdLnk('otRq=' + shut + ';fdRe()', shut ? '看别人的需求' : '收起') : '<div class="note">没有。</div>') + '</div>';
+}
+function rqRow(r) {
+  const [pc, pt] = RQ_PILL[r.st] || ['p0', r.st], ask = r.st === '要问你';
+  return `<div class="row"${ask ? ' style="background:var(--warnbg);border-radius:10px;padding:8px"' : ''}><span class="pill ${pc}">${esc(pt)}</span>　<small>${esc(r.id)}　${esc(whoN(r.who))}　${esc(r.t.slice(5))}</small>`
+    + `<div style="white-space:pre-wrap;word-break:break-word">${imgTxt(txN(r.v))}</div>`
+    + (r.note ? `<div class="note">${ask ? '❓ Claude 问：' : '🛠 Claude：'}${esc(r.note)}</div>` : '')
+    + (r.back ? `<div class="note">意见：${esc(r.back)}</div>` : '')
+    + ((r.st === '做好待确认' || r.st === '部门确认中') && r.test ? `<div class="note"><a href="${esc(r.test)}" target="_blank" style="color:var(--brand)">🧪 打开测试版看看</a></div>` : '')
+    + (ask || rqOpen === r.id ? `<div class="stk"><input id="rqr_${esc(r.id)}" placeholder="${ask ? '回答 Claude 的问题' : '补充一句'}" maxlength="500"><button class="btn" style="background:var(--brand)" onclick="rqReply(${jq(r.id)})">补充</button></div>`
+      : (r.st !== '不做' ? `<div class="note"><a onclick="rqToggle(${jq(r.id)})" style="color:var(--brand);cursor:pointer">➕ 补充</a></div>` : ''))
+    + (rqOpen === r.id || (ask && !rqOpen) ? rqMsg : '') + '</div>';
+}
 let chatMsg = '', chatOld = false;
 function chatParts(r) {
   const s = String(r.v || '').slice(CHAT_TAG.length), out = [], re = /\n【补充 ([^】]*)】/g;
@@ -582,10 +907,10 @@ function chatParts(r) {
 }
 async function chatDo(q, okText, after) {
   const w = (($('mw') || {}).value || '').trim();
-  if (w) LS.set('acWho', w);
+  if (w) meSave(w);
   chatMsg = '<div class="note">发送中…</div>'; render();
   try {
-    const d = await api('&what=acreq' + q + '&who=' + encodeURIComponent(w || LS.get('acWho', '') || (RQ && RQ.owner ? '股东' : '')));
+    const d = await api('&what=acreq' + q + '&who=' + encodeURIComponent(whoTag(w || LS.get('acWho', '') || (RQ && RQ.owner ? '股东' : ''))));
     if (d.error) throw new Error(d.error === 'device' ? '这台手机没登记' : d.error);
     RQ = d; LS.set('acrq', JSON.stringify(d)); chatMsg = `<div class="ok">✓ ${okText}</div>`; if (after) after();
   } catch (e) { chatMsg = `<div class="err">没发出去：${esc(e.message)}</div>`; }
@@ -604,7 +929,7 @@ function chatReply(id) {
 function chatHtml(r) {
   const wait = r.st === '新' || r.st === '处理中', ask = r.st === '要问你', done = r.st === '已上线' || r.st === '不做';
   const b = chatParts(r).map(p => `<div style="display:flex;justify-content:${p.me ? 'flex-end' : 'flex-start'};margin:6px 0"><div style="max-width:85%;padding:8px 10px;border-radius:12px;white-space:pre-wrap;word-break:break-word;${p.me ? 'background:var(--soft)' : 'background:var(--card);border:1.5px solid var(--brand)'}">`
-    + `<small style="opacity:.7">${p.me ? esc(p.who || '我') : '🤖 Claude'}　${esc(String(p.t || '').slice(5))}</small><br>${imgTxt(p.v.trim())}</div></div>`).join('');
+    + `<small style="opacity:.7">${p.me ? esc(p.who ? whoN(p.who) : '我') : '🤖 Claude'}　${esc(String(p.t || '').slice(5))}</small><br>${imgTxt(p.v.trim())}</div></div>`).join('');
   const st = wait ? `<div class="note">⏳ Claude 在看，一般几分钟内回（这页会自动刷新）</div>`
     : done ? `<div class="note">✓ 已解决${r.note ? '：' + esc(r.note.replace(/^已解决：?/, '')) : ''}</div>`
     : `<div class="stk"><input id="chr_${esc(r.id)}" placeholder="${ask ? '回 Claude' : '再说一句'}" maxlength="500"><button class="btn" style="background:var(--brand)" onclick="chatReply(${jq(r.id)})">发送</button></div>`;
@@ -619,27 +944,28 @@ setInterval(() => {
   loadRq().then(() => { Object.keys(keep).forEach(k => { const e = $(k); if (e && !e.value) e.value = keep[k]; }); if (fid && $(fid)) $(fid).focus(); });
 }, 21000);
 function renderChat() {
-  const chats = RQ ? (RQ.rows || []).filter(isChat) : [], open = chats.filter(r => r.st !== '已上线' && r.st !== '不做'), old = chats.filter(r => open.indexOf(r) < 0);
-  return `<div class="card" style="border:2px solid var(--brand)"><div class="ct">💬 问 Claude：有问题直接问</div><div class="note">像聊天一样：数字不对、表没出来、不知道怎么用、想查什么，都可以问。<b>Claude 一般几分钟内回</b>，可以一直问下去；要改 APP 的，它会帮你转成下面的「💡 提需求」。</div>`
-    + open.map(chatHtml).join('')
+  const L = chatLists();
+  return `<div class="card" style="border:2px solid var(--brand)"><div class="ct">💬 问 Claude：有问题直接问</div>${L.top}<div class="note">像聊天一样：数字不对、表没出来、不知道怎么用、想查什么，都可以问。<b>Claude 一般几分钟内回</b>，可以一直问下去；要改 APP 的，它会帮你转成下面的「💡 提需求」。</div>`
     + `<textarea id="chv" placeholder="开一个新问题：哪一页、哪天、哪家店、看到什么（最多 900 字）" maxlength="900"></textarea>`
     + `<button class="btn" onclick="chatSend()">发给 Claude</button>${chatMsg}`
-    + (old.length ? `<div class="note"><a onclick="chatOld=!chatOld;render()" style="color:var(--brand);cursor:pointer">${chatOld ? '收起' : '看'}以前的对话（${old.length}）</a></div>` + (chatOld ? old.slice(0, 10).map(chatHtml).join('') : '') : '')
+    + L.bot
     + `</div>`;
 }
 function renderRq() {
-  let h = `<div class="card"><input id="mw" placeholder="你的名字（例：王）" value="${esc(LS.get('acWho', ''))}" maxlength="20"></div>` + renderChat()
+  let h = `<div class="card">${meHead()}<div${meHide()}><input id="mw" placeholder="你的名字（例：王）" value="${esc(LS.get('acWho', ''))}" maxlength="12" onchange="meSave(this.value);meEdit=false;fdRe()"></div>${fdBox()}</div><div id="fdb">${fdHtml()}</div><div id="fdrest">`;
+  if (fdQ.trim()) return h + '</div>';   // 正在搜：下面先不画
+  h += (chatLists().top ? renderChat() + myRqCard() : myRqCard() + renderChat())   // 没有对话的人：自己提的需求排第一（12/17 股东）
     + `<div class="card"><div class="ct">💡 想改什么、想加什么，直接写</div><div class="note">例：「事项汇报想加一个“明天提醒我”」「要付的钱想提前 7 天提醒」。<br>`
     + `提了以后：<b>Claude 一般 30 分钟内做好</b>，先放<b>测试版</b> → <b>你们先看</b>，还要改就写意见、满意就按「交股东」 → <b>股东按「上线」</b> → 大家手机自动更新。写不清楚的，Claude 会在下面问你。</div>`
     + `<textarea id="mv" placeholder="写在这里（最多 1000 字）：哪一页、想改成什么样" maxlength="1000">${esc(draft)}</textarea>`
     + `<button class="btn" id="msend" onclick="send()">发送</button>${sendMsg}</div>`;
-  if (!RQ) return h + `<div class="card"><div class="note">${rqBusy ? '读取中…' : esc(rqErr || '还没有数据')}</div></div>`;
+  if (!RQ) return h + `<div class="card"><div class="note">${rqBusy ? '读取中…' : esc(rqErr || '还没有数据')}</div></div></div>`;
   const rows = (RQ.rows || []).filter(r => !isChat(r)), wait = rows.filter(r => r.st === '做好待确认'), boss = rows.filter(r => r.st === '等老板定'), dept = rows.filter(r => r.st === '部门确认中');
   if (rqErr) h += `<div class="miss">${esc(rqErr)}（显示的是上次读到的）</div>`;
   if (dept.length) {   // 11/20 部门先看测试版
     const url = (dept.find(r => r.test) || {}).test || '../kuaiji/test/';
     h += `<div class="card" style="border:2px solid #2563eb"><div class="ct">🧪 测试版做好了：请先看（${dept.length} 条）</div>`
-      + dept.map(r => `<div class="row"><b>${esc(r.id)}</b>　<small>${esc(r.who)}　${esc(r.t.slice(5))}</small><div>${imgTxt(r.v)}</div>${r.note ? `<div class="note">🛠 Claude：${esc(r.note)}</div>` : ''}</div>`).join('')
+      + dept.map(r => `<div class="row"><b>${esc(r.id)}</b>　<small>${esc(whoN(r.who))}　${esc(r.t.slice(5))}</small><div>${imgTxt(txN(r.v))}</div>${r.note ? `<div class="note">🛠 Claude：${esc(r.note)}</div>` : ''}</div>`).join('')
       + `<a class="btn sub" style="text-align:center;text-decoration:none" href="${esc(url)}" target="_blank">🧪 打开测试版看看</a>`
       + `<div class="bt3" style="grid-template-columns:1fr 1fr"><button class="b1" onclick="rqDok()">👍 满意，交股东</button><button class="b3" onclick="rqDb=!rqDb;rqMsg='';render()">✏️ 还要改</button></div>`
       + (rqDb ? `<div class="stk"><textarea id="rqdwhy" placeholder="还要改哪里、改成什么样（必填）" maxlength="500"></textarea><button class="btn" onclick="rqDbackGo()">交给 Claude 接着改</button></div>` : '')
@@ -648,7 +974,7 @@ function renderRq() {
   if (RQ.owner && wait.length) {
     const url = (wait.find(r => r.test) || {}).test || '../kuaiji/test/';
     h += `<div class="card" style="border:2px solid #d97706"><div class="ct">🟡 待你确认：测试版里有 ${wait.length} 条</div>`
-      + wait.map(r => `<div class="row"><b>${esc(r.id)}</b>　<small>${esc(r.who)}　${esc(r.t.slice(5))}</small><div>${imgTxt(r.v)}</div>${r.note ? `<div class="note">🛠 Claude：${esc(r.note)}</div>` : ''}</div>`).join('')
+      + wait.map(r => `<div class="row"><b>${esc(r.id)}</b>　<small>${esc(whoN(r.who))}　${esc(r.t.slice(5))}</small><div>${imgTxt(txN(r.v))}</div>${r.note ? `<div class="note">🛠 Claude：${esc(r.note)}</div>` : ''}</div>`).join('')
       + `<a class="btn sub" style="text-align:center;text-decoration:none" href="${esc(url)}" target="_blank">🧪 打开测试版看看</a>`
       + `<div class="bt3" style="grid-template-columns:1fr 1fr"><button class="b1" onclick="rqOk()">✅ 上线这一版</button><button class="b3" onclick="rqBack=!rqBack;rqMsg='';render()">↩ 退回</button></div>`
       + (rqBack ? `<div class="stk"><input id="rqwhy" placeholder="哪里不对、要怎么改（必填）" maxlength="300"><button class="btn" onclick="rqBackGo()">退回给 Claude</button></div>` : '')
@@ -656,21 +982,11 @@ function renderRq() {
   }
   if (RQ.owner && boss.length) {
     h += `<div class="card" style="border:2px solid #d97706"><div class="ct">🔒 等你决定（${boss.length} 条）</div><div class="note">碰到 营业额谁能看・密码登录・删数据・改后台 的，Claude 不自己做。</div>`
-      + boss.map(r => `<div class="row"><b>${esc(r.id)}</b>　<small>${esc(r.who)}　${esc(r.t.slice(5))}</small><div>${imgTxt(r.v)}</div>${r.note ? `<div class="note">🛠 Claude：${esc(r.note)}</div>` : ''}`
+      + boss.map(r => `<div class="row"><b>${esc(r.id)}</b>　<small>${esc(whoN(r.who))}　${esc(r.t.slice(5))}</small><div>${imgTxt(txN(r.v))}</div>${r.note ? `<div class="note">🛠 Claude：${esc(r.note)}</div>` : ''}`
         + `<div class="bt3" style="grid-template-columns:1fr 1fr"><button class="b1" onclick="rqYes(${jq(r.id)},1)">同意做</button><button class="b3" onclick="rqYes(${jq(r.id)},0)">不做</button></div></div>`).join('')
       + (wait.length ? '' : rqMsg) + '</div>';
   }
-  h += `<div class="card"><div class="ct">全部需求（${rows.length} 条）</div>` + (rows.length ? rows.map(r => {
-    const [pc, pt] = RQ_PILL[r.st] || ['p0', r.st], ask = r.st === '要问你';
-    return `<div class="row"${ask ? ' style="background:var(--warnbg);border-radius:10px;padding:8px"' : ''}><span class="pill ${pc}">${esc(pt)}</span>　<small>${esc(r.id)}　${esc(r.who)}　${esc(r.t.slice(5))}</small>`
-      + `<div style="white-space:pre-wrap;word-break:break-word">${imgTxt(r.v)}</div>`
-      + (r.note ? `<div class="note">${ask ? '❓ Claude 问：' : '🛠 Claude：'}${esc(r.note)}</div>` : '')
-      + (r.back ? `<div class="note">意见：${esc(r.back)}</div>` : '')
-      + ((r.st === '做好待确认' || r.st === '部门确认中') && r.test ? `<div class="note"><a href="${esc(r.test)}" target="_blank" style="color:var(--brand)">🧪 打开测试版看看</a></div>` : '')
-      + (ask || rqOpen === r.id ? `<div class="stk"><input id="rqr_${esc(r.id)}" placeholder="${ask ? '回答 Claude 的问题' : '补充一句'}" maxlength="500"><button class="btn" style="background:var(--brand)" onclick="rqReply(${jq(r.id)})">补充</button></div>`
-        : (r.st !== '不做' ? `<div class="note"><a onclick="rqToggle(${jq(r.id)})" style="color:var(--brand);cursor:pointer">➕ 补充</a></div>` : ''))
-      + (rqOpen === r.id || (ask && !rqOpen) ? rqMsg : '') + '</div>';
-  }).join('') : '<div class="note">还没有。</div>') + '</div>';
+  h += otherRq(rows) + '</div>';
   return h;
 }
 
@@ -711,7 +1027,7 @@ async function cyDo(i, undo) {
 function cyTog() { cyShowDone = !cyShowDone; render(); }
 function cySdTog() { cySdTbl = !cySdTbl; render(); }
 function renderCy() {
-  let h = `<div class="card"><div class="ct">🔎 当月预估表异常</div><div class="note">电脑<b>每周五 9:30</b> 检查上周五〜本周四这一周（五・六・日・一・二・三・四）：营业额逐店和收银台每天的累计对，看这几天有没有都进表；再读云端「当月成本预估」（Google 网页上的实时数）查漏填・比例离谱・公式被改・合计不对・固定费和上月差很多・照现在的成本比例会不会亏。<b>每条都写了在表格第几行・第几列（📍）</b>。下面另有每月一次的「⚡💧 水电月报」。<br>改好表格后下次检查自动消失；处理了也请在每条下面签名（写怎么处理的），大家都看得到。</div></div>`;
+  let h = `<div class="card"><div class="ct">🔎 当月预估表异常</div><div class="note">电脑<b>每周五 9:30</b> 检查上周五〜本周四这一周（五・六・日・一・二・三・四）：营业额逐店和收银台每天的累计对，看这几天有没有都进表；再读云端「当月成本预估」（Google 网页上的实时数）查漏填・比例离谱・公式被改・合计不对・固定费和上月差很多・照现在的成本比例会不会亏。<b>每条都写了在表格第几行・第几列（📍）</b>。下面另有每月一次的「⚡💧 水电月报」。<br><b>表格改好后，电脑白天每小时复查一次</b>：问题已经不成立（例如已经补上数）的条自动消失，不用等下周五；新的问题还是每周五才出。处理了也请在每条下面签名（写怎么处理的），大家都看得到。</div></div>`;
   if (!CY) return h + `<div class="card"><div class="note">${cyBusy ? '读取中…' : esc(cyErr || '还没有数据')}</div></div>`;
   if (cyErr) h += `<div class="miss">${esc(cyErr)}（显示的是上次读到的）</div>`;
   const hp = (CY.rows || []).find(x => x && x.k === 'headp'), pm = cyMon === 'prev' && !!hp;
@@ -722,7 +1038,7 @@ function renderCy() {
   if (!hd.d) return h + '<div class="card"><div class="note">还没有生成（电脑每周五 9:30 生成）</div></div>';
   const td = new Date(), tds = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
   if ((new Date(tds + 'T00:00:00') - new Date(hd.d + 'T00:00:00')) / 864e5 > 7.5) h += `<div class="miss">⚠ 这是 ${esc(hd.d)} 生成的，这周五的还没出来（电脑每周五 9:30 跑，可能电脑没开或出错了）。</div>`;
-  if (hd.wk) { const f = d => { const x = new Date(d + 'T00:00:00'); return (x.getMonth() + 1) + '/' + x.getDate() + '（' + '日一二三四五六'[x.getDay()] + '）'; }; h += `<div class="note" style="margin:2px 2px 6px">📅 这次查的是 <b>${f(hd.wk[0])}〜${f(hd.wk[1])}</b> 这一周（${esc(hd.d)} 检查）</div>`; }
+  if (hd.wk) { const f = d => { const x = new Date(d + 'T00:00:00'); return (x.getMonth() + 1) + '/' + x.getDate() + '（' + '日一二三四五六'[x.getDay()] + '）'; }; h += `<div class="note" style="margin:2px 2px 6px">📅 这次查的是 <b>${f(hd.wk[0])}〜${f(hd.wk[1])}</b> 这一周（${esc(hd.d)} 检查）${hd.rc ? '・🔁 最近复查 <b>' + esc(hd.rc) + '</b>（已改好自动消失 ' + esc(hd.rc_gone || 0) + ' 条）' : ''}</div>`; }
   if (hd.live === false) h += '<div class="miss">⚠ 这次没读到 Google 网页上的实时数，用的是文件存档的旧数，可能不准。</div>';
   const pr = all.map((x, i) => [x, i]), dly = pr.filter(([x]) => pm ? x.k === 'itp' : x.k === 'it' && x.m !== 'sd'), sdp = pr.filter(([x]) => x.k === 'it' && x.m === 'sd');   // 11/24 m=sd＝每月水电月报的条
   const open = dly.filter(([x]) => !sg[x.id]), done = dly.filter(([x]) => sg[x.id]);
@@ -835,12 +1151,20 @@ function nhStores(x) {
   return String(x.store || '').split('・').map(n => n.replace('…', '').replace(/^_/, '').trim()).filter(Boolean).map(n => /^\d+ 家店$/.test(n) ? '@多' : n);
 }
 const nhMD = d => String(d || '').slice(5);
+// 12/10 K11：「修改完异常后，上下异常个数需要统一」→ 已签名的「未发单据」算已处理，🔴 未发只数还没处理的（和下面 🔴 未处理・日历格子用同一份 is＋签名）
+function nhMissSplit(s) {
+  const sg = (NH && NH.sg) || {}, done = [], open = [];
+  (s.miss || []).forEach(m => { const n = String(m).replace(/×\d+$/, ''); (sg['kc|' + String(s.d).slice(0, 7) + '|nd|' + s.d + '|' + n] ? done : open).push(m); });
+  return { open, done };
+}
 function nhSubLine(s) {
-  return `📷 ${nhMD(s.d)} 单据提交：31 家中 有单据 ${s.ok.length}、报无 ${s.no.length}、🔴 未发 ${s.miss.length}` + (s.miss.length ? `（${s.miss.join('、')}）` : '') + '。' + (s.no.length ? `报无：${s.no.join('、')}。` : '');
+  const x = nhMissSplit(s);
+  return `📷 ${nhMD(s.d)} 单据提交：31 家中 有单据 ${s.ok.length}、报无 ${s.no.length}、🔴 未发 ${x.open.length}` + (x.open.length ? `（${x.open.join('、')}）` : '') + '。'
+    + (x.done.length ? `未发已处理 ${x.done.length}：${x.done.join('、')}。` : '') + (s.no.length ? `报无：${s.no.join('、')}。` : '');
 }
 function renderNh() {
   let h = '<div class="card"><div class="ct">📷 纳品书异常</div><div class="note">各店发到 Slack #食材纳品书检测 的納品書照片，电脑每天自动存进会计云端（仕入れ請求書+賃金台帳 的 食材納品書）、识别、按「订货单测试」「点货名单」规则核对：'
-    + '<b>12:15</b> 查前一天 31 家有没有发单据（没进货也要发「无」），<b>22:30</b> 识别新照片、查商品；每月结束后出「月度汇总」（哪几家没做好）。<br>处理了请在每条下面签名（写怎么处理的）——和库存 APP「🚨 库存异常」是同一份签名，签一边两边都算已处理。</div></div>';
+    + '<b>白天 10:40〜21:40 每小时</b>（Slack 有新消息才算）＋<b>12:15</b> 重查最近 7 天 31 家有没有发单据（没进货也要发「无」），新照片随时识别：店里<b>补发／重发</b>后，那天的「未发」和旧照片的看不清・合计对不上等异常<b>自动消失</b>；<b>22:30</b> 再全部查一次商品；每月结束后出「月度汇总」（哪几家没做好）。<br>处理了请在每条下面签名（写怎么处理的）——和库存 APP「🚨 库存异常」是同一份签名，签一边两边都算已处理。</div></div>';
   if (!NH) return h + `<div class="card"><div class="note">${nhBusy ? '读取中…' : esc(nhErr || '还没有数据')}</div></div>`;
   if (nhErr) h += `<div class="miss">${esc(nhErr)}（显示的是上次读到的）</div>`;
   h += '<div class="seg2">' + [['list', '📋 异常明细'], ['mon', '📅 月度汇总']].map(([k, n]) => `<button class="${nhV === k ? 'on' : ''}" onclick="nhSet('V',${jq(k)})">${n}</button>`).join('') + '</div>';
@@ -886,7 +1210,7 @@ function renderNhList() {
     cal += `<button class="${d === nhD ? 'on' : ''}${d === today ? ' td' : ''}"${has ? ` onclick="nhSet('D',${jq(d === nhD ? '' : d)})"` : ' disabled'}>`
       + `<span class="n">${i}</span>`
       + (c ? `<span class="a">${c}</span>` : (t ? '<span class="k">✓</span>' : '<span class="z">&nbsp;</span>'))
-      + (s && s.miss.length ? `<span class="m">未${s.miss.length}</span>` : '<span class="z">&nbsp;</span>') + '</button>';
+      + (s && nhMissSplit(s).open.length ? `<span class="m">未${nhMissSplit(s).open.length}</span>` : '<span class="z">&nbsp;</span>') + '</button>';
   }
   cal += '</div>';
   h += '<div class="card fm" style="padding-top:6px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
@@ -894,15 +1218,19 @@ function renderNhList() {
     + (mons.length > 1 ? `<button class="btn sub calnav"${mi > 0 ? ` onclick="nhCM=${jq(mons[mi - 1] || '')};nhD='';render()"` : ' disabled'}>‹ 上月</button><button class="btn sub calnav"${mi < mons.length - 1 ? ` onclick="nhCM=${jq(mons[mi + 1] || '')};nhD='';render()"` : ' disabled'}>下月 ›</button>` : '')
     + `<button class="btn sub calnav${nhD ? '' : ' on'}" onclick="nhSet('D','')">全部日期</button></div>`
     + cal
-    + '<div class="note" style="margin-top:6px">格子里：<b style="color:#d97706">橙色数字</b>＝这天还没处理的异常条数（✓＝都处理了）；<b style="color:var(--bad)">未N</b>＝这天 N 家没发单据。点一天只看那天，再点一次回到全部日期。</div>'
+    + '<div class="note" style="margin-top:6px">格子里：<b style="color:#d97706">橙色数字</b>＝这天还没处理的异常条数（✓＝都处理了）；<b style="color:var(--bad)">未N</b>＝这天 N 家没发单据（还没处理的；签了名的不算）。点一天只看那天，再点一次回到全部日期。</div>'
     + (nhD ? `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;margin-top:6px"><button class="btn sub calnav" onclick="nhDay(1)">‹ 前一天</button><div style="text-align:center;font-weight:700">${esc(nhMD(nhD))}</div><button class="btn sub calnav" onclick="nhDay(-1)">后一天 ›</button></div>`
       + '<div class="note">只看这一天的单据和提交（「非登记供应商」等整月合计的没有日期，要选「全部日期」看）。</div>' : '') + '</div>';
   if (nhD) {
     const s = subOf(nhD);
     const lastSub = subs.map(x => x.d).sort().pop() || '';
     h += s ? `<div class="miss" style="font-weight:600">${esc(nhSubLine(s))}</div>`
-      : `<div class="note" style="margin:2px">${esc(nhMD(nhD))} ${nhD > lastSub ? '有没有发单据，第二天 12:15 才查（查完这里会显示 31 家提交）' : '没有 31 家提交检查（11/26 起才查）'}。</div>`;
-  } else (hd.ana || []).forEach(t => { h += `<div class="miss" style="font-weight:600">${esc(t)}</div>`; });
+      : `<div class="note" style="margin:2px">${esc(nhMD(nhD))} ${nhD > lastSub ? '有没有发单据，第二天电脑重查后才显示（白天每小时、12:15）' : '没有 31 家提交检查（11/26 起才查）'}。</div>`;
+  } else {
+    const ls = subs.slice().sort((a, b) => String(a.d).localeCompare(String(b.d))).pop();
+    if (ls) h += `<div class="miss" style="font-weight:600">${esc(nhSubLine(ls))}</div>`;
+    else (hd.ana || []).forEach(t => { h += `<div class="miss" style="font-weight:600">${esc(t)}</div>`; });
+  }
   h += nhSum(all, sg, nhD ? nhMD(nhD) : nhCM.replace('-', ' 年 ') + ' 月');
   const open = all.filter(x => !sg[x.id]), nr = open.filter(x => x.lv === 'r').length;
   h += `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div class="r"><b>${nr}</b><small>🔴 未处理</small></div><div><b style="color:#d97706">${open.length - nr}</b><small>🟡 未处理</small></div><div><b style="color:var(--ok)">${all.length - open.length}</b><small>✅ 已处理</small></div></div>`;
@@ -1001,7 +1329,7 @@ async function loadPt(force) {
     if (d && d.rows) { PT = d; ptErr = ''; LS.set('acpt', JSON.stringify(d)); }
     else ptErr = d && d.error === 'device' ? '这台手机没登记' : '读不到（' + ((d && d.error) || '') + '）';
   } catch (e) { ptErr = '读不到（' + e.message + '）'; }
-  ptBusy = false; if (tab === 'pt' || tab === 'bb' || tab === 'gz' || tab === 'wc' || tab === 'bk') render();
+  ptBusy = false; if (tab === 'pt' || tab === 'ppy' || tab === 'rf' || tab === 'bb' || tab === 'gz' || tab === 'wc' || tab === 'bk' || tab === 'fk' || tab === 'cfo' || tab === 'cash' || tab === 'pay') render();
 }
 let ptP = LS.get('ptP', 'm0'), ptFrom = LS.get('ptFrom', ''), ptTo = LS.get('ptTo', '');
 function ptSetP(k) { ptP = k; LS.set('ptP', k); ptStore = ''; render(); }
@@ -1312,6 +1640,114 @@ function renderWc() {
   return h;
 }
 
+// ===== 12/08 💳 PayPay 核对（K10，会计部员工在对话 K8・K9 定的，照员工样表「PayPay后台与各店月报核对」5 块）=====
+// 电脑 会计部\PayPay核对\PayPay核对.py 每天 14:00：PayPay 后台每店每天交易合计 × 各店月报 PAYPAY 栏（本月 1 号〜昨天），
+// 写进「积分对账」同一张表（行 k＝ppyh 总头・ppys 每店・ppyb 后台店铺），读 what=pt（不用改后台）。金额只在后台表，网页里没有。
+// 规则：差额＝后台−月报，只算两边都有数的日子；月报空白＝没填（不当 0）；相邻 2〜3 天差额相加＝0 → 跨日互抵（显示，不算真差额）；新橋1・赤羽 待确认。
+let pySub = LS.get('pySub', 's'), pySt = LS.get('pySt', '');
+function pyGo(k) { pySub = k; LS.set('pySub', k); render(); window.scrollTo(0, 0); }
+function pyPick(s) { pySt = s; LS.set('pySt', s); pySub = 'd'; LS.set('pySub', 'd'); render(); window.scrollTo(0, 0); }
+function pySel() { pySt = ($('pysel') || {}).value || ''; LS.set('pySt', pySt); render(); }
+const PY_C = { '有差额': 'p3', '月报没填': 'p2', '跨日互抵': 'p2', '月报读不到': 'p3', '后台没读到': 'p3', '待确认': 'p0', '没对应后台': 'p0', '逐日一致': 'p1' };
+function renderPy() {
+  const n = v => v == null ? '—' : (Number(v) || 0).toLocaleString('ja-JP');
+  let h = `<div class="card"><div class="ct">💳 PayPay 核对</div><div class="note">PayPay 后台每天每店交易合计 × 各店月报 PAYPAY 栏。<b>电脑每天 14:00 更新，比本月 1 号〜昨天。</b><br>差额＝后台−月报，只算两边都有数的日子；月报<b>空白＝没填</b>（不当 0）；相邻 2〜3 天差额加起来＝0 的标「跨日互抵」（显示，不算真差额）；新橋1・赤羽 后台对应<b>待确认</b>，不算差额。</div></div>`;
+  if (!PT) return h + `<div class="card"><div class="note">${ptBusy ? '读取中…' : esc(ptErr || '还没有数据')}</div></div>`;
+  if (ptErr) h += `<div class="miss">${esc(ptErr)}（显示的是上次读到的）</div>`;
+  const rows = PT.rows || [], hd = rows.find(x => x && x.k === 'ppyh');
+  if (!hd) return h + '<div class="card"><div class="note">还没有生成（电脑每天 14:00 生成）</div></div>';
+  const sts = rows.filter(x => x && x.k === 'ppys'), bks = rows.filter(x => x && x.k === 'ppyb');
+  const mo = Number(String(hd.m).slice(5)), d0 = Number(String(hd.from).slice(8)), dl = i => `${mo}/${d0 + i}`;
+  h += `<div class="note" style="margin:2px 2px 6px">比 ${esc(String(hd.from).slice(5))}〜${esc(String(hd.to).slice(5))}・最后更新 ${esc(hd.at || '')}・月报读「${esc(hd.tab || '')}」页</div>`;
+  if (!hd.ok) h += `<div class="miss">⚠ 有 PayPay 账号这次没读成：${esc(Object.entries(hd.acc || {}).filter(([k, v]) => !String(v).startsWith('ok')).map(([k, v]) => k + ' ' + v).join('；'))}</div>`;
+  const cnt = k => sts.filter(x => x.stat === k).length;
+  h += `<div class="kp" style="grid-template-columns:repeat(4,1fr)"><div class="${cnt('有差额') ? 'r' : ''}"><b>${cnt('有差额')}</b><small>有差额 店</small></div><div><b>${cnt('月报没填')}</b><small>月报没填 店</small></div><div><b>${cnt('跨日互抵')}</b><small>跨日互抵 店</small></div><div><b>${cnt('逐日一致')}</b><small>逐日一致 店</small></div></div>`;
+  h += `<div class="card"><div class="ct">🧠 负责人分析</div><ul class="an">${(hd.sum || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  const SUBS = [['s', '① 店铺汇总'], ['d', '② 逐日核对'], ['x', '③ 差额明细'], ['b', '④ 后台明细'], ['r', '⑤ 月报明细']];
+  h += `<div class="tabs" style="position:static;margin:0 0 6px;padding:0">${SUBS.map(([k, t]) => `<button class="${pySub === k ? 'on' : ''}" onclick="pyGo(${jq(k)})">${t}</button>`).join('')}</div>`;
+  if (!sts.some(x => x.st === pySt)) pySt = (sts[0] || {}).st || '';
+  const pick = `<select id="pysel" onchange="pySel()" style="font-size:15px;padding:6px;border-radius:8px;margin:2px 0 6px">${sts.map(x => `<option ${x.st === pySt ? 'selected' : ''} value="${esc(x.st)}">${esc(x.st)}（${esc(x.stat)}）</option>`).join('')}</select>`;
+  const S = sts.find(x => x.st === pySt);
+  if (pySub === 's') {
+    h += `<div class="card"><div class="ct">① 店铺汇总（点店名看逐日）</div><table class="ptm gzt"><tr><th>店</th><th>后台合计</th><th>月报合计</th><th>差额</th><th>没填</th><th>状态</th></tr>`
+      + sts.map(x => `<tr onclick="pyPick(${jq(x.st)})"><td><b>${esc(x.st)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ''}</td><td>${n(x.bt)}</td><td>${n(x.rt)}<small>可比 ${x.cmp} 天</small></td><td class="${x.nd ? 'bad' : ''}"><b>${x.cmp ? n(x.dt) : '—'}</b>${x.nd ? `<small>${x.nd} 天不一致</small>` : ''}${x.nx ? `<small>互抵 ${x.nx} 天</small>` : ''}</td><td>${x.nb}${x.nbb ? `<small>后台有钱 ${x.nbb}</small>` : ''}</td><td><span class="pill ${PY_C[x.stat] || 'p0'}">${esc(x.stat)}</span>${x.err ? `<small>${esc(x.err)}</small>` : ''}</td></tr>`).join('')
+      + `<tr><td><b>合计</b></td><td><b>${n(hd.bt)}</b></td><td><b>${n(hd.rt)}</b></td><td></td><td></td><td></td></tr></table><div class="note">后台合计含「待确认」以外、已对应月报的后台店铺；没对应月报的后台店铺看 ④。</div></div>`;
+  } else if (pySub === 'd') {
+    h += `<div class="card"><div class="ct">② 逐日核对</div>${pick}`;
+    if (S) {
+      const ox = new Set(S.x || []);
+      h += `<div class="note" style="margin-top:0"><span class="pill ${PY_C[S.stat] || 'p0'}">${esc(S.stat)}</span> ${S.note ? esc(S.note) : ''}${S.err ? ' ' + esc(S.err) : ''}</div><table class="ptm"><tr><th>日</th><th>后台</th><th>月报</th><th>差（后台−月报）</th></tr>`
+        + (S.r || []).map((r, i) => {
+          const b = S.b ? S.b[i] : null, df = (b != null && r != null && S.stat !== '待确认') ? b - r : null, x = ox.has(i);
+          const bg = df ? (x ? 'background:var(--hlo)' : 'background:var(--hlr)') : (r == null && b ? 'background:var(--hly)' : '');
+          const tag = df ? (x ? '跨日互抵' : '不一致') : (r == null ? (b ? '月报没填' : '没填（后台 0）') : (S.stat === '待确认' ? '待确认' : '一致'));
+          return `<tr style="${bg}"><td>${dl(i)}</td><td>${n(b)}</td><td>${r == null ? '<span style="color:var(--sub)">空白</span>' : n(r)}</td><td><b>${df ? (df > 0 ? '+' : '') + n(df) : (df === 0 ? '0' : '—')}</b><small>${tag}</small></td></tr>`;
+        }).join('') + `</table>`;
+    }
+    h += `</div>`;
+  } else if (pySub === 'x') {
+    const L = [];
+    sts.forEach(x => (x.r || []).forEach((r, i) => {
+      const b = x.b ? x.b[i] : null, df = (b != null && r != null && x.stat !== '待确认') ? b - r : null;
+      if (df) L.push([i, x.st, b, r, df, (x.x || []).includes(i) ? '跨日互抵（合计一致，待核对凭据）' : '不一致：核对交易时间・退款・月报登记']);
+      else if (r == null && b) L.push([i, x.st, b, null, null, '月报没填']);
+    }));
+    L.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
+    const pend = sts.filter(x => x.stat === '待确认');
+    h += `<div class="card"><div class="ct">③ 差额明细（${L.length} 条）</div><div class="note" style="margin-top:0">只列不一致和「后台有交易、月报没填」的日子；橙色＝真差额，浅橙＝跨日互抵。</div><table class="ptm"><tr><th>日・店</th><th>后台</th><th>月报</th><th>差</th></tr>`
+      + L.map(([i, st, b, r, df, why]) => `<tr onclick="pyPick(${jq(st)})" style="${df ? (why.startsWith('跨日') ? 'background:var(--hlo)' : 'background:var(--hlr)') : 'background:var(--hly)'}"><td>${dl(i)} <b>${esc(st)}</b></td><td>${n(b)}</td><td>${r == null ? '空白' : n(r)}</td><td><b>${df ? (df > 0 ? '+' : '') + n(df) : '—'}</b><small>${esc(why)}</small></td></tr>`).join('')
+      + `</table>${pend.length ? `<div class="note">待确认（不算差额）：${pend.map(x => esc(x.st) + ' 月报 ' + n(x.rt)).join('、')}</div>` : ''}</div>`;
+  } else if (pySub === 'b') {
+    h += `<div class="card"><div class="ct">④ 后台明细（PayPay 后台每家店，点开看每天）</div><table class="ptm gzt"><tr><th style="width:46%">后台店铺</th><th>对应月报</th><th>本月合计</th></tr>`
+      + bks.map((x, j) => `<tr onclick="var e=document.getElementById('pyb${j}');e.style.display=e.style.display?'':'none'"><td><b>${esc(x.n)}</b><small>${esc(x.b)}・${esc(x.acc)}・${esc(String(x.id).replace(/(\d{6})(?=\d)/g, '$1 '))}</small></td><td>${x.st ? esc(x.st) : '<span style="color:var(--sub)">暂无月报对应</span>'}</td><td><b>${n((x.v || []).reduce((a, b) => a + b, 0))}</b>${x.rf ? `<small>已扣退款 ${n(x.rf.reduce((a, b) => a + b, 0))}</small>` : ''}</td></tr><tr id="pyb${j}" style="display:none"><td colspan="3"><small>${(x.v || []).map((v, i) => dl(i) + ' ' + n(v)).join('　')}</small></td></tr>`).join('')
+      + `</table><div class="note">金额＝后台每天交易合计−退款（和「取引」页当天合计一样）。同一店铺编号在几个账号都看得到的只算一次。</div></div>`;
+  } else if (pySub === 'r') {
+    h += `<div class="card"><div class="ct">⑤ 月报明细（各店月报 PAYPAY 栏原样）</div>${pick}`;
+    if (S) h += `<div class="note" style="margin-top:0">位置：${esc(S.pos || '—')}${S.err ? `　<b style="color:var(--bad)">${esc(S.err)}</b>` : ''}</div><table class="ptm"><tr><th>日</th><th>PAYPAY 金额</th><th>原值</th></tr>`
+      + (S.r || []).map((r, i) => `<tr style="${r == null ? 'background:var(--hly)' : ''}"><td>${dl(i)}</td><td>${r == null ? '' : n(r)}</td><td>${r == null ? '空白' : '数值'}</td></tr>`).join('') + `</table>`;
+    h += `</div>`;
+  }
+  h += `<button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button>`;
+  return h;
+}
+
+// ===== 12/16 📋 日报格式核对（K14 会计部 潇潇：「我想看一下每家日报是否格式位置都是一致的」「每天都检查」）=====
+// 电脑 会计部\日报格式核对\每日核对.py 每天 13:40：读 13:00 导出的各店日报，核对本月页＋上月页第 1〜4 行表头和 1 日那一行位置，
+// 和前一天比（🆕 新出现・✓ 已改好），写进「积分对账」同一张表（行 k＝rfh 总头・rfs 每店・rfd 每处不同・rfx 已改好），读 what=pt（不用改后台）。只有栏位和表头，没有金额。
+let rfT = LS.get('rfT', '0');
+function rfGo(k) { rfT = k; LS.set('rfT', k); render(); }
+const RF_TY = { '错位': ['错位', 'p3', '这个项目不在标准那一栏'], '缺栏': ['缺栏', 'p3', '这家表头找不到这个项目'], '多栏': ['多栏', 'p2', '过半数店没有这栏'], '表头空白': ['表头空白', 'p2', '格子还在，名字被删了'], '名字写法不同': ['名字写法不同', 'p2', ''], '名字不同（同一栏）': ['名字写法不同', 'p2', '同一栏，名字不一样'], '表头位置不同': ['表头行位置不同', 'p3', ''], '日子行位置不同': ['表头行位置不同', 'p3', '1 日那一行'] };
+function renderRf() {
+  let h = `<div class="card"><div class="ct">📋 日报格式核对</div><div class="note">各店日报（月度日报，每月一页）的<b>表头第 1〜4 行</b>和<b>1 日那一行的位置</b>，是不是每家都一样。标准＝过半数店的排法。<b>电脑每天 13:40 查一次</b>（用 13:00 导出的日报），本月页＋上月页一起查；和前一天比，新出现的标「🆕 新」，改好了的显示「✓ 已改好」一天。只看栏位和表头，不看数字，也不改店里的日报。</div></div>`;
+  if (!PT) return h + `<div class="card"><div class="note">${ptBusy ? '读取中…' : esc(ptErr || '还没有数据')}</div></div>`;
+  if (ptErr) h += `<div class="miss">${esc(ptErr)}（显示的是上次读到的）</div>`;
+  const rows = PT.rows || [], hd = rows.find(x => x && x.k === 'rfh');
+  if (!hd) return h + '<div class="card"><div class="note">还没有生成（电脑每天 13:40 生成）</div></div>';
+  const tabs = [hd.tab, hd.ptab], t = tabs[rfT === '1' ? 1 : 0], ti = (hd.tabs || {})[t] || {};
+  const sts = rows.filter(x => x && x.k === 'rfs' && x.t === t), dts = rows.filter(x => x && x.k === 'rfd' && x.t === t), fxs = rows.filter(x => x && x.k === 'rfx' && x.t === t);
+  h += `<div class="tabs" style="position:static;margin:0 0 6px;padding:0">${tabs.map((x, i) => `<button class="${t === x ? 'on' : ''}" onclick="rfGo(${jq(String(i))})">${i ? '上月页' : '本月页'} ${esc(x)}</button>`).join('')}</div>`;
+  const bad = sts.filter(x => x.n), err = sts.filter(x => x.n == null), ok = sts.filter(x => x.r === '一致');
+  h += `<div class="card"><div style="font-size:18px;font-weight:700">${String(hd.d) === new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) ? '今天' : esc(String(hd.d).slice(5))} ${ti.n || sts.length} 本里 <span style="color:${ok.length === sts.length ? 'var(--ok,#166534)' : 'var(--bad)'}">${ok.length} 本一致</span></div>`
+    + `<div class="note" style="margin-top:4px">更新 ${esc(hd.at || '')}・日报导出 ${esc(hd.dl_new || '')}${hd.cmp ? `・和 ${esc(String(hd.cmp).slice(5))} 比` : ''}${ti.base === false ? '（这一页还没有前一天的结果可比，明天起标 🆕／✓）' : ''}・标准：表头第 ${hd.hdr} 行起、1 日在第 ${hd.day} 行、${hd.nstd} 个项目</div></div>`;
+  if (hd.dl_old && hd.dl_old.slice(0, 5) !== String(hd.d).slice(5)) h += `<div class="miss">⚠ 有的店日报是 ${esc(hd.dl_old)} 导出的（今天 13:00 导出可能没跑完），结果可能是旧的</div>`;
+  h += `<div class="kp" style="grid-template-columns:repeat(4,1fr)"><div><b>${ok.length}</b><small>一致</small></div><div class="${bad.length ? 'r' : ''}"><b>${bad.length}</b><small>不一致</small></div><div class="${ti.new ? 'r' : ''}"><b>${ti.new || 0}</b><small>🆕 新出现</small></div><div><b>${ti.fixed || 0}</b><small>✓ 已改好</small></div></div>`;
+  if (bad.length) {
+    bad.sort((a, b) => (b.mk === 'new') - (a.mk === 'new') || dts.filter(x => x.st === b.st && x.nw).length - dts.filter(x => x.st === a.st && x.nw).length || b.n - a.n);
+    h += `<div class="card"><div class="ct">不一致的店（${bad.length} 家）</div>` + bad.map(s => {
+      const L = dts.filter(x => x.st === s.st), nw = L.some(x => x.nw);
+      return `<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(s.st)}</b> ${nw ? '<span class="pill p3">🆕 新</span> ' : ''}<small style="color:var(--sub)">${esc(s.r)}${s.pg && s.pg !== t ? '・页名「' + esc(s.pg) + '」' : ''}</small>`
+        + `<table class="ptm" style="margin-top:4px"><tr><th>哪里不一样</th><th>项目</th><th>标准栏→这家</th></tr>`
+        + L.map(x => { const ty = RF_TY[x.ty] || [x.ty, 'p0', '']; return `<tr style="${x.nw ? 'background:var(--hlr)' : ''}"><td><span class="pill ${ty[1]}">${esc(ty[0])}</span>${x.nw ? ' 🆕' : ''}</td><td>${esc(x.it)}<small>${esc(x.nt || ty[2])}</small></td><td>${esc(x.sc)} → ${esc(x.mc)}</td></tr>`; }).join('') + `</table></div>`;
+    }).join('') + `</div>`;
+  }
+  const fxSt = [...new Set(fxs.map(x => x.st))];
+  if (fxSt.length) h += `<div class="card"><div class="ct">✓ 已改好（和 ${esc(String(hd.cmp || '').slice(5))} 比，只显示今天）</div>` + fxSt.map(st => `<div style="padding:4px 0"><span class="pill p1">✓ 已改好</span> <b>${esc(st)}</b>${sts.some(x => x.st === st && x.r === '一致') ? '（现在一致）' : ''}<small style="display:block;color:var(--sub)">${fxs.filter(x => x.st === st).map(x => esc((RF_TY[x.ty] || [x.ty])[0] + '：' + x.it + '（' + x.sc + '）')).join('；')}</small></div>`).join('') + `</div>`;
+  if (err.length) h += `<div class="card"><div class="ct">读不到（${err.length} 本）</div>${err.map(x => `<div>${esc(x.st)}：${esc(x.r)}</div>`).join('')}</div>`;
+  h += `<div class="card"><div class="ct">一致的店（${ok.length} 家）</div><div class="note" style="margin-top:0">${ok.map(x => esc(x.st)).join('、')}</div></div>`;
+  h += `<div class="note" style="margin:2px">完整表格（每店表头原文・标准栏位）在电脑 会计部\\日报格式核对\\日报格式核对_YYYYMM.xlsx。</div><button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button> <button class="btn sub" onclick="ask('rf')">💬 对这一页提意见</button>`;
+  return h;
+}
+
 // ===== 11/26 🏦 会计入力银行数校对（用户：「会计APP里面添加一个会计入力银行数校对，命名位A到K每一家KA云端的银行PDF或者CSV的的存折数据是否齐全了10.1-10.31.8月份的9月份的。是否上传到了KA云端。」）
 // 电脑 会计部\工资对账\存折对账\银行数校对.py 每天 13:30 跟积分对账同一张表上传（行 k＝bkh 总头・bkc 每家每月・bki 要处理，编号 pt|bk|月|公司|账户），读 what=pt（不用改后台）。
 // 只放结论（✅⚠🟡❌、笔数、文件名），存折账号・余额・明细只留电脑。签名和积分对账共用 what=ptdo。
@@ -1380,6 +1816,166 @@ function renderBk() {
   } else h += '<div class="card"><div class="ok" style="margin:0">✓ 全部齐全</div></div>';
   h += `<button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button>`;
   return h;
+}
+
+// ===== 12/04 💸 付款闭环（用户：「要更快的知道付款闭环…付了不认识的付款，没有在里面的要第一时间告诉」「可以定时，可以签名」）
+// 电脑 会计部\应付清单\付款日检.py 每天 10:50・20:20 下载 11 家流水＋读白名单，按 26.04 以来的付款履历（每家公司每月该付什么，含银行自动扣款）核对
+//   应付 → 白名单申请 → 银行实付，跑完马上重传「积分对账」表（行 k＝fkh 总头・fkc 每家公司・fki 每条，编号 pt|fk|月|种类|公司|收款方），读 what=pt（不用改后台）。
+// 签名和积分对账共用 what=ptdo。只放收款方名称・金额・日期，收款账号不上 APP。
+let fkM = LS.get('acfkm', '');
+function fkPickM(m) { fkM = m; LS.set('acfkm', m); render(); }
+const FK_WHY = ['正常（有请求书・合同）', '已付（流水晚记／别的账户付的）', '已安排付款', '停用了，以后不付', '改由别家公司付', '付重了，已要求退款／抵扣', '其他'];
+async function fkDo(i, undo) {
+  const it = (PT.rows || []).filter(x => x && x.k === 'fki')[i]; if (!it) return;
+  const who = (($('fkw') || {}).value || '').trim(), why = (($('fkr_' + i) || {}).value || ''), note = (($('fkh_' + i) || {}).value || '').trim();
+  if (!undo && !who) { ptMsg[it.id] = '<div class="err">请先在上面写你的名字</div>'; return render(); }
+  if (!undo && !why) { ptMsg[it.id] = '<div class="err">请选原因</div>'; return render(); }
+  if (!undo && /其他|停用|改由|付重/.test(why) && !note) { ptMsg[it.id] = '<div class="err">要写说明（是什么款、谁确认的）</div>'; return render(); }
+  if (who) LS.set('acWho', who);
+  ptMsg[it.id] = '<div class="note">保存中…</div>'; render();
+  try {
+    const q = '&what=ptdo&ids=' + encodeURIComponent(JSON.stringify([it.id])) + '&who=' + encodeURIComponent(who || '—') + (undo ? '&act=undo' : '&how=' + encodeURIComponent(why + (note ? '：' + note : '')))
+      + '&ctx=' + encodeURIComponent(JSON.stringify({ 店: it.co, 类: '付款闭环', 摘: it.m + ' ' + it.t }));
+    const d = await api(q);
+    if (d.error) throw new Error(d.error === 'device' ? '这台手机没登记' : d.error);
+    PT = d; LS.set('acpt', JSON.stringify(d)); ptMsg[it.id] = undo ? '<div class="note">已撤销</div>' : '';
+  } catch (e) { ptMsg[it.id] = `<div class="err">没保存：${esc(e.message)}</div>`; }
+  render();
+}
+function renderFk() {
+  let h = `<div class="card"><div class="ct">💸 付款闭环</div><div class="note"><b>应付 → 申请 → 实付</b>：电脑按 4 月以来的银行流水和白名单，认出每家公司每月该付哪些款（含 T/H/R/G、リクエ、社保、税理士等<b>银行自动扣款</b>），每天 <b>10:50・20:20</b> 下载 11 家流水、读白名单核对。<br>🔴 <b>❓不认识的付款</b>（银行付了、白名单没申请、以前也没付过）・<b>重复付款</b>・<b>该付没付</b>・<b>申请了没付</b>　🟡 第一次付的收款方・申请金额比平常大・金额不对・流水没更新<br><b>闭环</b>：源头改好（补付、补登白名单、流水补记）第二天自动消失；本来就对的签名写原因。<b>流水越勤上传，越早发现</b>。</div></div>`;
+  if (!PT) return h + `<div class="card"><div class="note">${ptBusy ? '读取中…' : esc(ptErr || '还没有数据')}</div></div>`;
+  if (ptErr) h += `<div class="miss">${esc(ptErr)}（显示的是上次读到的）</div>`;
+  const rows = PT.rows || [], hd = rows.find(x => x && x.k === 'fkh');
+  if (!hd) return h + '<div class="card"><div class="note">还没有生成（电脑每天 10:50・20:20 生成）</div></div><button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button>';
+  const ms = hd.ms || []; const m = ms.includes(fkM) ? fkM : ms[ms.length - 1];
+  h += `<div class="note" style="margin:2px 2px 6px">${esc(hd.at || '')} 查</div>`;
+  if (ms.length > 1) h += `<div class="tabs" style="position:static;margin:0 0 6px;padding:0">${ms.map(x => `<button class="${x === m ? 'on' : ''}" onclick="fkPickM(${jq(x)})">20${esc(x.slice(0, 2))}年${Number(x.slice(3))}月</button>`).join('')}</div>`;
+  ((hd.sum || {})[m] || []).forEach(w => { h += `<div class="note" style="margin:2px 2px">${esc(w)}</div>`; });
+  const cs = rows.filter(x => x && x.k === 'fkc' && x.m === m), sg = PT.sg || {};
+  const its = rows.filter(x => x && x.k === 'fki'), mi = its.filter(x => x.m === m);
+  const opn = co => mi.filter(x => x.co === co && !sg[x.id]);
+  h += `<div class="card"><table class="ptm"><tr><th>公司</th><th>每月应付</th><th>✅已付</th><th>🔴</th><th>🟡</th><th>流水记到</th></tr>`
+    + cs.map(c => { const o = opn(c.co), r = o.filter(x => x.lv === 'r').length, y = o.filter(x => x.lv === 'y').length;
+      return `<tr><td><b>${esc(c.co)}</b><small>${r ? '<span style="color:var(--bad)">要查</span>' : '✅ 完整'}</small></td><td>${c.mon}</td><td>${c.ok}</td><td style="color:${r ? 'var(--bad)' : 'inherit'}"><b>${r || ''}</b></td><td>${y || ''}</td><td>${c.cut ? esc(c.cut.slice(5).replace('-', '/')) : '<span style="color:var(--bad)">未记</span>'}</td></tr>`; }).join('')
+    + `</table><div class="note">🔴🟡 只数还没签名的。「流水记到」＝这家 11 家流水本月记到哪天，之后的付款电脑还看不到。</div></div>`;
+  const op = mi.filter(x => !sg[x.id]), dn = mi.filter(x => sg[x.id]);
+  h += `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div class="${op.some(x => x.lv === 'r') ? 'r' : ''}"><b>${op.filter(x => x.lv === 'r').length}</b><small>🔴 要查</small></div><div><b>${op.filter(x => x.lv === 'y').length}</b><small>🟡 要看</small></div><div><b style="color:var(--ok)">${dn.length}</b><small>✅ 已签名</small></div></div>`;
+  if (!mi.length) return h + '<div class="card"><div class="ok" style="margin:0">✓ 这个月没有要处理的</div></div><button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button>';
+  h += `<div class="card"><div class="note" style="margin-top:0">签名用的名字</div><input id="fkw" value="${esc(LS.get('acWho', '') || (AC && AC.owner ? '股东' : ''))}" placeholder="你的名字" style="margin-top:4px"></div>`;
+  const newIds = new Set(hd.new || []);
+  const card = x => {
+    const s = sg[x.id], i = its.indexOf(x);
+    return `<div class="it ${s ? 'sg' : (x.lv === 'r' ? 'cr' : '')}"><div class="nm">${s ? '✅' : (x.lv === 'r' ? '🔴' : '🟡')} ${esc(x.co)} · ${esc(x.t)}${newIds.has(x.id) && !s ? ' <span class="pill p3">新</span>' : ''}</div>`
+      + `<div class="why">${esc(x.why)}</div><div class="fix">👉 ${esc(x.fix)}</div>`
+      + (s ? `<div class="sgd">✅ ${esc(s[0])}　${esc(String(s[1] || '').slice(5, 16))}${s[2] ? '：' + esc(s[2]) : ''}<a onclick="fkDo(${i},1)">撤销</a></div>`
+        : (x.kind === 'stale' ? '<div class="note">流水更新上传后自动消失</div>' : `<div class="ptsg"><select id="fkr_${i}"><option value="">选原因…</option>${FK_WHY.map(w => `<option>${w}</option>`).join('')}</select><input id="fkh_${i}" placeholder="说明（是什么款、谁确认的）"><button onclick="fkDo(${i})">✅ 已处理</button></div>`))
+      + (ptMsg[x.id] || '') + '</div>';
+  };
+  const red = op.filter(x => x.lv === 'r'), yel = op.filter(x => x.lv === 'y');
+  if (red.length) h += '<div class="grp">🔴 要查（付款对不上）</div>' + red.map(card).join('');
+  if (yel.length) h += '<div class="grp">🟡 要看</div>' + yel.map(card).join('');
+  if (dn.length) h += '<div class="grp">已签名</div>' + dn.map(card).join('');
+  h += `<button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button>`;
+  return h;
+}
+
+// ===== 12/04 👔 CFO 每周确认・资金余额・要付的钱（用户：「正常CFO怎么管钱…CFO确认什么」→「需要的，然后股东可看」）
+// 电脑 会计部\应付清单\CFO每周.py（付款日检 每天 10:50・20:20 跑完调用）算好，和付款闭环一起写进「积分对账」表，读 what=pt（不用改后台）：
+//   cfh 总头・cfc 每家公司（余额・4 周营业进账・社内调拨净额・4 周要付・4 周后预计）・cfb 每个银行账户・cfp 未来 4 周要付的每一笔・cfx 要 CFO 看的事（改账号・新增收款方・超上限没写谁批）
+// 余额＝11 家流水最新那页（期初＋收−支），只算银行；收款账号只在电脑比对，不上 APP。签名共用 what=ptdo（编号 pt|cf|…）。会计部密码・股东密码都看得到。
+const CF_WHY = ['已打电话确认（对方真的换了账号）', '已确认是正常的收款方', '已补写审批人', '已问会计：改得对（有凭据）', '已改回原来的', '还没付，先停下', '其他'];
+let cfCo = LS.get('accfco', ''), payCo = LS.get('acpayco', '');
+function cfPick(c) { cfCo = cfCo === c ? '' : c; LS.set('accfco', cfCo); render(); }
+function payPick(c) { payCo = c; LS.set('acpayco', c); render(); }
+const cfWan = v => { v = Number(v) || 0; const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e8 ? (a / 1e8).toFixed(2) + ' 亿' : Math.round(a / 1e4).toLocaleString('ja-JP') + ' 万'); };
+const cfYen = v => (Number(v) || 0).toLocaleString('ja-JP');
+const cfMd = d => d ? Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) : '';
+async function cfDo(i, undo) {
+  const it = (PT.rows || []).filter(x => x && x.k === 'cfx')[i]; if (!it) return;
+  const who = (($('cfw') || {}).value || '').trim(), why = (($('cfr_' + i) || {}).value || ''), note = (($('cfh_' + i) || {}).value || '').trim();
+  if (!undo && !who) { ptMsg[it.id] = '<div class="err">请先在上面写你的名字</div>'; return render(); }
+  if (!undo && !why) { ptMsg[it.id] = '<div class="err">请选原因</div>'; return render(); }
+  if (!undo && /其他|电话|改得对/.test(why) && !note) { ptMsg[it.id] = '<div class="err">要写说明（打给谁、对方怎么说）</div>'; return render(); }
+  if (who) LS.set('acWho', who);
+  ptMsg[it.id] = '<div class="note">保存中…</div>'; render();
+  try {
+    const q = '&what=ptdo&ids=' + encodeURIComponent(JSON.stringify([it.id])) + '&who=' + encodeURIComponent(who || '—') + (undo ? '&act=undo' : '&how=' + encodeURIComponent(why + (note ? '：' + note : '')))
+      + '&ctx=' + encodeURIComponent(JSON.stringify({ 店: it.co, 类: 'CFO确认', 摘: it.t }));
+    const d = await api(q);
+    if (d.error) throw new Error(d.error === 'device' ? '这台手机没登记' : d.error);
+    PT = d; LS.set('acpt', JSON.stringify(d)); ptMsg[it.id] = undo ? '<div class="note">已撤销</div>' : '';
+  } catch (e) { ptMsg[it.id] = `<div class="err">没保存：${esc(e.message)}</div>`; }
+  render();
+}
+function cfHead(h) {
+  if (!PT) return h + `<div class="card"><div class="note">${ptBusy ? '读取中…' : esc(ptErr || '还没有数据')}</div></div>`;
+  if (ptErr) h += `<div class="miss">${esc(ptErr)}（显示的是上次读到的）</div>`;
+  return h;
+}
+function renderCfo() {
+  let h = cfHead(`<div class="card"><div class="ct">👔 CFO 每周确认</div><div class="note">CFO 不一笔一笔看，只看四件事：<b>① 钱够不够</b>（未来 4 周）<b>② 改账号・新收款方・申请表事后被改</b>（防诈骗，要亲自确认）<b>③ 超上限没人批的</b> <b>④ 付款闭环还没处理的 🔴</b>。<br>电脑每天 10:50・20:20 更新；每周一早上推送一份摘要。</div></div>`);
+  if (!PT) return h;
+  const rows = PT.rows || [], hd = rows.find(x => x && x.k === 'cfh');
+  if (!hd) return h + '<div class="card"><div class="note">还没有生成（电脑每天 10:50・20:20 生成）</div></div><button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button>';
+  const cs = rows.filter(x => x && x.k === 'cfc'), sg = PT.sg || {};
+  const asof = cs.map(c => c.d).filter(Boolean).sort().pop();
+  h += `<div class="note" style="margin:2px 2px 6px">${esc(hd.at || '')} 算　余额截至 ${cfMd(asof)}（流水记到的日子）　预计期间 ${cfMd(hd.start)}〜${cfMd(hd.end)}</div>`;
+  // ① 钱够不够
+  h += `<div class="kp" style="grid-template-columns:repeat(2,1fr)"><div><b>${cfWan(hd.bal)}</b><small>银行余额（11 家）</small></div><div class="${hd.left < 0 ? 'r' : ''}"><b style="color:${hd.left < 0 ? 'var(--bad)' : 'var(--ok)'}">${cfWan(hd.left)}</b><small>4 周后预计</small></div></div>`;
+  h += `<div class="card"><div class="ct">① 未来 4 周钱够不够</div><div class="note">4 周后预计 ＝ 现在余额 ＋ 营业进账 ＋ 社内调拨 − 要付。营业进账・社内调拨按最近 3 个月平均；要付＝每月固定要付的（含自动扣款）＋白名单已申请的。</div>`
+    + `<table class="ptm"><tr><th>公司</th><th>余额</th><th>＋进账</th><th>−要付</th><th>4周后</th></tr>`
+    + cs.map(c => `<tr class="${cfCo === c.co ? 'on' : ''}" onclick="cfPick(${jq(c.co)})"><td><b>${esc(c.co)}</b><small>${c.left < 0 ? '<span style="color:var(--bad)">⚠ 可能不够</span>' : '够'}</small></td><td>${cfWan(c.bal)}</td><td>${cfWan(c.sales + c.inner)}</td><td>${cfWan(c.due)}</td><td style="color:${c.left < 0 ? 'var(--bad)' : 'inherit'}"><b>${cfWan(c.left)}</b></td></tr>`
+      + (cfCo === c.co ? `<tr class="on"><td colspan="5"><small>营业进账 ${cfWan(c.sales)}・社内调拨 ${cfWan(c.inner)}（负数＝平常转出去比转进来多）<br>最大的几笔要付：${(c.big || []).map(esc).join('、') || '—'}</small></td></tr>` : '')).join('')
+    + `<tr><td><b>合计</b></td><td><b>${cfWan(hd.bal)}</b></td><td><b>${cfWan(hd.sales + hd.inner)}</b></td><td><b>${cfWan(hd.due)}</b></td><td><b>${cfWan(hd.left)}</b></td></tr></table>`
+    + `<div class="note">点公司看明细。HCL 替各公司付房租，各公司再转回 HCL（算在「社内调拨」）。<a onclick="go('cash')">看每个账户余额 ›</a>　<a onclick="go('pay')">看每一笔要付的 ›</a></div></div>`;
+  // ②③ 要 CFO 确认的
+  const xs = rows.filter(x => x && x.k === 'cfx'), op = xs.filter(x => !sg[x.id]), dn = xs.filter(x => sg[x.id]);
+  const fkr = rows.filter(x => x && x.k === 'fki' && x.lv === 'r' && !sg[x.id]);
+  h += `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div class="${op.some(x => x.kind === 'acct' || x.kind === 'wledit') ? 'r' : ''}"><b>${op.filter(x => x.kind === 'acct' || x.kind === 'wledit').length}</b><small>改账号・申请表被改</small></div><div><b>${op.filter(x => x.kind !== 'acct' && x.kind !== 'wledit').length}</b><small>新收款方・没人批</small></div><div class="${fkr.length ? 'r' : ''}" onclick="go('fk')" style="cursor:pointer"><b>${fkr.length}</b><small>付款闭环 🔴 未处理 ›</small></div></div>`;
+  if (xs.length) {
+    h += `<div class="card"><div class="note" style="margin-top:0">签名用的名字</div><input id="cfw" value="${esc(LS.get('acWho', '') || (AC && AC.owner ? '股东' : ''))}" placeholder="你的名字" style="margin-top:4px"></div>`;
+    const card = x => {
+      const s = sg[x.id], i = xs.indexOf(x), red = x.lv === 'r';
+      return `<div class="it ${s ? 'sg' : (red ? 'cr' : '')}"><div class="nm">${s ? '✅' : (red ? '🔴' : '🟡')} ${esc(x.co)} · ${esc(x.t)}</div><div class="why">${esc(x.why)}${x.d ? '　<small>' + esc(x.d) + '</small>' : ''}</div><div class="fix">👉 ${esc(x.fix)}</div>`
+        + (s ? `<div class="sgd">✅ ${esc(s[0])}　${esc(String(s[1] || '').slice(5, 16))}${s[2] ? '：' + esc(s[2]) : ''}<a onclick="cfDo(${i},1)">撤销</a></div>`
+          : `<div class="ptsg"><select id="cfr_${i}"><option value="">选原因…</option>${CF_WHY.map(w => `<option>${w}</option>`).join('')}</select><input id="cfh_${i}" placeholder="说明（打给谁、对方怎么说）"><button onclick="cfDo(${i})">✅ 已确认</button></div>`)
+        + (ptMsg[x.id] || '') + '</div>';
+    };
+    const g1 = op.filter(x => x.kind === 'acct'), g2 = op.filter(x => x.kind === 'newp'), g3 = op.filter(x => x.kind === 'noappr'), g4 = op.filter(x => x.kind === 'wledit');
+    if (g1.length) h += '<div class="grp">🔴 ② 改账号（CFO 亲自打电话确认后再付）</div>' + g1.map(card).join('');
+    if (g4.length) h += '<div class="grp">🔴 ② 申请表事后被改（已付的行改了金额・收款方・公司，或被删掉、付款日往前改）</div>' + g4.map(card).join('');
+    if (g2.length) h += '<div class="grp">🟡 ② 新增收款方</div>' + g2.map(card).join('');
+    if (g3.length) h += '<div class="grp">🟡 ③ 超过上限、没写谁批的</div>' + g3.map(card).join('');
+    if (dn.length) h += '<div class="grp">已确认</div>' + dn.map(card).join('');
+  } else h += '<div class="card"><div class="ok" style="margin:0">✓ 没有改账号、申请表事后被改、新收款方、没人批的</div></div>';
+  h += `<button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button>`;
+  return h;
+}
+function renderCash() {
+  let h = cfHead(`<div class="card"><div class="ct">资金余额</div><div class="note">各公司每个银行账户的余额＝11 家流水最新那页（期初＋收−支），和这个月进了多少、出了多少。流水记到哪天，余额就是哪天的。现金看金库，不在这里。</div></div>`);
+  if (!PT) return h;
+  const rows = PT.rows || [], cs = rows.filter(x => x && x.k === 'cfc'), bs = rows.filter(x => x && x.k === 'cfb');
+  if (!cs.length) return h + '<div class="card"><div class="note">还没有生成（电脑每天 10:50・20:20 生成）</div></div>';
+  h += cs.map(c => { const b = bs.filter(x => x.co === c.co).sort((a, b) => b.bal - a.bal);
+    return `<div class="card"><div class="ct">${esc(c.co)}　<span style="float:right">${cfWan(c.bal)}</span></div><table class="ptm"><tr><th>账户</th><th>余额</th><th>本月进</th><th>本月出</th></tr>`
+      + b.map(x => `<tr><td>${esc(x.acct)}<small>截至 ${cfMd(x.d) || '—'}${x.ym ? '（' + Number(x.ym.slice(3)) + '月页）' : ''}</small></td><td><b style="color:${x.bal < 0 ? 'var(--bad)' : 'inherit'}">${cfYen(x.bal)}</b></td><td>${cfYen(x.inc)}</td><td>${cfYen(x.out)}</td></tr>`).join('') + '</table></div>'; }).join('');
+  return h + `<button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button>`;
+}
+function renderPay() {
+  let h = cfHead(`<div class="card"><div class="ct">要付的钱（未来 4 周）</div><div class="note">「已申请」＝白名单已经申请、还没付出；「预计」＝每月都付的，按平常付款日・平常金额估（含 T/H/R/G、リクエ、社保、信用卡等<b>自动扣款</b>）。7 天内的标黄。</div></div>`);
+  if (!PT) return h;
+  const rows = PT.rows || [], hd = rows.find(x => x && x.k === 'cfh'), ps = rows.filter(x => x && x.k === 'cfp');
+  if (!hd) return h + '<div class="card"><div class="note">还没有生成</div></div>';
+  const cos = [...new Set(rows.filter(x => x && x.k === 'cfc').map(x => x.co))];
+  h += `<div class="tabs" style="position:static;margin:0 0 6px;padding:0"><button class="${!payCo ? 'on' : ''}" onclick="payPick('')">全部</button>${cos.map(c => `<button class="${payCo === c ? 'on' : ''}" onclick="payPick(${jq(c)})">${esc(c)}</button>`).join('')}</div>`;
+  const list = ps.filter(p => !payCo || p.co === payCo), wk = new Date(Date.parse(hd.today) + 7 * 864e5).toISOString().slice(0, 10);
+  const byW = {}; list.forEach(p => { const k = p.d <= wk ? '7 天内' : p.d.slice(0, 7) === hd.today.slice(0, 7) ? '本月' : '下月'; (byW[k] = byW[k] || []).push(p); });
+  h += `<div class="kp" style="grid-template-columns:repeat(2,1fr)"><div><b>${cfWan(list.reduce((a, p) => a + p.amt, 0))}</b><small>${list.length} 笔合计</small></div><div><b>${cfWan(list.filter(p => p.d <= wk).reduce((a, p) => a + p.amt, 0))}</b><small>7 天内</small></div></div>`;
+  ['7 天内', '本月', '下月'].forEach(k => { const L = byW[k]; if (!L) return;
+    h += `<div class="grp">${k}　${cfWan(L.reduce((a, p) => a + p.amt, 0))}</div><div class="card"><table class="ptm"><tr><th>日期</th><th>付给</th><th>金额</th></tr>`
+      + L.map(p => `<tr style="${k === '7 天内' ? 'background:var(--soft)' : ''}"><td>${cfMd(p.d)}<small>${esc(p.co)}</small></td><td>${esc(p.name)}<small>${esc(p.way)}・${esc(p.src)}</small></td><td><b>${cfYen(p.amt)}</b></td></tr>`).join('') + '</table></div>'; });
+  return h + `<button class="btn sub" onclick="loadPt(1)">🔄 重新读取</button>`;
 }
 
 // ===== 11/19 💴 取消料（用户：「那钱有没有回来要在会计部显示，会计部根据这个信息来跟进客人是否汇款。这个数据重要…这个是我们讨回来的钱」）=====
@@ -1510,9 +2106,9 @@ function renderNs() {
 async function send() {
   const v = $('mv').value.trim(), who = $('mw').value.trim();
   if (!v || v === draft.trim()) { sendMsg = '<div class="err">内容还是空的</div>'; draft = $('mv').value; return render(); }
-  LS.set('acWho', who); draft = v; $('msend').disabled = true; $('msend').textContent = '发送中…';
+  meSave(who); draft = v; $('msend').disabled = true; $('msend').textContent = '发送中…';
   try {
-    const d = await api('&what=acmsg&who=' + encodeURIComponent(who) + '&v=' + encodeURIComponent(v));
+    const d = await api('&what=acmsg&who=' + encodeURIComponent(whoTag(who || (RQ && RQ.owner ? '股东' : ''))) + '&v=' + encodeURIComponent(v));
     if (d.error) throw new Error(d.error === 'device' ? '这台手机没登记' : d.error);
     AC = d; LS.set('acc', JSON.stringify(d)); draft = ''; sendMsg = '<div class="ok">✓ 收到了。Claude 一般 30 分钟内做好测试版，你们先看，满意了交股东上线。进度看下面。</div>'; rqAt = 0; loadRq();
   } catch (e) { sendMsg = `<div class="err">没发出去：${esc(e.message)}。内容还在，等一下再按一次。</div>`; }
