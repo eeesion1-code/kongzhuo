@@ -2333,9 +2333,9 @@ function svTabZj() {
     const ym = s => +s.slice(5) + ' 月', ymY = s => s.slice(2, 4) + '.' + s.slice(5), cu = JLR.find(r => r.cur), done = JLR.filter(r => !r.cur && r.net != null);
     const av = done.slice(-6), avg = av.length ? av.reduce((t, r) => t + r.net, 0) / av.length : null;
     return jlBtn + `<div class="svcard"><div class="svct">集团店铺净流入${cu ? '　' + ym(cu.ym) + '（预测）' : ''}</div>${cu && cu.net != null ? big(cu.net, 1) : ''}`
-      + `<div class="zjs">本月店铺所有收入 − 上个月的成本 ＝ 剩下多少。${cu ? `本月还没过完：收入用整月营业额预测 <b>${w(cu.inc)}</b>（到今天实际 ${w(cu.mtd)}），上个月成本 <b>${w(cu.cost_prev)}</b>。` : ''}${avg != null ? `前 ${av.length} 个月平均每月 <b>${w(avg)}</b>。` : ''}</div>`
-      + `<table class="zjt"><tr><th style="text-align:left">月份</th><th>本月收入</th><th>上月成本</th><th>净流入</th></tr>${JLR.slice().reverse().map(r => `<tr><td>${ymY(r.ym)}${r.cur ? '<small>预测</small>' : ''}${r.miss ? `<small>${esc(r.miss)}</small>` : ''}</td><td>${w(r.inc)}</td><td>${r.cost_prev != null ? w(r.cost_prev) : '—'}</td><td class="${r.net == null ? '' : r.net < 0 ? 'zjm' : 'zjg'}"><b>${r.net != null ? w(r.net) : '—'}</b></td></tr>`).join('')}</table>`
-      + `<div class="zjs">收入＝KA「当月成本预估」该月各店「营业额」合计；上月成本＝上个月那页各店「支出合計」合计（货款・工资・房租・手续费・广告等，大多在本月付）。不含本部（每月约 2,300 万）、不含三幸園。每天 11:10・20:40 跟资金一起更新。</div></div>`;
+      + `<div class="zjs">本月店铺所有收入 − 上个月的成本 − 本部 ＝ 剩下多少。${cu ? `本月还没过完：收入用整月营业额预测 <b>${w(cu.inc)}</b>（到今天实际 ${w(cu.mtd)}），上个月成本 <b>${w(cu.cost_prev)}</b>，本部 <b>${w(cu.hq || 0)}</b>。` : ''}${avg != null ? `前 ${av.length} 个月平均每月 <b>${w(avg)}</b>。` : ''}</div>`
+      + `<table class="zjt zj5"><tr><th style="text-align:left">月份</th><th>本月收入</th><th>上月成本</th><th>本部</th><th>净流入</th></tr>${JLR.slice().reverse().map(r => `<tr><td>${ymY(r.ym)}${r.cur ? '<small>预测</small>' : ''}${r.miss ? `<small>${esc(r.miss)}</small>` : ''}</td><td>${w(r.inc)}</td><td>${r.cost_prev != null ? w(r.cost_prev) : '—'}</td><td>${r.hq != null ? w(r.hq) : '—'}</td><td class="${r.net == null ? '' : r.net < 0 ? 'zjm' : 'zjg'}"><b>${r.net != null ? w(r.net) : '—'}</b></td></tr>`).join('')}</table>`
+      + `<div class="zjs">收入＝KA「当月成本预估」该月各店「营业额」合计；上月成本＝上个月那页各店「支出合計」合计（货款・工资・房租・手续费・广告等，大多在本月付）。本部每月按 2,300 万扣（12/18 股东定）；不含三幸園。每天 11:10・20:40 跟资金一起更新。</div></div>`;
   }
   // 12/18 股东：「债权和预支可返还的钱不在里面体现，老板看完会觉得钱少了」→ 今天也按总资金（现金＋别人欠我们）看；收回垫付只是欠款变现金，不算多出来的钱
   const TOT = R.open_total != null && R.recv_end != null, back = R.clean_back || 0, adv = TOT ? R.recv_end - (R.open_total - R.open - (R.clean_off || 0)) : 0;
@@ -2369,16 +2369,16 @@ const ZJ_KA = { '本厚木1': '本厚木', '品川2・渦潮': '品川2', '新�
 function zjBase(R, G, c) {
   const ym = '20' + R.ym.replace('.', '-'), m = +R.ym.slice(3), ok = SV && !SV.sk && svCostM(ym);
   // 12/18 用户：「12月基准值的预估利润也要上」→ 营业额正好做到 12 月基准值（120% 档）时的利润＝基准值 ×（1 − 变动费率）− 固定费，和预估利润同一个费率
-  const bp = (r, x) => x && x.R && x.R.vr != null && !x.R.v.bad ? r.d * 1e4 * (1 - x.R.vr) - x.R.v.fix : null;
-  const A = {}; let sS = 0, sP = 0, nP = 0, aS = 0, sB = 0;
-  if (ok) G.forEach(r => { const x = svCostAi(ym, ZJ_KA[r.n] || r.n), a = (svStMonFc(ym)[ZJ_KA[r.n] || r.n] || {}).a || 0; A[r.n] = x; aS += a; sB += bp(r, x) || 0; if (x) { sS += x.S || 0; if (x.ai != null) { sP += x.ai; nP++; } } });
+  const bp = (r, x, k) => x && x.R && x.R.vr != null && !x.R.v.bad ? r[k || 'd'] * 1e4 * (1 - x.R.vr) - x.R.v.fix : null;   // 12/18 股东：「平常月的利润」→ 同一算法代入平常月（k='a'）
+  const A = {}; let sS = 0, sP = 0, nP = 0, aS = 0, sB = 0, sA = 0;
+  if (ok) G.forEach(r => { const x = svCostAi(ym, ZJ_KA[r.n] || r.n), a = (svStMonFc(ym)[ZJ_KA[r.n] || r.n] || {}).a || 0; A[r.n] = x; aS += a; sB += bp(r, x) || 0; sA += bp(r, x, 'a') || 0; if (x) { sS += x.S || 0; if (x.ai != null) { sP += x.ai; nP++; } } });
   const n = v => v == null ? '—' : c(Math.round(v / 1e4)), cl = v => v != null && v < 0 ? 'zjm' : '';
   return `<div class="svcard"><div class="svct">🎯 基准值和 ${m} 月预估<small>万日元</small></div>`
     + (ok ? `<div class="zjs">${m} 月预估利润合计 <b class="${sP < 0 ? 'zjm' : ''}">${n(sP)} 万</b>（${nP} 家），月底营业额约 ${n(sS)} 万（到昨天实际 ${n(aS)} 万）。每天跟着实时营业额更新。</div>` : `<div class="zjs">${m} 月的店铺营业额・成本还没读到（看一下「各店」页），预估两栏先空着。</div>`)
-    + `<table class="zjt zj5"><tr><th>店铺</th><th>平常月</th><th>${m} 月<br>基准值</th><th>基准值<br>的利润</th><th>${m} 月<br>营业额</th><th>预估<br>利润</th></tr>`
-    + G.map(r => { const x = A[r.n]; return `<tr><td>${esc(r.n)}</td><td>${c(r.a)}</td><td>${c(r.d)}</td><td class="${cl(bp(r, x))}">${n(bp(r, x))}</td><td>${x ? n(x.S) : '—'}</td><td class="${cl(x && x.ai)}">${x ? n(x.ai) : '—'}</td></tr>`; }).join('')
-    + `<tr class="zje"><td>合计</td><td>${c(G.reduce((q, r) => q + r.a, 0))}</td><td>${c(G.reduce((q, r) => q + r.d, 0))}</td><td class="${cl(sB)}">${ok ? n(sB) : '—'}</td><td>${ok ? n(sS) : '—'}</td><td class="${cl(sP)}">${ok ? n(sP) : '—'}</td></tr></table>`
-    + `<div class="zjs">${m} 月营业额＝月底预计（到昨天用收银实际，之后每天按「预测」页算法）。预估利润＝和「各店」页「AI 月底利润」同一个算法：营业额 ×（1 − 变动费率）− 固定费，费率取自会计部「当月成本预估」。基准值的利润＝营业额正好做到 ${m} 月基准值（120% 档）时，用同一个费率算的利润。都不含本部、税金、分红。</div></div>`;
+    + `<table class="zjt zj5" style="font-size:11.5px"><tr><th>店铺</th><th>平常月</th><th>平常月<br>的利润</th><th>${m} 月<br>基准值</th><th>基准值<br>的利润</th><th>${m} 月<br>营业额</th><th>预估<br>利润</th></tr>`
+    + G.map(r => { const x = A[r.n]; return `<tr><td>${esc(r.n)}</td><td>${c(r.a)}</td><td class="${cl(bp(r, x, 'a'))}">${n(bp(r, x, 'a'))}</td><td>${c(r.d)}</td><td class="${cl(bp(r, x))}">${n(bp(r, x))}</td><td>${x ? n(x.S) : '—'}</td><td class="${cl(x && x.ai)}">${x ? n(x.ai) : '—'}</td></tr>`; }).join('')
+    + `<tr class="zje"><td>合计</td><td>${c(G.reduce((q, r) => q + r.a, 0))}</td><td class="${cl(sA)}">${ok ? n(sA) : '—'}</td><td>${c(G.reduce((q, r) => q + r.d, 0))}</td><td class="${cl(sB)}">${ok ? n(sB) : '—'}</td><td>${ok ? n(sS) : '—'}</td><td class="${cl(sP)}">${ok ? n(sP) : '—'}</td></tr></table>`
+    + `<div class="zjs">${m} 月营业额＝月底预计（到昨天用收银实际，之后每天按「预测」页算法）。预估利润＝和「各店」页「AI 月底利润」同一个算法：营业额 ×（1 − 变动费率）− 固定费，费率取自会计部「当月成本预估」。基准值的利润＝营业额正好做到 ${m} 月基准值（120% 档）时，用同一个费率算的利润；平常月的利润＝做到平常月基准值时的利润。都不含本部、税金、分红。</div></div>`;
 }
 
 // ===== 11/30 用户：「人工旁边加个键。T排名，ka云端有T食べログ內每日評價。明天早上3点会更新分数，2点半・3点・3点半…每半小时搜到6点」=====
