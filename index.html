@@ -498,7 +498,7 @@ nav button.on span{transform:scale(1.15)}
 .svshbar button{font-size:12px;padding-left:4px;padding-right:4px}
 .rzt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12px,3.4vw,15px)}.rzt th{font-size:12px;font-weight:400;color:var(--sub);text-align:right;padding:4px 3px;vertical-align:bottom}.rzt td{text-align:right;padding:9px 3px;border-top:1px solid var(--line);white-space:nowrap}.rzt th:first-child,.rzt td:first-child{text-align:left;white-space:normal}.rzt td:last-child,.rzt .on td{font-weight:700}
 .rzt td>small{display:block;font-size:11px;font-weight:400;color:var(--sub);white-space:nowrap}.rzb{cursor:pointer}.rzb i{font-style:normal;font-size:10px;color:var(--sub)}.rzt .rzd>td{padding:0 0 10px;border-top:0;font-weight:400;white-space:normal}.rzd table{width:100%;border-collapse:collapse;background:var(--soft);border-radius:8px;font-size:clamp(11.5px,3.1vw,14px)}.rzs{text-align:left;font-size:12.5px;color:var(--sub);padding:2px 3px 6px}.rzs b{color:var(--ink)}.rzt .rzd table th{font-size:11.5px;padding:5px 3px}.rzt .rzd table td{padding:7px 3px}.rzt .rzd table tr>:first-child{padding-left:8px}.rzt .rzd table tr>:last-child{padding-right:8px}.rzt .rzd .off td{color:var(--sub);font-weight:400}
-.zjt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}.zjt td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}.zjt td:not(:first-child),.zjt th:not(:first-child){text-align:right;white-space:nowrap;font-weight:600;padding-left:10px}.zjt small{display:block;font-size:12px;color:var(--sub);font-weight:400}.zjt th{font-size:12px;font-weight:400!important;color:var(--sub);text-align:left;vertical-align:bottom;padding:4px 0}.zjt .zje td{border-top:2px solid var(--ink);font-weight:700}.zj5{font-size:13px}.zj5 td:not(:first-child),.zj5 th:not(:first-child){padding-left:6px}
+.zjt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}.zjt td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}.zjt td:not(:first-child),.zjt th:not(:first-child){text-align:right;white-space:nowrap;font-weight:600;padding-left:10px}.zjt small{display:block;font-size:12px;color:var(--sub);font-weight:400}.zjt th{font-size:12px;font-weight:400!important;color:var(--sub);text-align:left;vertical-align:bottom;padding:4px 0}.zjt .zje td{border-top:2px solid var(--ink);font-weight:700}.zj5{font-size:12.5px}.zj5 td:not(:first-child),.zj5 th:not(:first-child){padding-left:5px}
 .zjb{font-size:32px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}.zjm{color:var(--zjr,#b91c1c)}.zjg{color:var(--zjgc,#15803d)}.zjs{font-size:13px;line-height:1.55;color:var(--sub);margin:4px 0}.zjw{font-size:13.5px;line-height:1.6;border:1px solid #d97706;border-radius:10px;padding:8px 10px;margin:8px 0}.svcard details summary{cursor:pointer;font-size:14px;padding:8px 0;color:var(--sub)}
 @media(prefers-color-scheme:dark){.zjm{color:#f87171}.zjg{color:#4ade80}}
 .svlyst{font-size:12.5px;line-height:1.55;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 8px}
@@ -693,7 +693,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v236';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v237';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2357,15 +2357,17 @@ function svTabZj() {
 const ZJ_KA = { '本厚木1': '本厚木', '品川2・渦潮': '品川2', '新橋1・肉乃': '新橋1', '上野旧8F': '上野8F', '赤坂見附': '赤坂' };
 function zjBase(R, G, c) {
   const ym = '20' + R.ym.replace('.', '-'), m = +R.ym.slice(3), ok = SV && !SV.sk && svCostM(ym);
-  const A = {}; let sS = 0, sP = 0, nP = 0, aS = 0;
-  if (ok) G.forEach(r => { const x = svCostAi(ym, ZJ_KA[r.n] || r.n), a = (svStMonFc(ym)[ZJ_KA[r.n] || r.n] || {}).a || 0; A[r.n] = x; aS += a; if (x) { sS += x.S || 0; if (x.ai != null) { sP += x.ai; nP++; } } });
+  // 12/18 用户：「12月基准值的预估利润也要上」→ 营业额正好做到 12 月基准值（120% 档）时的利润＝基准值 ×（1 − 变动费率）− 固定费，和预估利润同一个费率
+  const bp = (r, x) => x && x.R && x.R.vr != null && !x.R.v.bad ? r.d * 1e4 * (1 - x.R.vr) - x.R.v.fix : null;
+  const A = {}; let sS = 0, sP = 0, nP = 0, aS = 0, sB = 0;
+  if (ok) G.forEach(r => { const x = svCostAi(ym, ZJ_KA[r.n] || r.n), a = (svStMonFc(ym)[ZJ_KA[r.n] || r.n] || {}).a || 0; A[r.n] = x; aS += a; sB += bp(r, x) || 0; if (x) { sS += x.S || 0; if (x.ai != null) { sP += x.ai; nP++; } } });
   const n = v => v == null ? '—' : c(Math.round(v / 1e4)), cl = v => v != null && v < 0 ? 'zjm' : '';
   return `<div class="svcard"><div class="svct">🎯 基准值和 ${m} 月预估<small>万日元</small></div>`
     + (ok ? `<div class="zjs">${m} 月预估利润合计 <b class="${sP < 0 ? 'zjm' : ''}">${n(sP)} 万</b>（${nP} 家），月底营业额约 ${n(sS)} 万（到昨天实际 ${n(aS)} 万）。每天跟着实时营业额更新。</div>` : `<div class="zjs">${m} 月的店铺营业额・成本还没读到（看一下「各店」页），预估两栏先空着。</div>`)
-    + `<table class="zjt zj5"><tr><th>店铺</th><th>平常月</th><th>${m} 月<br>120% 档</th><th>${m} 月<br>营业额</th><th>预估<br>利润</th></tr>`
-    + G.map(r => { const x = A[r.n]; return `<tr><td>${esc(r.n)}</td><td>${c(r.a)}</td><td>${c(r.d)}</td><td>${x ? n(x.S) : '—'}</td><td class="${cl(x && x.ai)}">${x ? n(x.ai) : '—'}</td></tr>`; }).join('')
-    + `<tr class="zje"><td>合计</td><td>${c(G.reduce((q, r) => q + r.a, 0))}</td><td>${c(G.reduce((q, r) => q + r.d, 0))}</td><td>${ok ? n(sS) : '—'}</td><td class="${cl(sP)}">${ok ? n(sP) : '—'}</td></tr></table>`
-    + `<div class="zjs">${m} 月营业额＝月底预计（到昨天用收银实际，之后每天按「预测」页算法）。预估利润＝和「各店」页「AI 月底利润」同一个算法：营业额 ×（1 − 变动费率）− 固定费，费率取自会计部「当月成本预估」。不含本部、税金、分红。</div></div>`;
+    + `<table class="zjt zj5"><tr><th>店铺</th><th>平常月</th><th>${m} 月<br>基准值</th><th>基准值<br>的利润</th><th>${m} 月<br>营业额</th><th>预估<br>利润</th></tr>`
+    + G.map(r => { const x = A[r.n]; return `<tr><td>${esc(r.n)}</td><td>${c(r.a)}</td><td>${c(r.d)}</td><td class="${cl(bp(r, x))}">${n(bp(r, x))}</td><td>${x ? n(x.S) : '—'}</td><td class="${cl(x && x.ai)}">${x ? n(x.ai) : '—'}</td></tr>`; }).join('')
+    + `<tr class="zje"><td>合计</td><td>${c(G.reduce((q, r) => q + r.a, 0))}</td><td>${c(G.reduce((q, r) => q + r.d, 0))}</td><td class="${cl(sB)}">${ok ? n(sB) : '—'}</td><td>${ok ? n(sS) : '—'}</td><td class="${cl(sP)}">${ok ? n(sP) : '—'}</td></tr></table>`
+    + `<div class="zjs">${m} 月营业额＝月底预计（到昨天用收银实际，之后每天按「预测」页算法）。预估利润＝和「各店」页「AI 月底利润」同一个算法：营业额 ×（1 − 变动费率）− 固定费，费率取自会计部「当月成本预估」。基准值的利润＝营业额正好做到 ${m} 月基准值（120% 档）时，用同一个费率算的利润。都不含本部、税金、分红。</div></div>`;
 }
 
 // ===== 11/30 用户：「人工旁边加个键。T排名，ka云端有T食べログ內每日評價。明天早上3点会更新分数，2点半・3点・3点半…每半小时搜到6点」=====
