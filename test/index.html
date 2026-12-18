@@ -2308,6 +2308,7 @@ function svTabRz() {
 // ===== 12/17 股东：「做到APP里面只有股东能看」→ 💰 资金：今天手头（预估）・月底预计・上个月要付的成本・两份基准值 =====
 // 电脑 资金预测\资金预测.py --upload 写后台「资金预测」表；what=zj 只给股东密码（金额不进公开仓库、不存手机）。k=h 总数、g 各店基准值（万）
 let ZJ = null, ZJerr = '', ZJing = false;
+let ZJV = '';   // 12/18 股东：资金页顶上「🏪 集团店铺净流入」键（'jl'＝打开）
 function zjLoad(force) {
   if (ZJing || (ZJ && !force)) return; ZJing = true; ZJerr = '';
   fetch(API + '?fmt=json&what=zj' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
@@ -2325,6 +2326,17 @@ function svTabZj() {
   const L = ZJ.rows.find(r => r.k === 'lyb');
   const Z = R.gz || { src: '' }, zd = Z.day ? svMD(Z.day) : '';
   const parts = Object.entries(R.temp_parts).sort((a, b) => b[1] - a[1]);
+  // 12/18 股东：「集团店铺净流入。以后每个月的数据都要有。本月店铺所有收入-上个月营业额支出成本，剩余多少」（电脑 资金预测\店铺净流入.py → k=jl）
+  const JLR = ZJ.rows.filter(r => r.k === 'jl');
+  const jlBtn = JLR.length ? `<div style="margin:0 0 10px"><button class="chip" style="font-weight:700;${ZJV === 'jl' ? 'background:#111827;color:#fff;border-color:#111827' : ''}" onclick="ZJV = ZJV === 'jl' ? '' : 'jl'; renderSales()">🏪 集团店铺净流入${ZJV === 'jl' ? '（点这里回资金）' : ''}</button></div>` : '';
+  if (ZJV === 'jl' && JLR.length) {
+    const ym = s => +s.slice(5) + ' 月', ymY = s => s.slice(2, 4) + '.' + s.slice(5), cu = JLR.find(r => r.cur), done = JLR.filter(r => !r.cur && r.net != null);
+    const av = done.slice(-6), avg = av.length ? av.reduce((t, r) => t + r.net, 0) / av.length : null;
+    return jlBtn + `<div class="svcard"><div class="svct">集团店铺净流入${cu ? '　' + ym(cu.ym) + '（预测）' : ''}</div>${cu && cu.net != null ? big(cu.net, 1) : ''}`
+      + `<div class="zjs">本月店铺所有收入 − 上个月的成本 ＝ 剩下多少。${cu ? `本月还没过完：收入用整月营业额预测 <b>${w(cu.inc)}</b>（到今天实际 ${w(cu.mtd)}），上个月成本 <b>${w(cu.cost_prev)}</b>。` : ''}${avg != null ? `前 ${av.length} 个月平均每月 <b>${w(avg)}</b>。` : ''}</div>`
+      + `<table class="zjt"><tr><th style="text-align:left">月份</th><th>本月收入</th><th>上月成本</th><th>净流入</th></tr>${JLR.slice().reverse().map(r => `<tr><td>${ymY(r.ym)}${r.cur ? '<small>预测</small>' : ''}${r.miss ? `<small>${esc(r.miss)}</small>` : ''}</td><td>${w(r.inc)}</td><td>${r.cost_prev != null ? w(r.cost_prev) : '—'}</td><td class="${r.net == null ? '' : r.net < 0 ? 'zjm' : 'zjg'}"><b>${r.net != null ? w(r.net) : '—'}</b></td></tr>`).join('')}</table>`
+      + `<div class="zjs">收入＝KA「当月成本预估」该月各店「营业额」合计；上月成本＝上个月那页各店「支出合計」合计（货款・工资・房租・手续费・广告等，大多在本月付）。不含本部（每月约 2,300 万）、不含三幸園。每天 11:10・20:40 跟资金一起更新。</div></div>`;
+  }
   // 12/18 股东：「债权和预支可返还的钱不在里面体现，老板看完会觉得钱少了」→ 今天也按总资金（现金＋别人欠我们）看；收回垫付只是欠款变现金，不算多出来的钱
   const TOT = R.open_total != null && R.recv_end != null, back = R.clean_back || 0, adv = TOT ? R.recv_end - (R.open_total - R.open - (R.clean_off || 0)) : 0;
   const gzr = [...(N.gz_bank ? [tr('工资汇款', -N.gz_bank, Z.src)] : []), ...(N.gz_cash ? [tr('工资现金', -N.gz_cash, Z.src + '，出纳账还没记')] : [])];
@@ -2332,7 +2344,7 @@ function svTabZj() {
     + `<details><summary>怎么算的</summary>${tb([tr(lm + ' 月底总资金', R.open_total, `现金 ${w(R.open)}＋别人欠我们 ${w(R.open_total - R.open)}`), tr(`${m} 月营业额（到 ${svMD(N.sales_to)}）`, N.sales, '已扣卡手续费', 'zjp'), tr('现金收到的其他钱', N.cash_in - back, back ? `另收回垫付 ${w(back)}：欠款变现金，总资金不变` : '', 'zjp'), tr('汇款已付', -N.white, '收款白名单'), tr('银行自动扣款', -N.auto, '按平常的日期和金额估'), tr('现金付出', -N.cash_out, `现金出纳账，记到 ${R.cash.upto}`), ...gzr, ...(adv ? [tr('清扫费新垫付的九成', adv, '付出去了，但以后收回，仍算总资金', 'zjp')] : []), tr('今天总资金大约', N.bal + R.recv_end - (R.susp || 0), '', 'zje')])}</details></div>`
     : `<div class="svcard"><div class="svct">今天手头大约有</div>${big(N.bal)}<div class="zjs">营业额全部当作已经到账。刷卡的钱有一部分还没到，所以银行里会比这个少。</div>`
     + `<details><summary>怎么算的</summary>${tb([tr(lm + ' 月底手头的钱', R.open, '银行＋金库＋八王子'), tr(`${m} 月营业额（到 ${svMD(N.sales_to)}）`, N.sales, '已扣卡手续费', 'zjp'), tr('现金收到的其他钱', N.cash_in, '收回垫付等', 'zjp'), tr('汇款已付', -N.white, '收款白名单'), tr('银行自动扣款', -N.auto, '按平常的日期和金额估'), tr('现金付出', -N.cash_out, `现金出纳账，记到 ${R.cash.upto}`), ...gzr, tr('今天大约', N.bal, '', 'zje')])}</details></div>`;
-  return today
+  return jlBtn + today
     + `<div class="svcard"><div class="svct">${m} 月底能动用的钱</div>${big(f, 1)}<div class="zjs">月底总资金预计 <b>${w(R.full)}</b>，减去必须留的 ${w(R.reserve)}。营业额全部当作到账；总资金含别人欠我们的钱。</div>`
     + `<div class="zjw">其中约 ${w(R.late)} 营业款要到 ${nm} 月才到账。扣掉这部分，月底总资金约 <b>${w(R.end[1])}</b>，能动用 <b>${w(e)}</b>。${R.recv_end != null ? `其中手头现金约 <b>${w(R.cash_end)}</b>，别人欠我们约 ${w(R.recv_end)}（不是现金）${R.susp ? `，现金里另有 ${w(R.susp)} 待会计核对、不算总资金` : ''}。` : ''}要分红或付大笔钱，先看这个数。</div>`
     + `<details><summary>怎么算的</summary>${tb([(R.open_total != null ? tr(lm + ' 月底总资金', R.open_total, R.recv_parts ? `KA 残高新：现金 ${w(R.open)}＋债权 ${w(R.recv_parts['债权'])}＋预知可返还 ${w(R.recv_parts['预知可返还'])}` : `手头现金 ${w(R.open)}＋别人欠我们 ${w(R.recv)}`) : tr(lm + ' 月底手头的钱', R.open)), tr('店铺赚回的钱', R.store_full != null ? R.store_full : R.store_net[1] + R.late, `${m} 月营业额预测 ${w(R.fc)}，全部当到账，已扣货款・工资・房租`, 'zjp'), ...(R.carry != null ? [tr(`${lm} 月卖、${m} 月才到账`, R.carry, `${lm} 月残高新实际数（以前按营业额 17.9% 估 ${w(R.carry_est)}）`, 'zjp')] : []), ...(R.income ? [tr('临时收入', R.income, '', 'zjp')] : []), tr('临时支出', -R.temp, `到现在 ${R.temp_n} 笔`), (R.clean_cost != null ? tr('清扫费垫付的一成', -R.clean_cost, `垫付 ${w(R.clean)}，九成以后收回，仍算在总资金里`) : tr('清扫费垫付', -R.clean, '以后大部分能收回')), tr('本部', -R.hq, '含股东、还贷'), tr(m + ' 月税金', -R.tax), tr('合作店分红', -R.coop, '按以前几个月平均'), tr('投资人利息', -R.interest), tr(m + ' 月底总资金预计', R.full, '', 'zje')])}${R.clean_back ? `<div class="zjs">${m} 月收回清扫费垫付 ${w(R.clean_back)}：现金加、别人欠的减，总资金不变，所以表里不加。${lm} 月底账上清扫费只有 ${w(R.clean_open)}，多回的 ${w(R.susp)} 待会计核对，先不算收入。</div>` : ''}</details></div>`
