@@ -369,7 +369,8 @@ nav button.on span{transform:scale(1.15)}
 .svtabs button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:14.5px;font-weight:600}
 .svtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* 12/14 股东：「手机版本的融资在总览的下面，排版更改」→ 手机分两行全部看得到：第一行 总览〜预测，第二行从「融资」开始（有融资键的画面才这样） */
-@media(max-width:640px){.svtabs.rz2{flex-wrap:wrap;overflow:visible}.svtabs.rz2::before{content:'';order:1;flex:0 0 100%;height:0;margin-top:-6px}.svtabs.rz2 button{padding:8px 4px;font-size:13.5px;white-space:nowrap}.svtabs.rz2 button[data-k=rz]{order:2}.svtabs.rz2 button[data-k=lab],.svtabs.rz2 button[data-k=tb],.svtabs.rz2 button[data-k=tc]{order:3}}
+@media(min-width:641px){.svtabs.rz2{flex-wrap:wrap;overflow:visible}}
+@media(max-width:640px){.svtabs.rz2{flex-wrap:wrap;overflow:visible}.svtabs.rz2::before{content:'';order:1;flex:0 0 100%;height:0;margin-top:-6px}.svtabs.rz2 button{padding:8px 4px;font-size:13.5px;white-space:nowrap}.svtabs.rz2 button[data-k=rz],.svtabs.rz2 button[data-k=zj]{order:2}.svtabs.rz2 button[data-k=lab],.svtabs.rz2 button[data-k=tb],.svtabs.rz2 button[data-k=tc]{order:3}}
 .svcmpsel{display:flex;align-items:center;gap:4px;margin:0 0 6px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
 /* 11/26 用户：每日页对比那一行右边可以选期间 */
 .svcmpsel .svdrg{margin-left:auto;border-color:var(--brand);color:var(--brand);font-weight:600}
@@ -497,6 +498,9 @@ nav button.on span{transform:scale(1.15)}
 .svshbar button{font-size:12px;padding-left:4px;padding-right:4px}
 .rzt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12px,3.4vw,15px)}.rzt th{font-size:12px;font-weight:400;color:var(--sub);text-align:right;padding:4px 3px;vertical-align:bottom}.rzt td{text-align:right;padding:9px 3px;border-top:1px solid var(--line);white-space:nowrap}.rzt th:first-child,.rzt td:first-child{text-align:left;white-space:normal}.rzt td:last-child,.rzt .on td{font-weight:700}
 .rzt td>small{display:block;font-size:11px;font-weight:400;color:var(--sub);white-space:nowrap}.rzb{cursor:pointer}.rzb i{font-style:normal;font-size:10px;color:var(--sub)}.rzt .rzd>td{padding:0 0 10px;border-top:0;font-weight:400;white-space:normal}.rzd table{width:100%;border-collapse:collapse;background:var(--soft);border-radius:8px;font-size:clamp(11.5px,3.1vw,14px)}.rzs{text-align:left;font-size:12.5px;color:var(--sub);padding:2px 3px 6px}.rzs b{color:var(--ink)}.rzt .rzd table th{font-size:11.5px;padding:5px 3px}.rzt .rzd table td{padding:7px 3px}.rzt .rzd table tr>:first-child{padding-left:8px}.rzt .rzd table tr>:last-child{padding-right:8px}.rzt .rzd .off td{color:var(--sub);font-weight:400}
+.zjt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}.zjt td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}.zjt td:not(:first-child),.zjt th:not(:first-child){text-align:right;white-space:nowrap;font-weight:600;padding-left:10px}.zjt small{display:block;font-size:12px;color:var(--sub);font-weight:400}.zjt th{font-size:12px;font-weight:400!important;color:var(--sub);text-align:left;vertical-align:bottom;padding:4px 0}.zjt .zje td{border-top:2px solid var(--ink);font-weight:700}
+.zjb{font-size:32px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}.zjm{color:var(--zjr,#b91c1c)}.zjg{color:var(--zjgc,#15803d)}.zjs{font-size:13px;line-height:1.55;color:var(--sub);margin:4px 0}.zjw{font-size:13.5px;line-height:1.6;border:1px solid #d97706;border-radius:10px;padding:8px 10px;margin:8px 0}.svcard details summary{cursor:pointer;font-size:14px;padding:8px 0;color:var(--sub)}
+@media(prefers-color-scheme:dark){.zjm{color:#f87171}.zjg{color:#4ade80}}
 .svlyst{font-size:12.5px;line-height:1.55;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 8px}
 .svlyst b{color:var(--ink)}
 .svcmpt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
@@ -689,7 +693,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v234';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v235';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1832,7 +1836,7 @@ function svMonAct(y, m) {
 // 分页：总览（最重要的几个数）｜每日（月历・某天对比）｜时段（每小时对比）｜各店（排名・增减）｜预测
 // 全页一个「对比」开关（svCmpM：去年同期／上个月同期／上周同日），所有增减都跟着它
 let svTab = LS.get('svTab', 'ov'), svStSort = LS.get('svStSort', 'amt');
-const SV_TABS = [['ov', '总览'], ['day', '每日'], ['hr', '时段'], ['st', '各店'], ['fc', '预测'], ['lab', '人工'], ['tb', '⭐ T排名'], ['tc', '⚔ T竞争对手'], ['rz', '🏦 融资'], ['so', '品切れ']];   // tb＝11/30 食べログ 分数＋T排名（集团才有）   // so＝三幸園才有（11/16）
+const SV_TABS = [['ov', '总览'], ['day', '每日'], ['hr', '时段'], ['st', '各店'], ['fc', '预测'], ['lab', '人工'], ['tb', '⭐ T排名'], ['tc', '⚔ T竞争对手'], ['rz', '🏦 融资'], ['zj', '💰 资金'], ['so', '品切れ']];   // tb＝11/30 食べログ 分数＋T排名（集团才有）   // so＝三幸園才有（11/16）
 function svGo(tab, ds) { { const pt = svTab, pd = svDay, pm = svMon; if (pt !== tab || ds) navPush('sv', () => { svDay = pd; svMon = pm; svTab = pt; LS.set('svTab', pt); renderSales(); }); } if (ds) { svDay = ds; svMon = ds.slice(0, 7); svRg = null; svRgCal = null; } svTab = tab; LS.set('svTab', tab); renderSales(); const v = document.getElementById('salesView'); if (v) v.scrollTop = 0; }
 function svStep(n) { const d = svAdd(svDay, n); if (d <= svToday()) svPick(d); }
 function svSetSort(s) { svStSort = s; LS.set('svStSort', s); renderSales(); }
@@ -2251,16 +2255,17 @@ function renderSales() {
   if (svTab === 'lab' && !svHasLab()) svTab = 'ov';
   if (svTab === 'so' && !SV.sk) svTab = 'ov';
   if ((svTab === 'tb' || svTab === 'tc') && SV.sk) svTab = 'ov';
-  if (svTab === 'rz' && !rzOk()) svTab = 'ov';
+  if ((svTab === 'rz' || svTab === 'zj') && !rzOk()) svTab = 'ov';
   if (SV_AC) svTab = 'lab';
   document.getElementById('svTitle').textContent = SV_AC ? '👷 人工（会计部）' : SV.sk ? '🥩 三幸園 营业额' : '💴 集团总营业额';
   let h = (!SV_YY && SVK && SVK.days.length && SVG && SVG.days.length ? `<div class="svco"><button class="${SV.sk ? '' : 'on'}" onclick="svSetCo('')">💴 集团</button><button class="${SV.sk ? 'on' : ''}" onclick="svSetCo('sk')">🥩 三幸園</button></div>` : '')
-    + `<div class="svtabs${rzOk() ? ' rz2' : ''}">` + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !((k === 'tb' || k === 'tc') && SV.sk) && !(k === 'rz' && !rzOk()) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button data-k="${k}" class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
-  if (svTab !== 'fc' && svTab !== 'lab' && svTab !== 'so' && svTab !== 'tb' && svTab !== 'tc' && svTab !== 'rz') h += svCmpBar();
-  h += ({ ov: svTabOv, day: svTabDay, hr: svTabHr, st: svTabSt, fc: svTabFc, lab: SV.sk ? svTabLabSk : svTabLab, tb: svTabTb, tc: svTabTc, rz: svTabRz, so: svTabSo }[svTab] || svTabOv)(today);
+    + `<div class="svtabs${rzOk() ? ' rz2' : ''}">` + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !((k === 'tb' || k === 'tc') && SV.sk) && !((k === 'rz' || k === 'zj') && !rzOk()) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button data-k="${k}" class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
+  if (svTab !== 'fc' && svTab !== 'lab' && svTab !== 'so' && svTab !== 'tb' && svTab !== 'tc' && svTab !== 'rz' && svTab !== 'zj') h += svCmpBar();
+  h += ({ ov: svTabOv, day: svTabDay, hr: svTabHr, st: svTabSt, fc: svTabFc, lab: SV.sk ? svTabLabSk : svTabLab, tb: svTabTb, tc: svTabTc, rz: svTabRz, zj: svTabZj, so: svTabSo }[svTab] || svTabOv)(today);
   h += SV.sk ? `<div class="foot">三幸園（麻布十番，コーズ经营）：每天的数字来自三幸園 ダイニー 后台（含税，取消的单不算），不算进集团合计；今天是实时程序读的（折扣前，以第二天日报为准）。营业额含外卖（Uber・便当）；外卖单都是晚上集中补登的，所以组数・客数・客单价・时段只算堂食。最后更新：${esc(SV.at || '')}</div>`
     : SV_AC ? `<div class="foot">会计部看的人工页：和股东的「人工」同一份数据（指纹打卡・各店工资表），营业额金额不显示。最后更新：${esc(SV.at || '')}</div>`
     : svTab === 'rz' ? `<div class="foot">按融资表每月约定还的本金推算，不含利息；每月 1 日电脑自动更新到上个月末。最后更新：${esc(RZ && RZ.at || '')}</div>`
+    : svTab === 'zj' ? `<div class="foot">预估数，不是银行的实际余额。最后更新：${esc(ZJ && ZJ.at || '')}</div>`
     : (svTab === 'tb' || svTab === 'tc') ? `<div class="foot">食べログ 分数・口コミ数来自 KA广告部 每日评分表（工作日 10 点读）；T排名＝食べログ 各市「居酒屋 予約人気ランキング」（每天 9:10 读）。电脑每天 10:50 传上来。最后更新：${esc(TB && TB.at || '')}</div>`
     : `<div class="foot">每天的数字来自 12 点日报（收银台下载，含税）；今天是实时程序读的，晚上会变。集团不含三幸園（三幸園单独看）。最后更新：${esc(SV.at || '')}</div>`;
   el.innerHTML = SV_AC ? svAcStrip(h) : h;
@@ -2296,6 +2301,38 @@ function svTabRz() {
   return `<div class="svcard"><div class="svct">🏦 银行借款 还剩 ${svOku(sum(B)[2])}<small>贷款总额 ${svOku(amt(B))}，${M.y} 年 ${M.m} 月末，${B.length} 家合计，日元。点公司看每家银行</small></div>${tbl('公司', B, r => esc(r.c))}</div>`
     + `<div class="svcard"><div class="svct">🏦 程 还剩 ${svOku(sum(X)[2])}<small>贷款总额 ${svOku(amt(X))}，${X.length} 笔分开，不算进上面的合计</small></div>${tbl('程', X, r => esc(r.n))}</div>`
     + '<div class="svlyst">贷款总额＝当初借的金额（融资表的「借入金额」），今年 1 月以前就还清的不算在内。</div>' + RZ.rows.filter(r => r.k === 'n').map(r => `<div class="svlyst">⚠ ${esc(r.t)}</div>`).join('');
+}
+
+// ===== 12/17 股东：「做到APP里面只有股东能看」→ 💰 资金：今天手头（预估）・月底预计・上个月要付的成本・两份基准值 =====
+// 电脑 资金预测\资金预测.py --upload 写后台「资金预测」表；what=zj 只给股东密码（金额不进公开仓库、不存手机）。k=h 总数、g 各店基准值（万）
+let ZJ = null, ZJerr = '', ZJing = false;
+function zjLoad(force) {
+  if (ZJing || (ZJ && !force)) return; ZJing = true; ZJerr = '';
+  fetch(API + '?fmt=json&what=zj' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
+    if (d.error) throw new Error(d.error === 'what' ? '后台还没部署新版本' : d.error === 'owner' ? '只有股东密码能看' : d.error);
+    if (!(d.rows || []).some(r => r.k === 'h')) throw new Error('还没有数据');
+    ZJ = d;
+  }).catch(e => { ZJerr = e.message; }).finally(() => { ZJing = false; if (svTab === 'zj') renderSales(); });
+}
+function svTabZj() {
+  if (!ZJ) { if (!ZJerr) zjLoad(); return `<div class="svcard">${ZJerr ? `读不到：${esc(ZJerr)} <button class="chip" onclick="zjLoad(1);renderSales()">再试一次</button>` : '读取中…'}</div>`; }
+  const R = ZJ.rows.find(r => r.k === 'h'), G = ZJ.rows.filter(r => r.k === 'g'), N = R.now, m = +R.ym.slice(3), nm = m % 12 + 1, lm = +R.last.ym.slice(3), c = v => Number(v || 0).toLocaleString('en-US');
+  const w = v => { const a = Math.abs(Math.round(v / 1e4)), y = Math.floor(a / 1e4); return (v < 0 ? '−' : '') + (y ? y + '亿' + (a % 1e4 ? c(a % 1e4) + '万' : '') : c(a) + '万'); };
+  const tr = (n, v, s, k) => `<tr class="${k || ''}"><td>${esc(n)}${s ? `<small>${esc(s)}</small>` : ''}</td><td class="${v < 0 ? 'zjm' : ''}">${k === 'zjp' ? '＋' : ''}${w(v)}</td></tr>`, tb = a => `<table class="zjt">${a.join('')}</table>`;
+  const f = R.full - R.reserve, e = R.end[1] - R.reserve, big = (v, k) => `<div class="zjb ${k ? (v < 0 ? 'zjm' : 'zjg') : ''}">${w(v)}</div>`;
+  const L = ZJ.rows.find(r => r.k === 'lyb');
+  const Z = R.gz || { src: '' }, zd = Z.day ? svMD(Z.day) : '';
+  const parts = Object.entries(R.temp_parts).sort((a, b) => b[1] - a[1]);
+  return `<div class="svcard"><div class="svct">今天手头大约有</div>${big(N.bal)}<div class="zjs">营业额全部当作已经到账。刷卡的钱有一部分还没到，所以银行里会比这个少。</div>`
+    + `<details><summary>怎么算的</summary>${tb([tr(lm + ' 月底手头的钱', R.open, '银行＋金库＋八王子'), tr(`${m} 月营业额（到 ${svMD(N.sales_to)}）`, N.sales, '已扣卡手续费', 'zjp'), tr('现金收到的其他钱', N.cash_in, '收回垫付等', 'zjp'), tr('汇款已付', -N.white, '收款白名单'), tr('银行自动扣款', -N.auto, '按平常的日期和金额估'), tr('现金付出', -N.cash_out, `现金出纳账，记到 ${R.cash.upto}`), ...(N.gz_bank ? [tr('工资汇款', -N.gz_bank, Z.src)] : []), ...(N.gz_cash ? [tr('工资现金', -N.gz_cash, Z.src + '，出纳账还没记')] : []), tr('今天大约', N.bal, '', 'zje')])}</details></div>`
+    + `<div class="svcard"><div class="svct">${m} 月底能动用的钱</div>${big(f, 1)}<div class="zjs">月底总资金预计 <b>${w(R.full)}</b>，减去必须留的 ${w(R.reserve)}。营业额全部当作到账；总资金含别人欠我们的钱。</div>`
+    + `<div class="zjw">其中约 ${w(R.late)} 营业款要到 ${nm} 月才到账。扣掉这部分，月底总资金约 <b>${w(R.end[1])}</b>，能动用 <b>${w(e)}</b>。${R.recv_end != null ? `其中手头现金约 <b>${w(R.cash_end)}</b>，别人欠我们约 ${w(R.recv_end)}（不是现金）${R.susp ? `，现金里另有 ${w(R.susp)} 待会计核对、不算总资金` : ''}。` : ''}要分红或付大笔钱，先看这个数。</div>`
+    + `<details><summary>怎么算的</summary>${tb([(R.open_total != null ? tr(lm + ' 月底总资金', R.open_total, R.recv_parts ? `KA 残高新：现金 ${w(R.open)}＋债权 ${w(R.recv_parts['债权'])}＋预知可返还 ${w(R.recv_parts['预知可返还'])}` : `手头现金 ${w(R.open)}＋别人欠我们 ${w(R.recv)}`) : tr(lm + ' 月底手头的钱', R.open)), tr('店铺赚回的钱', R.store_full != null ? R.store_full : R.store_net[1] + R.late, `${m} 月营业额预测 ${w(R.fc)}，全部当到账，已扣货款・工资・房租`, 'zjp'), ...(R.carry != null ? [tr(`${lm} 月卖、${m} 月才到账`, R.carry, `${lm} 月残高新实际数（以前按营业额 17.9% 估 ${w(R.carry_est)}）`, 'zjp')] : []), ...(R.income ? [tr('临时收入', R.income, '', 'zjp')] : []), tr('临时支出', -R.temp, `到现在 ${R.temp_n} 笔`), (R.clean_cost != null ? tr('清扫费垫付的一成', -R.clean_cost, `垫付 ${w(R.clean)}，九成以后收回，仍算在总资金里`) : tr('清扫费垫付', -R.clean, '以后大部分能收回')), tr('本部', -R.hq, '含股东、还贷'), tr('税金预留', -R.tax), tr('合作店分红', -R.coop, '按以前几个月平均'), tr('投资人利息', -R.interest), tr(m + ' 月底总资金预计', R.full, '', 'zje')])}${R.clean_back ? `<div class="zjs">${m} 月收回清扫费垫付 ${w(R.clean_back)}：现金加、别人欠的减，总资金不变，所以表里不加。${lm} 月底账上清扫费只有 ${w(R.clean_open)}，多回的 ${w(R.susp)} 待会计核对，先不算收入。</div>` : ''}</details></div>`
+    + (L ? `<div class="svcard"><div class="svct">对照：利益表算法</div><div class="zjs">${m} 月营业额预测减成本，再减本部、临时支出、税金、分红，算出 ${m} 月剩下：</div>${big(L.mid)}${tb([tr('保守〜乐观', 0, `${w(L.lo)} 〜 ${w(L.hi)}`).replace('<td class="">' + w(0) + '</td>', '<td></td>'), tr('现金算法：月底总资金比月初多', L.cash[1], `${w(L.cash[0])} 〜 ${w(L.cash[2])}`), tr('两种算法差', L.mid - L.cash[1], '主要是收付时间差')])}<div class="zjs">成本按去年 11→12 月：多卖 1 万，成本多 ${Math.round(L.mc * 100)}%。利益表算的是 ${m} 月赚多少；月底手里真有多少钱，看上面的现金算法。</div></div>` : '')
+    + `<div class="svcard"><div class="svct">${lm} 月的成本，${m} 月要付</div>${big(R.last.total)}${tb([tr(G.length + ' 家店', R.last.store), tr('本部', R.last.hq)])}<div class="zjs">会计部预估表。上面的计算已经包含，不用再减一次。</div></div>`
+    + (R.gz ? `<div class="svcard"><div class="svct">${zd} 发工资（${lm} 月份）<small>${esc(Z.src)}</small></div>${big(Z.total)}${tb([tr('银行汇款', Z.bank, Z.src === '已按明细' ? `${Z.stores} 家店明细＋本部等 ${w(Z.bank_other)}` : '按平常金额'), tr('发现金', Z.cash, Z.src === '已按明细' ? '明细「現金合計」' : '按上个月明细')])}<div class="zjs">${Z.src === '已按明细' ? `已按 KA 给料明细「${esc(Z.sheet)}」。` : `${esc(Z.why || '')}，出来后自动换成明细的数。`}社保、税另外扣。月底预计里已经包含工资，不用再减一次。</div></div>` : '')
+    + `<div class="svcard"><div class="svct">${m} 月临时支出　${w(R.temp)}</div>${tb(parts.map(([k, v]) => tr(k, v)))}</div>`
+    + `<div class="svcard"><div class="svct">🎯 基准值<small>万日元</small></div><table class="zjt zj3"><tr><th>店铺</th><th>平常月</th><th>12 月<br>120% 档</th></tr>${G.map(r => `<tr><td>${esc(r.n)}</td><td>${c(r.a)}</td><td>${c(r.d)}</td></tr>`).join('')}<tr class="zje"><td>合计</td><td>${c(G.reduce((q, r) => q + r.a, 0))}</td><td>${c(G.reduce((q, r) => q + r.d, 0))}</td></tr></table></div>`;
 }
 
 // ===== 11/30 用户：「人工旁边加个键。T排名，ka云端有T食べログ內每日評價。明天早上3点会更新分数，2点半・3点・3点半…每半小时搜到6点」=====
