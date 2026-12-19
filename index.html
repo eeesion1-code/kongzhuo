@@ -693,7 +693,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v251';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v252';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v252 12/19：营业额预测新算法（平日混 2 成・364 天前同星期几・12/26〜29 对同星期几）＋去年同期同一套对齐＋预测准不准写新算法回测（股东「一起改了，然后上线APP」）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1511,7 +1511,7 @@ function svHrRows(arr, cmp, h0, opt) {
 let svCmpM = LS.get('svCmp', 'ly');   // 11/13 用户（股东看）：时段对比 lw 上周同日 / lm 上个月同期 / ly 去年同期
 function svSetCmp(m) { svCmpM = m; LS.set('svCmp', m); renderSales(); }
 const SV_CMP = { lw: '上周同日', lm: '上个月同期', ly: '去年同期' };
-// 上个月同期・去年同期：那个月里同一周（1〜7／8〜14／15〜21／22 日〜）、同一个星期几（11/14 用户：去年也要按「同一周同星期几」，不是 364 天前）
+// 上个月同期：那个月里同一周（1〜7／8〜14／15〜21／22 日〜）、同一个星期几（去年同期 11/14 起也这样，12/19 股东改成和预测一样，见 svCmpDay0）
 // 同一周里有两个同星期几（22 日〜月底）时取日子最接近的
 function svSameWk(ds, y, mo) {
   const d = svDate(ds), w = svWom(ds); let best = null;
@@ -1523,7 +1523,7 @@ function svCmpDay(ds, m) { const k = ds + m; if (SV_CMPD.has(k)) return SV_CMPD.
 function svCmpDay0(ds, m) {
   if (m === 'lw') return svAdd(ds, -7);
   const d = svDate(ds);
-  if (m === 'ly') return svSameWk(ds, d.getFullYear() - 1, d.getMonth());
+  if (m === 'ly') return svRefDay(ds);   // 12/19 股东：去年同期和预测同一套对齐（svRefDay：平常日子 364 天前同星期几，碰上祝日・年末退回同一周找；祝日对去年同类祝日；年末年始按日期，12/26〜29 对同星期几）
   const pm = new Date(d.getFullYear(), d.getMonth() - 1, 1);
   return svSameWk(ds, pm.getFullYear(), pm.getMonth());
 }
@@ -1560,7 +1560,7 @@ const svWkH = ds => `<span class="wkh">（${svWk(ds)}${svHN(ds) ? '・<span clas
 // 去年同一个祝日（振替休日・国民の休日除外）：例 2026/11/3 文化の日 → 2025/11/3
 // 11/14 用户：对比拿去比的是哪一天、星期几要写出来（对得上才好分析）
 const svCmpTag = ds => { const bd = svCmpDay(ds, svCmpM); return bd ? `${svYMD(bd)} ${svWk(bd)}${svHN(bd) ? '・' + svHN(bd) : ''}` : ''; };
-const SV_CMP_RULE = { lw: '7 天前，同一个星期几', lm: '上个月同一周（1〜7/8〜14/15〜21/22 日〜）的同一个星期几', ly: '去年同一个月、同一周（1〜7/8〜14/15〜21/22 日〜）的同一个星期几' };
+const SV_CMP_RULE = { lw: '7 天前，同一个星期几', lm: '上个月同一周（1〜7/8〜14/15〜21/22 日〜）的同一个星期几', ly: '去年同一个星期几（364 天前）；那天是祝日或年末就改对去年同月同一周（1〜7/8〜14/15〜21/22 日〜）的同星期几；祝日对去年同类的祝日；年末年始（12/24〜1/4）按日期对，12/26〜29 对同星期几（和预测一样）' };
 function svLyHoli(ds) { const n = svHN(ds); if (!n || n === '振替休日' || n === '国民の休日') return null; const y = +ds.slice(0, 4) - 1; return Object.keys(SV_HOLI_NAME).find(d => d.startsWith(y + '-') && SV_HOLI_NAME[d] === n) || null; }
 // 缺店：11 月起收银台 32 个（31 家店），少于这个数＝那天日报缺数据（实时的不算）
 // 收银台数据的店数（est＝收银后台没有、用实时程序读数补进合计的店，不算）
@@ -1669,7 +1669,8 @@ const FC_WIN = 56, FC_K = 21, FC_GMIN = 0.6, FC_GMAX = 1.6;
 // 12/5 用户（选 A）：12 月初平日按去年估多 18〜20%、周五按最近 4 周估少 26% → 改两处（回测 9/26〜12/4 站每一天算以后 4 周：每天误差 13.4%→10.7%，12 月几天 12.9%→4.4%，月底合计 8.8%→7.1%；预测改进\回测_配比2.py）
 //  ① 平日（周日〜周四）和「最近 4 周」混合 7 成、周末组（周五・周六・祝日・祝日前一天）只混 2 成（忘年会这类高峰最近 4 周看不出来），35 天内逐渐降到 0
 //  ② 自我修正：最近 14 天同一组（平日／周末组）实际 ÷ 「去年×增减」，把以后同组的「去年×增减」乘上这个比（限 0.75〜1.3）
-const FC_NEAR = 0.7, FC_NEAR_E = 0.2, FC_NEAR_D = 35, FC_FIX_D = 14, FC_FIX_MIN = 0.75, FC_FIX_MAX = 1.3;
+//  12/19 股东（v252）：① 平日也只混 2 成（和周末一样）② 平常日子去年对应那天＝364 天前（同星期几），那天是祝日・年末才退回同一周找 ③ 12/26〜29 也对 364 天前（回测 10〜12 月：12 月每天误差 18.7%→9.5%）
+const FC_NEAR = 0.2, FC_NEAR_E = 0.2, FC_NEAR_D = 35, FC_FIX_D = 14, FC_FIX_MIN = 0.75, FC_FIX_MAX = 1.3;
 const svGrpE = ds => { const t = svType(ds); return t === 'H' || t === 'P' || svDow(ds) >= 5; };
 const svWom = ds => Math.min(Math.floor((+ds.slice(8) - 1) / 7) + 1, 4);   // 第几周：1〜7 日第 1 周、8〜14、15〜21（15 日发薪）、22 日〜（25 日发薪）
 const svYend = ds => { const m = +ds.slice(5, 7), d = +ds.slice(8); return (m === 12 && d >= 24) || (m === 1 && d <= 4); };
@@ -1688,7 +1689,8 @@ function svRefDay(ds) {
   const key = 'f' + ds; if (key in svFcMemo) return svFcMemo[key];
   const y = +ds.slice(0, 4), m = +ds.slice(5, 7), t = svType(ds);
   let r = null;
-  if (svYend(ds)) r = (y - 1) + ds.slice(4);
+  if (!svYend(ds) && t[0] === 'w') { const z = svAdd(ds, -364); if (!svSpecial(z)) return svFcMemo[key] = z; }
+  if (svYend(ds)) { const md = +ds.slice(5, 7), dd = +ds.slice(8); r = md === 12 && dd >= 26 && dd <= 29 ? svAdd(ds, -364) : (y - 1) + ds.slice(4); }
   else if (t[0] !== 'w') {
     const b = svAdd(ds, -364);
     for (let k = 0; k <= 14 && !r; k++) for (const c of [svAdd(b, -k), svAdd(b, k)]) if (!r && svType(c) === t && !svYend(c)) r = c;
@@ -2101,7 +2103,7 @@ function svHourBlock(ds, x, own) {
   return `<div class="svcard"><div class="svct">⏰ ${own ? '' : svMD(ds) + '（' + svWk(ds) + '）'}时段营业额${svModeBtns()}</div>`
     + (cmp ? svCmpLine(x[mk], cmp, x.h0, `${SV_CMP[svCmpM]}（${svYMD(bd)} ${svWk(bd)}${svHN(bd) ? '・' + svHN(bd) : ''}）`) : `<div class="svnote">${SV_CMP[svCmpM]}${bd ? `（${svYMD(bd)}）` : ''}没有时段数据（${svNoHrNote()}）</div>`)
     + `<div class="svsub2">每小时　<small>${svPeak(x[mk], x.h0)}</small></div>` + lab + svHrRows(x[mk], cmp, x.h0, { lunch: true, keep: true, grp: svGK() ? x[svGK()] : null, lab: LB && LB.st.length ? LB.P : null, labNo: !(LB && LB.st.length) })
-    + `<div class="svnote">${SV_MODE_NOTE[svMode]}${cmp ? `绿条＝这天，竖线＝${SV_CMP[svCmpM]}。` : ''}上个月同期・去年同期＝那个月同一周（1〜7/8〜14/15〜21/22 日〜）的同一个星期几。</div></div>`;
+    + `<div class="svnote">${SV_MODE_NOTE[svMode]}${cmp ? `绿条＝这天，竖线＝${SV_CMP[svCmpM]}。` : ''}上个月同期＝上个月同一周（1〜7/8〜14/15〜21/22 日〜）的同一个星期几；去年同期＝去年同一个星期几（364 天前），碰上祝日・年末另对（和预测一样）。</div></div>`;
 }
 // ===== 11/24 用户：各店读 KA 云端「当月成本预估」的预估利益（BC）・人件%（AF）・食材%（AH）・酒水%（AJ），旁边放 AI 月底利润；立川两台收银合成一家 =====
 const svCln = n => String(n || '').replace(/[◆★]/g, '').replace('（已结账）', '').trim();
@@ -2625,7 +2627,7 @@ let svOvM = '';
 function svOvMove(n) { const today = svToday(), cur = today.slice(0, 7), first = SV.days.length ? SV.days[0].d.slice(0, 7) : cur, [yy, mm] = (svOvM || cur).split('-').map(Number), t = svStr(new Date(yy, mm - 1 + n, 1)).slice(0, 7);
   if (t >= first && t <= cur) { svOvM = t === cur ? '' : t; renderSales(); } }
 // ===== 11/29 用户：「也可以选择的区间对比。这一块你作为 CFO 比我更懂」=====
-// 总览：选一段日子（和每日・时段・各店共用 svRg），和四种比：去年同期（每天对去年同一周同星期几）・前一段（紧接在前、一样天数）・上个月同期・自己选的另一段。
+// 总览：选一段日子（和每日・时段・各店共用 svRg），和四种比：去年同期（每天对去年同星期几，svRefDay）・前一段（紧接在前、一样天数）・上个月同期・自己选的另一段。
 // 指标：营业额・日均・组数・客数・客单价（堂食）；同店＝两边都开着的店（看增长是新店带来的还是老店自己的）。只算有日报的天（今天的实时不算）。
 let svRgB = null, svRgPickB = false, svRcK = 'ly';
 function svRgOpenB() { svRgPickB = true; const s0 = svRgB || svRg || { b: svRgEnd() }; svRgCal = { m: s0.b.slice(0, 7), a: null, b: null }; renderSales(); }
@@ -2660,7 +2662,7 @@ function svRangeCmpCard() {
   if (!own && K.sh.nw && K.sh.nw.length) notes.push(`新开的 ${K.sh.nw.join('・')} 不算进同店`);
   if (!own && K.sh.gone && K.sh.gone.length) notes.push(`${LAB[svRcK]}有、这段没营业的 ${K.sh.gone.join('・')}`);
   if (own) notes.push(`自己选的那段 ${svRgLab(svRgB.a, svRgB.b)}（${b.n} 天有日报），天数不一样时看「日均」比较准`);
-  h += `<div class="svnote">${notes.join('；')}${notes.length ? '。' : ''}去年同期・上个月同期＝每一天对那个月同一周同星期几；前一段＝紧接在前、一样天数（例：最近 7 天比再前 7 天）。只算有日报的天。</div>`;
+  h += `<div class="svnote">${notes.join('；')}${notes.length ? '。' : ''}去年同期＝每一天对去年同一个星期几（364 天前，碰上祝日・年末另对，和预测一样）；上个月同期＝每一天对上个月同一周同星期几；前一段＝紧接在前、一样天数（例：最近 7 天比再前 7 天）。只算有日报的天。</div>`;
   h += `<div class="svlinks"><button onclick="svGo('st')">🏪 看这段各店（按增减排）›</button><button onclick="svGo('hr')">⏰ 看这段时段 ›</button></div></div>`;
   return h;
 }
@@ -2674,7 +2676,7 @@ function svTabOv(today) {
   const msum = mdays.reduce((a, x) => a + x.t, 0);
   const last = mdays.length ? +mdays[mdays.length - 1].d.slice(8) : 0;
   const lyp = (y - 1) + '-' + String(m).padStart(2, '0');
-  const LY = svLyMtd(mdays);   // 11/14：月累计的去年同期按天对齐（同一周同星期几），不按日期（13 日今年周五、去年周四会差很多）
+  const LY = svLyMtd(mdays);   // 11/14：月累计的去年同期按天对齐（12/19 起：364 天前同星期几，和预测一样），不按日期（13 日今年周五、去年周四会差很多）
   const lyMon = SV.days.filter(x => x.d.startsWith(lyp)), lyMonSum = lyMon.length >= new Date(y - 1, m, 0).getDate() ? lyMon.reduce((a, x) => a + x.t, 0) : 0;
   const live = svGet(today), F = svMonthFc(y, m);
   const bL = (d => d && SV.map[d])(svCmpDay(L.d, svCmpM)), bF = fin && (d => d && SV.map[d])(svCmpDay(fin.d, svCmpM));
@@ -3514,7 +3516,7 @@ function svTabSo() {
 // ---- 预测（11/14 用户：要看到明年 12 月）----
 const svMaxFcMon = today => (+today.slice(0, 4) + 1) + '-12';
 // 11/14 回测（2026 年 10〜11 月，提前 0〜3 周预测的合计）：误差 +1%〜+9%，平均约 6%（偏多）。去年 12 月〜今年 3 月以前没有前年数据，12 月没法回测。
-const svFcAcc = '回测（今年 10〜11 月）：误差约 +1〜+9%，平均 6%，偏多。12 月要等今年 12 月过完才能验证。';
+const svFcAcc = '12/19 起用新算法；回测每天平均差：12/1〜18 ±9.5%（旧算法 ±18.7%），10 月 10.7%（旧 10.0%），11 月 7.8%（旧 10.1%）。';
 // 11/21 用户：「那预测准不准以后怎么看方便」→ 预测页最上面一张卡：最近 30 天每天差多少、每个月月初预测 vs 实际、每天一行（点了看那天）
 let svAccN = 14;
 function svAccMore() { svAccN = svAccN > 14 ? 14 : 60; renderSales(); }
@@ -3523,6 +3525,7 @@ function svAccCard(today) {
   const L = svFcAccList(60); if (!L.length) return '';
   const S = svFcAccSum(L.slice(0, 30));
   let h = `<div class="svcard" id="svacc"><div class="svct">📏 预测准不准<small>那天早上的预测 vs 实际（日报）</small></div>`;
+  h += `<div class="sub" style="margin:2px 0 6px">🆕 12/19 起用新算法；用新算法回测 12/1〜18 每天平均差 ±9.5%（旧算法 ±18.7%），10 月 10.7%（旧 10.0%），11 月 7.8%（旧 10.1%）。下面已经记下的每天预测不变。</div>`;
   if (S) h += `<div class="svmini"><div>最近 ${S.n} 天平均差<b>±${(100 * S.mape).toFixed(1)}%</b></div><div>差 5% 以内<b>${S.in5}/${S.n} 天</b></div><div>整体<b>${svBiasTxt(S.bias)}</b></div></div>`;
   const ms = [];
   for (let k = 0; k < 4; k++) {
