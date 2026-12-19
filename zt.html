@@ -213,7 +213,7 @@ function render() {
   $('at').textContent = `计算 ${d.at.slice(5)}`;
   const kn = d.days.slice(0, 2).reduce((s, x) => s + callList(x, x === day ? VIEW : viewRows(x)).filter(c => !c[0].cf).length, 0); $('cal').innerHTML = `📞 确认电话${kn ? `<b class="bdg">${kn}</b>` : ''}`;
   const fresh = newChanges().length; $('chg').innerHTML = `🔔 变化${fresh ? `<b class="bdg">${fresh}</b>` : ''}`;
-  const td = d.days.reduce((s, x) => s + (Object.keys(opsOf(x)).length ? todo(x, x === day ? VIEW : viewRows(x)).length : 0), 0); $('tdo').innerHTML = `📝 台账待改${td ? `<b class="bdg">${td}</b>` : ''}`;
+  const td = d.days.reduce((s, x) => s + (Object.keys(opsOf(x)).length || (x.rows || []).some(r => r.chg) ? todo(x, x === day ? VIEW : viewRows(x)).length : 0), 0); $('tdo').innerHTML = `📝 台账待改${td ? `<b class="bdg">${td}</b>` : ''}`;
   const tp = $('temp'); tp.style.display = d.temp || d.note ? '' : 'none'; tp.className = 'temp' + (d.temp ? '' : ' soft');
   if (d.temp) tp.innerHTML = '⚠ <b>桌位设定是临时的，等店长确认</b>：' + esc(d.note || '') + '　「排不下」可能是临时设定的人数偏少。';
   else if (d.note) tp.textContent = d.note;
@@ -251,7 +251,7 @@ function timeline(d, day) {
     const a = tmin(r.st), b = tmin(r.en);
     r.mem.forEach(m => {
       if (!lane[m] || (r.how === 'seated' && lane[m].some(x => x.cls === 'pe'))) return;
-      lane[m].push({ cls: (r.how === 'past' ? 'seated' : r.how) + (r.clash ? ' clash' : ''), a, b, id: r.id, drag: !!r.rid && r.how !== 'past', t1: nm(r) || '（没有名字）', t2: `${r.over ? '⚠' : ''}${r.moved ? '🕘' : ''}${r.st} ${r.ppl}人${special(r).length ? ' ❗' : ''}`, tip: `${r.st}〜${r.en} ${nm(r)} ${r.ppl}名 ${howT(r)} ${r.clash || ''}` });
+      lane[m].push({ cls: (r.how === 'past' ? 'seated' : r.how) + (r.clash ? ' clash' : ''), a, b, id: r.id, drag: !!r.rid && r.how !== 'past', t1: nm(r) || '（没有名字）', t2: `${r.over ? '⚠' : ''}${r.moved ? '🕘' : ''}${r.chg && !opsOf(D.days[DAY])[r.rid] ? '🔁' : ''}${r.st} ${r.ppl}人${special(r).length ? ' ❗' : ''}`, tip: `${r.st}〜${r.en} ${nm(r)} ${r.ppl}名 ${howT(r)} ${r.clash || ''}` });
     });
   });
   let h = `<div class="card"><div class="ct">🗓 包厢时间轴 <small>${esc(day.label)}　上下拖＝换桌　左右拖＝改时间　拉右边＝延长　点一下看客人　点空白加散客（手机・平板按住再拖）</small><button onclick="openX()">🚧 包厢停用</button></div><div class="tl"><div class="tlin" style="--h:${H}%"><div class="tlh">`;
@@ -572,13 +572,14 @@ function todo(day, V) {
     const w = [], o = opsOf(day)[r.rid] || {};
     if ((o.mem || []).length && !OFF(r) && key(r.rbm) !== key(o.mem)) w.push(`桌号 ${r.rb || '没写'} → ${memTxt(o.mem)}`);
     if (r.moved && !OFF(r)) w.push(`时间 ${r.lt.replace('-', '〜')} → ${r.st}〜${r.en}`);
+    if (r.chg && !OFF(r) && !(o.mem || []).length) w.push(`🔁 建议改桌 ${r.chg} → ${memTxt(r.mem)}（程序排的，少占位子、多排进别的组）`);   // 12/19 股东：店里定的桌也由程序重排
     if (o.s === 'no') w.push('客人没来，请在台账记上');
     return w.length ? [r, w] : null;
   }).filter(Boolean);
 }
 function openT() {
   const all = D.days.map(d => [d, todo(d, viewRows(d))]).filter(x => x[1].length);
-  modal('<h2>📝 台账待改</h2><p class="msg">在这个APP改过、レストランボード 还没改的。台账改好后 5〜10 分钟自动消失。</p>' + (all.length ? all.map(([d, L]) => `<h3>${esc(d.label)}</h3><table class="lst">` + L.map(([r, w]) => `<tr><td>${esc(r.lt ? r.lt.split('-')[0] : r.st)}</td><td><b>${esc(nm(r))}</b> ${r.ppl}人</td><td>${w.map(esc).join('<br>')}</td></tr>`).join('') + '</table>').join('') : '<p class="yes">✅ 没有要改的</p>'));
+  modal('<h2>📝 台账待改</h2><p class="msg">在这个APP改过、レストランボード 还没改的，和程序建议改的桌（🔁）。台账改好后 5〜10 分钟自动消失。</p>' + (all.length ? all.map(([d, L]) => `<h3>${esc(d.label)}</h3><table class="lst">` + L.map(([r, w]) => `<tr><td>${esc(r.lt ? r.lt.split('-')[0] : r.st)}</td><td><b>${esc(nm(r))}</b> ${r.ppl}人</td><td>${w.map(esc).join('<br>')}</td></tr>`).join('') + '</table>').join('') : '<p class="yes">✅ 没有要改的</p>'));
 }
 // 现在各包厢
 function roomsNow(day) {
