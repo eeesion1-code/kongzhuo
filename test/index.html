@@ -1671,7 +1671,8 @@ const FC_WIN = 56, FC_K = 21, FC_GMIN = 0.6, FC_GMAX = 1.6;
 // 12/5 用户（选 A）：12 月初平日按去年估多 18〜20%、周五按最近 4 周估少 26% → 改两处（回测 9/26〜12/4 站每一天算以后 4 周：每天误差 13.4%→10.7%，12 月几天 12.9%→4.4%，月底合计 8.8%→7.1%；预测改进\回测_配比2.py）
 //  ① 平日（周日〜周四）和「最近 4 周」混合 7 成、周末组（周五・周六・祝日・祝日前一天）只混 2 成（忘年会这类高峰最近 4 周看不出来），35 天内逐渐降到 0
 //  ② 自我修正：最近 14 天同一组（平日／周末组）实际 ÷ 「去年×增减」，把以后同组的「去年×增减」乘上这个比（限 0.75〜1.3）
-const FC_NEAR = 0.7, FC_NEAR_E = 0.2, FC_NEAR_D = 35, FC_FIX_D = 14, FC_FIX_MIN = 0.75, FC_FIX_MAX = 1.3;
+//  12/19 股东（测试版）：① 平日也只混 2 成（和周末一样）② 平常日子去年对应那天＝364 天前（同星期几），那天是祝日・年末才退回同一周找 ③ 12/26〜29 也对 364 天前（回测 10〜12 月：12 月每天误差 18.7%→9.5%）
+const FC_NEAR = 0.2, FC_NEAR_E = 0.2, FC_NEAR_D = 35, FC_FIX_D = 14, FC_FIX_MIN = 0.75, FC_FIX_MAX = 1.3;
 const svGrpE = ds => { const t = svType(ds); return t === 'H' || t === 'P' || svDow(ds) >= 5; };
 const svWom = ds => Math.min(Math.floor((+ds.slice(8) - 1) / 7) + 1, 4);   // 第几周：1〜7 日第 1 周、8〜14、15〜21（15 日发薪）、22 日〜（25 日发薪）
 const svYend = ds => { const m = +ds.slice(5, 7), d = +ds.slice(8); return (m === 12 && d >= 24) || (m === 1 && d <= 4); };
@@ -1690,7 +1691,8 @@ function svRefDay(ds) {
   const key = 'f' + ds; if (key in svFcMemo) return svFcMemo[key];
   const y = +ds.slice(0, 4), m = +ds.slice(5, 7), t = svType(ds);
   let r = null;
-  if (svYend(ds)) r = (y - 1) + ds.slice(4);
+  if (!svYend(ds) && t[0] === 'w') { const z = svAdd(ds, -364); if (!svSpecial(z)) return svFcMemo[key] = z; }
+  if (svYend(ds)) { const md = +ds.slice(5, 7), dd = +ds.slice(8); r = md === 12 && dd >= 26 && dd <= 29 ? svAdd(ds, -364) : (y - 1) + ds.slice(4); }
   else if (t[0] !== 'w') {
     const b = svAdd(ds, -364);
     for (let k = 0; k <= 14 && !r; k++) for (const c of [svAdd(b, -k), svAdd(b, k)]) if (!r && svType(c) === t && !svYend(c)) r = c;
