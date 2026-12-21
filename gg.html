@@ -369,6 +369,7 @@ function renderChk() {
 // 电脑 广告部\网页检查\网页检查.py 每天 9 点后查一次（APP 按「🔄 现在检查」也会查）：各店 食べログ・ホットペッパー・ぐるなび・谷歌 店铺页的
 //   住所・电话・营业时间・定休日・席数・最大宴会人数 互相比 → 上传后台（what=wc 读・wcdo 签名／请求检查）。
 let tab = ['wc', 'chk', 'xq', 'tj', 'yk'].includes(LS.get('ggTab', 'ns')) ? LS.get('ggTab', 'ns') : 'ns';
+if (location.hash === '#yg') { tab = 'yg'; history.replaceState(null, '', location.pathname + location.search); }   // 空桌一览底栏「✅ 预约勾选」直接进这一页
 let WC = (() => { try { return JSON.parse(LS.get('ggwc', 'null')); } catch (e) { return null; } })(), wcErr = '', wcBusy = false, wcField = '', wcOpen = new Set();
 const WCP = { T: '食べログ', H: 'ホットペッパー', R: 'ぐるなび', G: '谷歌' };
 // 11/23 用户：「像套餐，内容等所有网页信息哦」→ 加 套餐（每个套餐一项：价格・几道菜・饮放时间，哪个网站没有）＋ 禁烟吸烟・包间・包场・信用卡・扫码支付・停车场
