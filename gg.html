@@ -43,7 +43,7 @@ body.hasnav:has(input:focus,textarea:focus) nav#nav{display:none}
 .ygcal .cw,.ygcal .cd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ygcal .cw i{font-style:normal;text-align:center;font-size:12px;color:var(--sub)}
 .ygcal .cd button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:4px 0 5px;min-width:0;line-height:1.25}.ygcal .cd u{display:block;text-decoration:none;font-size:12px;color:var(--sub)}.ygcal .cd u.sa{color:var(--brand)}.ygcal .cd u.su{color:var(--bad)}.ygcal .cd b{display:block;font-size:14px;white-space:nowrap}.ygcal .cd small{display:block;font-size:10.5px;color:var(--sub);white-space:nowrap}
 .ygcal .cd .ok1{background:var(--goodBg);border-color:var(--good)}.ygcal .cd .ok1 b{color:var(--good)}.ygcal .cd .no1{background:var(--badBg);border-color:var(--bad)}.ygcal .cd .no1 b{color:var(--bad)}.ygcal .cd .td u{font-weight:800;color:var(--ink)}.ygcal .cd .td{box-shadow:inset 0 0 0 1px var(--ink)}.ygcal .cd .on{outline:3px solid var(--brand)}
-.ygsh{position:relative;margin:8px 0}.ygsh .q{display:flex;gap:6px}.ygsh input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}.ygsh .q button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 12px;font-size:14px;font-weight:600}.ygsh .now{display:flex;align-items:center;gap:8px;border:2px solid var(--brand);border-radius:10px;background:var(--card);padding:8px 10px;margin-bottom:6px}.ygsh .now b{flex:1;min-width:0}.ygsh .now button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:13px}
+.ygnm{font-size:15.5px;font-weight:700;margin:2px 0}.ygsh{position:relative;margin:8px 0}.ygsh .q{display:flex;gap:6px}.ygsh input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}.ygsh .q button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 12px;font-size:14px;font-weight:600}.ygsh .now{display:flex;align-items:center;gap:8px;border:2px solid var(--brand);border-radius:10px;background:var(--card);padding:8px 10px;margin-bottom:6px}.ygsh .now b{flex:1;min-width:0}.ygsh .now button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:13px}
 .ygsl{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:6px;max-height:320px;overflow-y:auto}.ygsl button{display:flex;width:100%;gap:8px;justify-content:space-between;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:11px 12px;font-size:14.5px}.ygsl button.on{background:var(--soft);font-weight:700}.ygsl small{flex:0 0 auto;color:var(--sub);font-size:12px}
 .cg b{font-weight:700}.cg.ygon{outline:3px solid var(--brand)}.cg{cursor:default}.ygo{display:flex;flex-direction:column;gap:6px;margin:6px 0}.ygo button{text-align:left;border:1px solid var(--brand);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;margin:10px 0}
@@ -966,8 +966,9 @@ function ykRange(rg, td) {
 // ================= 12/21 「✅ 预约自动备注填写」 =================
 // 股东 12/21：「读取邮件，打钩并写备忘录信息」「这个地方就是加入新的代码读取跑的数据，定时任务每11分钟一次」。
 // 电脑 运营部\\预约勾选\\预约勾选.py：读各店 レストランボード 新的网上预约邮件 → 选套餐・勾标签・补备忘 → 登録；拿不准的留给人。
-// 后台 what=yg 读（rows：k=sum 总头・todo 要人处理・done 已登録 14 天）、what=ygdo 签名（编号 yg| 开头）。没有客人姓名・电话。
+// 后台 what=yg 读（rows：k=sum 总头・todo 要人处理・done 已登録 14 天）、what=ygdo 签名（编号 yg| 开头）。12/22 起有客人名字（股东要求），没有电话。
 let YG = (() => { try { return JSON.parse(LS.get('ggyg', 'null')); } catch (e) { return null; } })(), ygErr = '', ygBusy = false, ygV = 'todo', ygS = '', ygM = 'month', ygBy = 'w', ygF = '', ygT = '', ygN = 50, ygC = '';
+const ygNoNm = d => JSON.stringify(d, (k, v) => k === 'nm' ? undefined : v);   // 12/22 客人名字只显示，不存在手机里
 const ygRows = k => ((YG && YG.rows) || []).filter(r => r.k === k), ygSg = id => { const m = ((YG && YG.sg) || {})[id]; return m && m[0] ? m : null; };
 const ygOpen = r => (r.q || []).length ? r.q.some(q => !ygSg(r.id + '|' + q.k)) : !ygSg(r.id);   // 还要人介入：有问题没回答完，或没签名
 function ygTodo() { return ygRows('todo').filter(ygOpen).length; }
@@ -976,7 +977,7 @@ async function loadYg() {
   ygBusy = true; if (tab === 'yg' && !ygTyping()) render();
   try {
     const d = await api('&what=yg');
-    if (d && d.rows) { YG = d; ygErr = ''; try { LS.set('ggyg', JSON.stringify(d)); } catch (e) {} }
+    if (d && d.rows) { YG = d; ygErr = ''; try { LS.set('ggyg', ygNoNm(d)); } catch (e) {} }
     else ygErr = d && (d.error === 'owner' || d.error === 'key') ? '这个密码看不到这一页' : '读不到（' + ((d && d.error) || '') + '）';
   } catch (e) { ygErr = '网络不通，显示的是上次的数据'; }
   ygBusy = false; if (tab === 'yg' && !ygTyping()) render(); else ygNav();
@@ -992,7 +993,7 @@ async function ygSign(i, k, o, undo) {
   try {
     const d = await api('&what=ygdo&ids=' + encodeURIComponent(JSON.stringify([id])) + '&who=' + encodeURIComponent(who) + (undo ? '&act=undo' : '&how=' + encodeURIComponent(how)) + '&ctx=' + encodeURIComponent(JSON.stringify({ 店: r.s, 类: '预约备注', 摘: r.d + ' ' + r.t })));
     if (d.error) throw new Error(d.error === 'device' ? '这台设备没登记' : d.error === 'owner' ? '这个密码不能签' : d.error);
-    YG = d; LS.set('ggyg', JSON.stringify(d)); msgs[r.id] = ['s', undo ? '已撤销' : '✓ 记下了'];
+    YG = d; LS.set('ggyg', ygNoNm(d)); msgs[r.id] = ['s', undo ? '已撤销' : '✓ 记下了'];
   } catch (e) { msgs[r.id] = ['e', '没保存：' + e.message]; }
   render();
 }
@@ -1000,7 +1001,7 @@ const ygSrc = s => ({ '食べログ': 'T', 'ホットペッパーグルメ': 'H'
 const ygDay = r => { const d = new Date(+r.d.slice(0, 4), +r.d.slice(4, 6) - 1, +r.d.slice(6)); return `${+r.d.slice(4, 6)}/${+r.d.slice(6)}（${'日一二三四五六'[d.getDay()]}）${r.t.slice(0, 2)}:${r.t.slice(2)}`; };
 function ygCard(r, i) {
   const todo = r.k === 'todo', sg = todo && ygSg(r.id), m = msgs[r.id];
-  let h = `<div class="case${todo && ygOpen(r) ? ' todo' : ''}"><div class="h">${esc(r.s)}</div><div class="m">${ygDay(r)}　${esc(r.n)}人　${esc(ygSrc(r.src))}${r.in ? '　' + esc(r.in.slice(5)) + ' 进来' : ''}</div>`;
+  let h = `<div class="case${todo && ygOpen(r) ? ' todo' : ''}"><div class="h">${esc(r.s)}</div>${r.nm ? `<div class="ygnm">👤 ${esc(r.nm)}</div>` : ''}<div class="m">${ygDay(r)}　${esc(r.n)}人　${esc(ygSrc(r.src))}${r.in ? '　' + esc(r.in.slice(5)) + ' 进来' : ''}</div>`;
   if (todo) h += (r.why || []).map(w => `<div class="no">・${esc(w)}</div>`).join('');
   (r.q || []).forEach(q => {
     const a = ygSg(r.id + '|' + q.k);
@@ -1105,7 +1106,7 @@ function renderYg() {
     h += `<div class="cl">${X.slice(0, ygN).map(r => ygCard(r, 0)).join('') || '<div class="empty">这段期间没有</div>'}</div>` + (X.length > ygN ? `<div class="chips"><button onclick="ygN+=100;render()">再看 ${Math.min(100, X.length - ygN)} 组（共 ${X.length}）</button></div>` : '');
   } else {
     const X = aP.filter(F), g = f => { const o = {}; X.forEach(r => { const k = f(r); (o[k] = o[k] || [k, 0, 0])[1]++; if (r.end) o[k][2]++; }); return Object.values(o).sort((a, b) => b[1] - a[1]); };
-    h += X.length ? `<div class="card"><div class="ct">${esc(P[2])} 异常 ${X.length} 组：按种类</div>${ygTab(g(r => r.c), '种类')}</div><div class="card"><div class="ct">按店</div>${ygTab(g(r => r.s), '店')}</div><div class="card"><div class="ct">明细</div>${X.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, ygN).map(r => `<div class="step"><b>${esc(r.s)}</b>　${ygDay(r)}　${esc(r.n)}人<div class="m">${esc(r.c)}　${esc(r.at.slice(5))} 出现　${r.end ? `<span class="ok">✓ ${esc(r.end.slice(5))} ${esc(r.how)}</span>` : '<span class="no">还没解决</span>'}</div></div>`).join('')}</div>` : '<div class="empty">这段期间没有异常</div>';
+    h += X.length ? `<div class="card"><div class="ct">${esc(P[2])} 异常 ${X.length} 组：按种类</div>${ygTab(g(r => r.c), '种类')}</div><div class="card"><div class="ct">按店</div>${ygTab(g(r => r.s), '店')}</div><div class="card"><div class="ct">明细</div>${X.slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, ygN).map(r => `<div class="step"><b>${esc(r.s)}</b>　${ygDay(r)}　${esc(r.n)}人${r.nm ? '　👤 ' + esc(r.nm) : ''}<div class="m">${esc(r.c)}　${esc(r.at.slice(5))} 出现　${r.end ? `<span class="ok">✓ ${esc(r.end.slice(5))} ${esc(r.how)}</span>` : '<span class="no">还没解决</span>'}</div></div>`).join('')}</div>` : '<div class="empty">这段期间没有异常</div>';
   }
   paint(h);
 }
