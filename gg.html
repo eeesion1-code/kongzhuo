@@ -104,7 +104,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 .wstat{font-size:14px;margin:6px 0}
 .tabs button:last-child:nth-child(odd){grid-column:1/-1}
 /* 12/14 股东：标签右边加「🪑 自动排位」（点了开 zt.html?from=gg，现在只有大宮）。电脑放在标签右边空白处，手机放最下面一整行 */
-@media (min-width:1140px){.tabs{position:relative}.tabs button.pwb{position:absolute;left:calc(100% + 8px);top:0;bottom:0;width:168px}}
+@media (min-width:1140px){.tabs{position:relative}.tabs button.pwb{position:absolute;left:calc(100% + 8px);top:0;bottom:0;width:168px}.tabs button:nth-last-child(2):nth-child(odd){grid-column:1/-1}}
 /* 11/25 「💴 T榜价格」 */
 .tjb{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:700;background:var(--soft);color:var(--sub)}
 .tjb.up{background:var(--goodBg);color:var(--good)}.tjb.hi{background:var(--badBg);color:var(--bad)}.tjb.mid{background:var(--warnBg);color:var(--warn)}
@@ -182,6 +182,7 @@ async function load() {
   busy = false; render();
   if (tab === 'wc' && K && NS) loadWc();   // 11/19 网页检查（密码・设备先由上面无断取消那次确认）
   if (tab === 'tj' && K && NS) loadTj();
+  if (K && NS) loadYg();
   if (tab === 'yk' && K && NS) loadYk();
   else if (K && NS && !tjPf) { tjPf = 1; setTimeout(() => (window.requestIdleCallback || (f => f()))(() => loadTj(), { timeout: 5000 }), 2500); }   // 11/26：T榜价格先在后台读好
 }
@@ -375,10 +376,10 @@ const wcApply = o => o['结果'] === '不一致' && !!o['签名・谁'] && wcApp
 const wcFixed = o => o['结果'] === '一致' && /^✓/.test(o['复查'] || '');
 const wcGone = o => o['结果'] === '没有了' && !!o['签名・谁'];
 const wcPN = o => o.odd.map(p => WCP[p]).join('・');
-function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk') loadYk(); else load(); window.scrollTo(0, 0); }
+function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk') loadYk(); else if (t === 'yg') loadYg(); else load(); window.scrollTo(0, 0); }
 function tabsHtml() {
   const nBad = WC ? wcObjs().filter(o => wcTodo(o)).length : 0;
-  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
+  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yg' ? 'on' : ''}" onclick="setTab('yg')">✅ 预约勾选${ygTodo() ? `<span class="bd">${ygTodo()}</span>` : ''}</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
 }
 function paint(h) {   // 重画时保留已经写的字・选的结果
   const keep = {}, picked = {};
@@ -945,10 +946,74 @@ function ykRange(rg, td) {
   return h;
 }
 
+// ================= 12/21 「✅ 预约勾选」 =================
+// 股东 12/21：「读取邮件，打钩并写备忘录信息」「这个地方就是加入新的代码读取跑的数据，定时任务每11分钟一次」。
+// 电脑 运营部\\预约勾选\\预约勾选.py：读各店 レストランボード 新的网上预约邮件 → 选套餐・勾标签・补备忘 → 登録；拿不准的留给人。
+// 后台 what=yg 读（rows：k=sum 总头・todo 要人处理・done 已登録 14 天）、what=ygdo 签名（编号 yg| 开头）。没有客人姓名・电话。
+let YG = (() => { try { return JSON.parse(LS.get('ggyg', 'null')); } catch (e) { return null; } })(), ygErr = '', ygBusy = false, ygV = 'todo', ygS = '';
+const ygRows = k => ((YG && YG.rows) || []).filter(r => r.k === k), ygSg = r => { const m = ((YG && YG.sg) || {})[r.id]; return m && m[0] ? m : null; };
+function ygTodo() { return ygRows('todo').filter(r => !ygSg(r)).length; }
+async function loadYg() {
+  if (ygBusy) return;
+  ygBusy = true; if (tab === 'yg') render();
+  try {
+    const d = await api('&what=yg');
+    if (d && d.rows) { YG = d; ygErr = ''; try { LS.set('ggyg', JSON.stringify(d)); } catch (e) {} }
+    else ygErr = d && d.error === 'what' ? '后台还没部署新版本' : d && (d.error === 'owner' || d.error === 'key') ? '这个密码看不到预约勾选' : '读不到（' + ((d && d.error) || '') + '）';
+  } catch (e) { ygErr = '网络不通，显示的是上次的数据'; }
+  ygBusy = false; if (tab === 'yg') render();
+}
+async function ygSign(i, undo) {
+  const r = ygRows('todo')[i]; if (!r) return;
+  const who = (($('who') || {}).value || '').trim(), how = (($('yg_' + i) || {}).value || '').trim();
+  if (!who) { msgs[r.id] = ['e', '请先在上面写你的名字']; return render(); }
+  if (!undo && !how) { msgs[r.id] = ['e', '请写怎么处理的']; return render(); }
+  LS.set('ggWho', who); msgs[r.id] = ['', '保存中…']; render();
+  try {
+    const d = await api('&what=ygdo&ids=' + encodeURIComponent(JSON.stringify([r.id])) + '&who=' + encodeURIComponent(who) + (undo ? '&act=undo' : '&how=' + encodeURIComponent(how)) + '&ctx=' + encodeURIComponent(JSON.stringify({ 店: r.s, 类: '预约勾选', 摘: r.d + ' ' + r.t })));
+    if (d.error) throw new Error(d.error === 'device' ? '这台设备没登记' : d.error === 'owner' ? '这个密码不能签' : d.error);
+    YG = d; LS.set('ggyg', JSON.stringify(d)); msgs[r.id] = ['s', undo ? '已撤销' : '✓ 已签名'];
+  } catch (e) { msgs[r.id] = ['e', '没保存：' + e.message]; }
+  render();
+}
+const ygSrc = s => ({ '食べログ': 'T', 'ホットペッパーグルメ': 'H', 'ぐるなび': 'G', 'Retty': 'R' }[s] || s);
+const ygDay = r => { const d = new Date(+r.d.slice(0, 4), +r.d.slice(4, 6) - 1, +r.d.slice(6)); return `${+r.d.slice(4, 6)}/${+r.d.slice(6)}（${'日一二三四五六'[d.getDay()]}）${r.t.slice(0, 2)}:${r.t.slice(2)}`; };
+function ygCard(r, i) {
+  const todo = r.k === 'todo', sg = todo && ygSg(r), m = msgs[r.id];
+  let h = `<div class="case${todo && !sg ? ' todo' : ''}"><div class="h">${esc(r.s)}</div><div class="m">${ygDay(r)}　${esc(r.n)}人　${esc(ygSrc(r.src))}　${esc(r.in.slice(5))} 进来</div>`;
+  if (todo) h += `<div class="step">${(r.why || []).map(w => `<div class="no">・${esc(w)}</div>`).join('')}</div>`;
+  h += `<div class="step"><div><span class="t">套餐　</span>${r.c ? esc(r.c) : '<span class="no">没选</span>'}</div>${r.mc && (todo || !/席のみ/.test(r.mc)) ? `<div class="m">邮件：${esc(r.mc)}</div>` : ''}${!r.c && (r.cand || []).length ? `<div class="m">接近的：${r.cand.map(esc).join(' ／ ')}</div>` : ''}`
+    + `<div style="margin-top:4px"><span class="t">标签　</span>${(r.tg || []).map(t => `☑ ${esc(t)}`).join('　') || '—'}</div>`
+    + (r.cp ? `<div class="m">券：${esc(r.cp)}</div>` : '') + (r.rq && r.rq !== r.cp ? `<div class="m">客人要望：${esc(r.rq)}</div>` : '')
+    + ((r.add || []).length ? `<div class="m">备忘补上了：${r.add.map(esc).join('・')}</div>` : '') + `</div>`;
+  if (!todo) h += `<div class="step"><span class="ok">✓ ${esc(r.w.slice(5))} 已登録${r.ok === '一致' ? '，重新读过一致' : ''}</span></div>`;
+  else if (sg) h += `<div class="step"><span class="ok">✓ ${esc(sg[0])}：${esc(sg[2] || '')}</span><span class="undo" onclick="ygSign(${i},1)">撤销</span></div>`;
+  else h += `<div class="step"><div class="row2"><input id="yg_${i}" placeholder="怎么处理的（例：已在台账选好登録）"><button class="go" onclick="ygSign(${i})">已处理</button></div></div>`;
+  return h + (m ? `<div class="${m[0] === 'e' ? 'no' : m[0] === 's' ? 'ok' : 'm'}">${esc(m[1])}</div>` : '') + '</div>';
+}
+function renderYg() {
+  $('at').textContent = YG ? YG.at.slice(5) + (ygBusy ? ' 读取中…' : ' 更新') : '';
+  if (!YG) { $('main').innerHTML = tabsHtml() + `<div class="empty">${ygBusy ? '读取中…' : esc(ygErr || '还没有数据')}</div>`; return; }
+  const S = ygRows('sum')[0] || {}, T = ygRows('todo').map((r, i) => [r, i]), D = ygRows('done').map((r, i) => [r, i]);
+  const L = ygV === 'todo' ? T : D, st = [...new Set(L.map(x => x[0].s))].sort();
+  if (ygS && !st.includes(ygS)) ygS = '';
+  let h = tabsHtml() + `<div class="card"><div class="ct">✅ 预约勾选</div><div class="note">电脑每 11 分钟读 32 家店新的网上预约邮件，按邮件选套餐、勾标签、补齐备忘，再登録到 レストランボード，登録后重新读一遍核对。拿不准的不写，列在「要人处理」；店里登録后，下一轮自动消失。</div>${ygErr ? `<div class="no">${esc(ygErr)}</div>` : ''}${S.stop ? '<div class="no">核对不一致，已停止自动登録</div>' : ''}${(S.bad || []).length ? `<div class="no">这一轮读不到：${S.bad.map(esc).join('、')}</div>` : ''}</div>`;
+  h += `<div class="kp"><div class="g"><small>今天自动登録</small><b>${S.day || 0}</b></div><div class="${ygTodo() ? 'r' : 'g'}"><small>要人处理</small><b>${ygTodo()}</b></div></div>`;
+  h += `<div class="chips"><button class="${ygV === 'todo' ? 'on' : ''}" onclick="ygV='todo';ygS='';render()">要人处理 ${T.length}</button><button class="${ygV === 'done' ? 'on' : ''}" onclick="ygV='done';ygS='';render()">已登録（14 天）${S.n14 || 0}</button></div>`;
+  if (st.length > 1) h += `<div class="chips"><button class="${ygS ? '' : 'on'}" onclick="ygS='';render()">全部店</button>${st.map((s, k) => `<button class="${ygS === s ? 'on' : ''}" onclick="ygPick(${k})">${esc(s)}</button>`).join('')}</div>`;
+  ygPick.L = st;
+  if (ygV === 'todo') h += `<div class="row2"><input id="who" placeholder="你的名字" value="${esc(LS.get('ggWho', ''))}"></div>`;
+  const X = L.filter(x => !ygS || x[0].s === ygS);
+  h += `<div class="cl">${X.map(x => ygCard(x[0], x[1])).join('') || '<div class="empty">没有</div>'}</div>`;
+  paint(h);
+}
+function ygPick(k) { ygS = ygPick.L[k] || ''; render(); }
+
 function render() {
   if (!K) return showKey('');
   $('back').style.display = (NS || WC) && (NS || WC).role !== 'gg' ? '' : 'none';   // 广告预约部密码只看这一页，不显示「‹ 空桌一览」
   if (tab === 'tj') return renderTj();
+  if (tab === 'yg') return renderYg();
   if (tab === 'yk') return renderYk();
   if (tab === 'wc') return renderWc();
   if (tab === 'chk') return renderChk();
