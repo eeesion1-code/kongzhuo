@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <base href="../">
-<meta name="test-base" content="681e93947b89">
+<meta name="test-base" content="ea52a6186405">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>广告预约部</title>
@@ -377,7 +377,7 @@ async function chkAct(id, q, okText) {
 }
 function chkSign(id) { const how = (($('ch_' + id) || {}).value || '').trim(); if (!how) { msgs[id] = ['e', '请写怎么处理的（例：已提醒店长补报）']; return render(); } chkAct(id, '&act=chksign&how=' + encodeURIComponent(how), '已签名'); }
 function renderChk() {
-  $('at').textContent = NS ? NS.at.slice(5) + (busy ? ' 读取中…' : ' 更新') : '';
+  $('at').textContent = NS ? String(NS.at || '').slice(5) + (busy ? ' 读取中…' : ' 更新') : '';
   let h = tabsHtml() + `<div class="card"><div class="ct">📋 每日上报检查（Slack #经营汇报）</div><div class="note">31 家店每天都要在 Slack #经营汇报 报：有无断取消就写明细（日期・时间・客人名・人数・内容・合计），没有就发「无」。Claude 每天 4:00 查前一营业日（10:00 再补查一次，晚报的会变成已报）。<b>未报・写得不全</b>是异常，处理后签名并写怎么处理。</div></div>`;
   if (!NS) return paint(h + `<div class="empty">${busy ? '读取中…' : esc(err || '还没有数据')}</div>`);
   const all = chkObjs(), days = [...new Set(all.map(o => o['营业日']))].sort().reverse();
@@ -542,7 +542,7 @@ function wcStore(list, mode) {   // 一家店一张卡
 }
 function groupBy(list) { const g = {}; list.forEach(o => (g[o['店名']] = g[o['店名']] || []).push(o)); return Object.values(g); }
 function renderWc() {
-  $('at').textContent = WC ? WC.at.slice(5) + (wcBusy ? ' 读取中…' : ' 更新') : (wcBusy ? '读取中…' : '');
+  $('at').textContent = WC ? String(WC.at || '').slice(5) + (wcBusy ? ' 读取中…' : ' 更新') : (wcBusy ? '读取中…' : '');
   let h = tabsHtml();
   if (wcErr) h += `<div class="msg e">${esc(wcErr)}</div>`;
   h += `<div class="card"><div class="ct">🔍 网页检查（各平台店铺信息是否一致）</div><div class="note">电脑每天 9 点后读一次各店 食べログ・ホットペッパー・ぐるなび・谷歌 的店铺页，比 住所・电话・营业时间・定休日・席数・最大宴会人数・套餐・禁烟吸烟・包间・包场・信用卡・扫码支付・停车场。`
@@ -1516,13 +1516,20 @@ function ygCal() {
     + `<div class="cs">${n ? `网上预约 ${n} 组，填好 <span class="ok">${n - o}</span>${o ? `，还差 <span class="no">${o}</span>` : '，<span class="ok">全部完成</span>'}` : '这个月还没有记录'}</div>`
     + `<div class="cw">${'一二三四五六日'.split('').map(x => `<i>${x}</i>`).join('')}</div><div class="cd">${'<span></span>'.repeat(pad)}${c}</div><div class="cs">按来店日。✓＝那天的网上预约全部填好；差＝还有几组没登録。点一天看明细。</div></div>`;
 }
+function ygDayList(d) {
+  const r = ygRows('day').find(x => ygIso(x.d) === d); if (!r) return '';
+  const st = (ygRows('sum')[0] || {}).st || [], L = Object.entries(r.s || {}).map(([i, v]) => [st[i] || '', v[0], v[1]]).filter(x => x[2] && (!ygS || x[0] === ygS)).sort((a, b) => b[2] - a[2]);
+  if (!L.length) return '';
+  return `<div class="card"><div class="ct">${+d.slice(5, 7)}/${+d.slice(8)} 还没登録的店</div><div class="note">${d < ygYmd(new Date()) ? '这天已经过去，电脑只处理今天以后的预约，过去的不再动。' : '下面没有列成「要人介入」的，电脑下一轮（11 分钟内）自动登録。'}</div><table><tr><th>店</th><th>网上预约</th><th>还差</th></tr>${L.map(x => `<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td><b class="no">${x[2]}</b></td></tr>`).join('')}</table></div>`;
+}
+const ygOld = () => { const t = YG && Date.parse(String(YG.at || '').replace(' ', 'T') + ':00+09:00'); return t ? Math.floor((Date.now() - t) / 60000) : 0; };   // 几分钟没更新
 function renderYg() {
-  $('at').textContent = YG ? YG.at.slice(5) + (ygBusy ? ' 读取中…' : ' 更新') : '';
+  $('at').textContent = YG ? String(YG.at || '').slice(5) + (ygBusy ? ' 读取中…' : ' 更新') : '';
   if (!YG) { $('main').innerHTML = `<div class="empty">${ygBusy ? '读取中…' : esc(ygErr || '还没有数据')}</div>`; return; }
   const S = ygRows('sum')[0] || {}, T = ygRows('todo').map((r, i) => [r, i]), D = ygRows('done'), A = ygRows('ab'), P = ygPer(), IN = r => { const k = ygKey(r); return k >= P[0] && k <= P[1]; };
   const dP = D.filter(IN), aP = A.filter(IN), N = ygTodo(), cur = ygYmd(new Date()).slice(0, 7);
   if (!ygC) ygC = cur;
-  let h = `<div class="card"><div class="ct">✅ 预约自动备注填写</div><div class="note">电脑每 11 分钟读各店新的网上预约邮件，选店名・套餐，勾個室・禁煙・优惠券，备忘写全，再登録到 レストランボード。基本的错误程序自己改对；只有要人决定的才列在「要人介入」，点一下答案，电脑下一轮照着登録。</div>${ygErr ? `<div class="no">${esc(ygErr)}</div>` : ''}${S.stop ? '<div class="no">核对不一致，已停止自动登録</div>' : ''}${(S.bad || []).length ? `<div class="no">这一轮读不到：${S.bad.map(esc).join('、')}</div>` : ''}</div>`;
+  let h = `<div class="card"><div class="ct">✅ 预约自动备注填写</div><div class="note">电脑每 11 分钟读各店新的网上预约邮件，选店名・套餐，勾個室・禁煙・优惠券，备忘写全，再登録到 レストランボード。基本的错误程序自己改对；只有要人决定的才列在「要人介入」，点一下答案，电脑下一轮照着登録。</div>${ygErr ? `<div class="no">${esc(ygErr)}</div>` : ''}${ygOld() > 40 ? `<div class="no">⚠ 电脑 ${ygOld() > 180 ? Math.floor(ygOld() / 60) + ' 小时' : ygOld() + ' 分钟'}没更新了，下面是那时的数据</div>` : ''}${S.stop ? '<div class="no">核对不一致，已停止自动登録</div>' : ''}${(S.bad || []).length ? `<div class="no">这一轮读不到：${S.bad.map(esc).join('、')}</div>` : ''}</div>`;
   h += `<div class="chips">${[['todo', '要人介入' + (N ? `<span class="bd">${N}</span>` : '')], ['done', '已登録'], ['ab', '每月异常']].map(([k, n]) => `<button class="${ygV === k ? 'on' : ''}" onclick="ygSet('V',${jq(k)})">${n}</button>`).join('')}</div>`;
   const ms = [...new Set([cur].concat(D.map(ygKey), A.map(ygKey)).map(x => x.slice(0, 7)))].sort().reverse();
   h += `<div class="chips">${[['today', '今天'], ['yday', '昨天'], ['week', '本周']].concat(ms.map(m => [m, (m.slice(0, 4) === cur.slice(0, 4) ? '' : m.slice(2, 4) + '年') + +m.slice(5) + '月']), [['range', '📅 自选区间']]).map(([k, n]) => `<button class="${ygM === k || (ygM === 'month' && k === cur) ? 'on' : ''}" onclick="ygSet('M',${jq(k)})">${n}</button>`).join('')}</div>`;
@@ -1534,12 +1541,13 @@ function renderYg() {
   const st = S.st || [];
   let g32 = `<div class="ct" style="margin-top:10px">🏪 全部 ${st.length} 家（${esc(P[2])}）</div><div class="cgrid">${st.map(s => `<div class="cg ${open[s] ? 'miss' : cnt[s] ? 'ok' : ''}${ygS === s ? ' ygon' : ''}" onclick="ygSet('S',${jq(s)})"><b>${esc(s)}</b><small>登録 ${cnt[s] || 0}${open[s] ? '・<b class="no">要人 ' + open[s] + '</b>' : ''}</small></div>`).join('')}</div>`;
   h += ygCal();
+  if (ygM === 'range' && ygBy === 'd' && P[0] === P[1]) h += ygDayList(P[0]);
   if (ygS) h += `<div class="chips"><button class="on" onclick="ygSet('S',${jq(ygS)})">只看 ${esc(ygS)}　✕</button></div>`;
   if (ygV !== 'todo') h += g32;
   const F = r => !ygS || r.s === ygS;
   if (ygV === 'todo') {
     const one = ygM === 'range' && ygBy === 'd', X = T.filter(x => F(x[0]) && (!one || IN(x[0]))).sort((a, b) => ygOpen(b[0]) - ygOpen(a[0]) || (a[0].d + a[0].t).localeCompare(b[0].d + b[0].t));
-    h += `<div class="row2"><input id="who" placeholder="你的名字" value="${esc(LS.get('ggWho', ''))}"></div><div class="cl">${X.map(x => ygCard(x[0], x[1])).join('') || '<div class="empty">没有要人介入的（日历上还差的，由电脑下一轮自动登録）</div>'}</div>` + g32;
+    h += `<div class="row2"><input id="who" placeholder="你的名字" value="${esc(LS.get('ggWho', ''))}"></div><div class="cl">${X.map(x => ygCard(x[0], x[1])).join('') || '<div class="empty">没有要人介入的</div>'}</div>` + g32;
   } else if (ygV === 'done') {
     const X = dP.filter(F);
     h += `<div class="cl">${X.slice(0, ygN).map(r => ygCard(r, 0)).join('') || '<div class="empty">这段期间没有</div>'}</div>` + (X.length > ygN ? `<div class="chips"><button onclick="ygN+=100;render()">再看 ${Math.min(100, X.length - ygN)} 组（共 ${X.length}）</button></div>` : '');
@@ -1571,7 +1579,7 @@ function render() {
   if (tab === 'wc') return renderWc();
   if (tab === 'chk') return renderChk();
   if (tab === 'xq') return renderXq();
-  $('at').textContent = NS ? NS.at.slice(5) + (busy ? ' 读取中…' : ' 更新') : '';
+  $('at').textContent = NS ? String(NS.at || '').slice(5) + (busy ? ' 读取中…' : ' 更新') : '';
   if (!NS) { $('main').innerHTML = tabsHtml() + `<div class="empty">${busy ? '读取中…' : esc(err || '还没有数据')}</div>`; return; }
   const all = rowsObj(), months = [...new Set(all.map(o => o['预约日'].slice(0, 7)))].sort().reverse();
   const cur = new Date(), cm = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0');
