@@ -120,7 +120,7 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v59';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
+const APPV = 'kuaiji-v60';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
 // v56：   // 12/11 🔎 当月预估表异常：每条写表格第几行・第几列，改每周五查上周五〜本周四
 // v55：   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
 // v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
@@ -434,6 +434,7 @@ function zlCard(x, can) {
   if (I && x.new) h += `<div class="dl">${esc([I.bd && I.bd.replace(/-/g, '/') + ' 生', I.sex, I.ad].filter(Boolean).join('　'))}</div>`;
   if (I) h += `<div class="sgd">${I.can === '可以' ? '⭕ 可以做' : '❌ 不可以做'}（${esc(I.w)} ${esc(I.t.slice(5))}）${I.note ? `<br>备注：${esc(I.note)}` : ''}${can ? `<a onclick="zlPost('${x.man ? 'del' : 'uninfo'}',[${jq(x.id)}],{},'已撤销')">撤销</a>` : ''}</div>`;
   if (S.s && !I) h += `<div class="sgd">和「${esc(S.s.nm)}」是同一个人（${esc(S.R.same[1])} ${esc(S.R.same[2].slice(5))}）${can ? `<a onclick="zlPost('unsame',[${jq(x.id)}],{},'已撤销')">撤销</a>` : ''}</div>`;
+  if (x.pn || x.ds || (x.py && !x.n1 && x.st !== '三幸園')) h += `<div class="dl">💴 ${[x.pn && `工资明细写「${esc(x.pn)}」`, x.ds ? `在 ${esc(x.ds.replace(' ', ' 打卡 '))}，这家店发工资` : x.py && !x.n1 && x.st !== '三幸園' ? '有工资，没有打卡记录' : ''].filter(Boolean).join('・')}</div>`;
   const pf = x.pf || {}; if (pf.c || pf.r) h += `<div class="dl">📎 文件夹里已放：${[pf.c && `在留卡（${esc(pf.c)}）`, pf.r && `履历书（${esc(pf.r)}）`].filter(Boolean).join('、')}</div>`;
   h += `<div class="dl">📄 履历书：${S.res && !S.R.res ? '✅ 10 月已确认（表里绿色底）' : S.res ? `✅ 有（${esc(S.res[0])} ${esc(S.res[1].slice(5))}）${can ? `　<a onclick="zlPost('unres',[${jq(x.id)}],{},'已撤销')">撤销</a>` : ''}` : '<b>还没确认</b>'}</div>`;
   if (can) {
@@ -462,6 +463,31 @@ function zlCmp() {
   });
   return h;
 }
+// 📅 每月一次的异常（12/21 股东：「根据这次的工资明细把11月上班的人固定住和指纹打卡…做一个月一次的异常」）：名单固定（x.fx），处理好的会自己消失
+function zlMon(can) {
+  const H = ZL.rows[0], X = H.fx || {}, m = +(X.m || H.m1).slice(5), P = zlP().filter(x => x.fx), off = H.bad || {}, has = (S, re) => S.r.some(t => re.test(t)), bd = x => x.S.r.some(t => !/^新人/.test(t));
+  if (!P.length) return '<div class="miss">电脑还没有传固定名单</div>';
+  const G = [
+    ['🔴 没有在留卡资料', x => has(x.S, /没有在留卡/), '跟店里要在留卡照片（正反面），放进文件夹'],
+    ['🔴 在留卡过期', x => has(x.S, /过期/), '要新的在留卡；还在更新的，要申请受付票'],
+    ['🔴 名字差一点・期限或签证没写', x => bd(x) && !has(x.S, /没有在留卡|过期/), '看卡确认是不是同一个人，把空的补上'],
+    ['🟠 没有履历书', x => !x.S.res, '跟店里要履历书，放进文件夹；手上已经有的按「履历书有了」'],
+    ['🟠 新人，还没确认可以不可以做', x => has(x.S, /^新人/), '看卡填 6 项，选可以做／不可以做'],
+    ['🟡 60 天内到期', x => x.S.y.some(t => /天到期/.test(t)), '提醒本人早点去更新'],
+    ['🟡 有工资，没有打卡', x => X.pay && x.py && !x.n1 && !x.ds && x.st !== '三幸園', '问店长为什么没打卡'],
+    ['🟡 打卡了，工资明细里没有', x => X.pay && !x.py && x.n1, '确认要不要发工资'],
+    ['🟡 在别的店打卡，这家店发工资', x => x.ds, '看工资有没有两边重复发']];
+  const bad = P.filter(x => x.S.r.length || !x.S.res).length;
+  let h = `<div class="card"><div class="ct">📅 ${m % 12 + 1} 月发的 ${m} 月工资：上班的人（固定名单）</div><div class="zlk"><div><b>${P.length}</b>人</div><div class="g"><b>${P.length - bad}</b>都齐了</div><div class="r"><b>${P.filter(bd).length}</b>在留卡<br>有问题</div><div class="o"><b>${P.filter(x => !x.S.res).length}</b>没有<br>履历书</div></div><div class="note">${X.pay ? `名单＝${m} 月工资明细＋指纹打卡` : `⚠ ${m} 月工资明细还没拿到，名单先照指纹打卡`}，${esc((X.at || '').slice(5))} 固定，一个月做一次。处理好的人会自己从下面消失。</div></div>`;
+  G.forEach(([t, f, d]) => {
+    const L = P.filter(f), S = [...new Set(L.map(x => x.st))].map(s => [s, L.filter(x => x.st === s)]).sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1));
+    if (!L.length) { h += `<div class="it sg"><b>${t.slice(2)}</b>　✅ 没有</div>`; return; }
+    h += `<details class="it ${/^🔴/.test(t) ? 'cr' : 'cyy'}" ${zlMo === t ? 'open' : ''} ontoggle="if(this.open)zlMo=${jq(t)};else if(zlMo===${jq(t)})zlMo=''"><summary><b>${t}</b>　<b style="font-size:20px">${L.length}</b> 人</summary><div class="zlh">💡 ${d}</div>`
+      + S.map(([s, Q]) => `<div class="grp">${esc(s)}　${Q.length} 人${/没有打卡/.test(t) && off[s] ? '（考勤机没连上，不一定是没打卡）' : ''}</div>` + Q.map(x => zlCard(x, can)).join('')).join('') + '</details>';
+  });
+  return h;
+}
+let zlMo = '';
 function zlBtn() { const n = Object.keys(zlCk).filter(k => zlCk[k]).length, b = $('zlall'); if (b) { b.disabled = !n; b.textContent = n ? `✅ 打勾的 ${n} 人：履历书有了` : '先在名字前面打勾'; } }
 function zlAllCk(ids) { const all = ids.every(i => zlCk[i]); zlCk = {}; if (!all) ids.forEach(i => { zlCk[i] = true; }); render(); }
 function renderZl() {
@@ -474,8 +500,9 @@ function renderZl() {
   if (bad.length) h += `<div class="miss">⚠ ${bad.map(esc).join('、')}：考勤机最近常没连上，名单可能少人，发工资前请跟店里对一次人数。</div>`;
   if ((H.why || []).length) h += `<div class="miss">${H.why.map(esc).join('<br>')}</div>`;
   if (/^https:\/\/drive\.google\.com\//.test(H.url || '')) h += `<a class="btn sub" style="text-align:center;text-decoration:none" href="${esc(H.url)}" target="_blank" rel="noopener">📂 打开「在留卡履历书」文件夹（每家店・每个月，放 PDF 或照片）</a>`;
-  h += `<div class="seg2 zl3"><button class="${zlV === 's' ? 'on' : ''}" onclick="zlGo('s')">🏠 每家店检查</button><button class="${zlV === 'n' ? 'on' : ''}" onclick="zlGo('n')">🆕 新人 ${wait.length ? `还有 ${wait.length} 人` : '都确认了'}</button><button class="${zlV === 'c' ? 'on' : ''}" onclick="zlGo('c')">🟢 10月对照</button></div>`;
+  h += `<div class="seg2 zl3"><button class="${zlV === 's' ? 'on' : ''}" onclick="zlGo('s')">🏠 每家店检查</button><button class="${zlV === 'n' ? 'on' : ''}" onclick="zlGo('n')">🆕 新人 ${wait.length ? `还有 ${wait.length} 人` : '都确认了'}</button><button class="${zlV === 'c' ? 'on' : ''}" onclick="zlGo('c')">🟢 10月对照</button></div>` + ((H.fx || {}).n ? `<button class="btn${zlV === 'm' ? '' : ' sub'}" onclick="zlGo('m')">📅 ${+H.fx.m.slice(5)} 月异常（每月一次）</button>` : '');
   if (zlV === 'c') return h + zlCmp();
+  if (zlV === 'm') return h + zlMon(can);
   const sts = [...new Set(P.map(x => x.st))];
   if (zlV === 's') {
     const c = (s, f) => P.filter(x => x.st === s && f(x)).length;
