@@ -49,7 +49,7 @@ main{max-width:760px;margin:0 auto;padding:10px 16px 40px}
 .co dt{color:var(--sub)}.co dd{margin:0;word-break:break-all}
 .q{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;margin:6px 0}
 .p{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:6px 0;cursor:pointer;box-shadow:var(--shadow)}
-.p .h{display:flex;align-items:baseline;gap:8px}.p .h b{font-size:16px}.p .h span{margin-left:auto;font-size:12.5px;white-space:nowrap}
+.p .h{display:flex;align-items:baseline;gap:2px 8px;flex-wrap:wrap}.p .h b{font-size:16px}.p .h span{margin-left:auto;font-size:12.5px;white-space:nowrap}
 .p .m{font-size:12.5px;color:var(--sub);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p.left{opacity:.7}
 .tag{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700}
@@ -86,12 +86,19 @@ const DVUA = (() => { const u = navigator.userAgent, st = (navigator.standalone 
 const PV = () => (['staff', 'gg'].includes(LS.get('asRole', '')) ? LS.get('asRole', '') : LS.get('asStaff', '') === '1' ? 'staff' : '');
 const api = q => fetch(API + '?fmt=json' + q + '&k=' + encodeURIComponent(K) + '&dv=' + DV + '&ua=' + encodeURIComponent(DVUA) + (PV() ? '&as=' + PV() : ''), { cache: 'no-store' }).then(r => r.json());
 
-const COS = ['HCL', 'HSW', '千聖', '三金', '世界村'];
-let P = [], C = {}, AT = '', co = sessionStorage.getItem('vzCo') || 'HCL', q = '', showLeft = false;
+// 12/15 用户：「他们到截止日期为几号，把所有的公司都更新上去」→ 加小天・東勝・順豊曜（会计部新做的名簿）；加「全部」＝8 家按到期先后排一张表；每个人都写出日期
+const ALL = '全部', COS = ['HCL', 'HSW', '千聖', '三金', '世界村', '小天', '東勝', '順豊曜'];
+let P = [], C = {}, AT = '', co = sessionStorage.getItem('vzCo') || ALL, q = '', showLeft = false;
 const md = d => d ? d.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, '$1/$2/$3') : '';
-// 在留期限：已过／90 天内（3 个月）提醒
-const expTag = p => p['签证已更新'] ? '<span class="tag g">签证已更新</span>' : p['剩天'] == null ? (p['在留期限'] ? '' : /永住/.test(p['在留资格'] || '') ? '<span class="tag g">永住</span>' : '<span class="tag n">期限没填</span>')
-  : p['剩天'] < 0 ? '<span class="tag r">已过期 ' + (-p['剩天']) + ' 天</span>' : p['剩天'] <= 90 ? '<span class="tag y">还剩 ' + p['剩天'] + ' 天</span>' : '<span class="tag g">' + md(p['在留期限']) + '</span>';
+// 在留期限：日期一定写出来；已过／90 天内（3 个月）变色。noDate＝旁边已经写了日期，只写状态
+const expTag = (p, noDate) => { const d = md(p['在留期限']), n = p['剩天'], t = (c, x) => '<span class="tag ' + c + '">' + x + '</span>', dd = noDate || !d ? '' : d + ' ';
+  return p['签证已更新'] ? t('g', '签证已更新' + (d && !noDate ? '（旧期限 ' + d + '）' : '')) : !d ? (/永住/.test(p['在留资格'] || '') ? t('g', '永住') : t('n', p['签证中'] ? '等新卡' : '期限没填'))
+    : n == null ? t('n', d) : n < 0 ? t('r', dd + '已过 ' + (-n) + ' 天') : n <= 90 ? t('y', dd + '剩 ' + n + ' 天') : t('g', noDate ? '剩 ' + n + ' 天' : d); };
+// 12/15 用户：「出签证的日期也要补上，跟截止日期放在一起，几年（1・3・5 年）写在旁边」
+//   出证日・年数＝会计部照卡填的「在留卡_出证日和年数登记表.xlsx」；没填的只写按卡号推算的「约」（电脑 签证资料.py guess()），对不上的标红叫人看卡
+const perio = p => p['期间'] ? '<b>' + esc(p['期间']) + '</b>' : /永住/.test(p['在留资格'] || '') ? '<b>永住</b>' : p['推算年数'] ? '约 ' + p['推算年数'] + ' 年（推算）' : p['对不上'] ? '<span class="tag r">年数对不上，要看卡</span>' : '年数待填';
+const issued = p => p['许可日'] ? md(p['许可日']) : p['推算发卡年'] ? '约 ' + p['推算发卡年'] + ' 年（日期待填）' : '待填';
+const span = p => '出证 ' + issued(p) + ' → 到期 ' + (md(p['在留期限']) || (p['签证中'] ? '等新卡' : '待填')) + '｜' + perio(p);
 // 离职报备：离职后 14 天内要向入管报备（「契約機関に関する届出」）；名簿「入管届出日」填了＝已报
 // 11/20 用户：（2022〜2024 年离职那些）「这是不需要再汇报了」→ 只提醒最近 30 天内离职的人；以前离职的、没写退职日的不再提醒
 const REP_DAYS = 30;
@@ -121,8 +128,10 @@ function setCo(c) { co = c; q = ''; showLeft = false; sessionStorage.setItem('vz
 function onQ(v) { q = v; renderList(); }
 function render() {
   $('at').textContent = AT ? AT.slice(5) + ' 更新' : '';
-  let h = '<div class="cos">' + COS.map(c => { const n = P.filter(p => p['公司'] === c && (expWarn(p) || needRep(p))).length, ci = C[c] || {};
+  const nAll = P.filter(p => expWarn(p)).length, sum = COS.reduce((a, c) => a + ((C[c] || {})['在职'] || 0), 0);
+  let h = '<div class="cos"><button class="' + (co === ALL ? 'on' : '') + '" onclick="setCo(ALL)">全部<small>' + sum + ' 人</small>' + (nAll ? '<i class="dot">' + nAll + '</i>' : '') + '</button>' + COS.map(c => { const n = P.filter(p => p['公司'] === c && (expWarn(p) || needRep(p))).length, ci = C[c] || {};
     return '<button class="' + (c === co ? 'on' : '') + '" onclick="setCo(' + jq(c) + ')">' + c + '<small>' + (ci['在职'] != null ? ci['在职'] + ' 人' : '—') + '</small>' + (n ? '<i class="dot">' + n + '</i>' : '') + '</button>'; }).join('') + '</div>';
+  if (co === ALL) { renderAll(h); return; }
   const ci = C[co] || {}, L = P.filter(p => p['公司'] === co);
   if (ci['错']) h += '<div class="alert r"><b>⚠ ' + esc(ci['错']) + '</b></div>';
   // 公司（入管来电通常先问：公司名・所在地・代表者・员工人数）
@@ -133,27 +142,45 @@ function render() {
     '<p class="note">名簿：会计部「' + esc(ci['文件'] || '') + '」' + (ci['文件更新'] ? '（' + esc(ci['文件更新']) + ' 改过）' : '') + '，每天自动读</p></div>';
   // 提醒：在留期限 3 个月内／已过；离职没报备
   const ex = L.filter(expWarn).sort((a, b) => a['剩天'] - b['剩天']), rp = L.filter(needRep).sort((a, b) => (b['离职天'] ?? -1) - (a['离职天'] ?? -1));
-  if (ex.length) h += '<div class="alert ' + (ex.some(p => p['剩天'] < 0) ? 'r' : 'y') + '"><b>⏰ 在留卡 3 个月内到期（' + ex.length + ' 人）</b>' +
-    ex.map(p => '<div onclick="openP(' + P.indexOf(p) + ')">' + esc(p['姓名']) + '・' + esc(p['在留资格'] || '') + ' ' + expTag(p) + '</div>').join('') + '</div>';
+  if (ex.length) h += '<div class="alert ' + (ex.some(p => p['剩天'] < 0) ? 'r' : 'y') + '"><b>⏰ 在留卡 3 个月内到期・已过期（' + ex.length + ' 人）</b>' +
+    ex.map(p => '<div onclick="openP(' + P.indexOf(p) + ')">' + esc(p['姓名']) + '・' + esc(p['在留资格'] || '') + ' ' + expTag(p) + (p['签证中'] ? ' <span class="tag y">签证办理中</span>' : '') + '</div>').join('') + '</div>';
   if (rp.length) h += '<div class="alert ' + (rp.some(p => (p['离职天'] ?? 99) > 14) ? 'r' : 'y') + '"><b>📮 离职的人要在 14 天内向入管报备（' + rp.length + ' 人没写报备日期）</b>' +
     rp.map(p => '<div onclick="openP(' + P.indexOf(p) + ')">' + esc(p['姓名']) + '・退职 ' + esc(md(p['退职']) || '') + ' ' + repTag(p) + '</div>').join('') +
     '<div style="cursor:default;font-size:12.5px;color:var(--sub)">报了以后请会计部在名簿「入管届出日」填上日期，这里就不再提醒</div></div>';
-  const ms = ci['缺'] || {}, gaps = [['在留期限', '在留卡期限'], ['国籍', '国籍'], ['卡号', '在留卡号'], ['在留资格', '在留资格']].filter(([k]) => ms[k]).map(([k, n]) => n + ' ' + ms[k] + ' 人');
+  const ms = ci['缺'] || {}, gaps = [['在留期限', '在留卡期限'], ['国籍', '国籍'], ['卡号', '在留卡号'], ['在留资格', '在留资格'], ['许可日', '出证日'], ['期间', '年数']].filter(([k]) => ms[k]).map(([k, n]) => n + ' ' + ms[k] + ' 人');
   if ((ci['读法没登记'] || []).length) h += '<div class="alert y"><b>🔤 名字读法还没登记</b><div style="cursor:default">' + ci['读法没登记'].map(esc).join('、') + '（叫 Claude 加进 名字读法.json）</div></div>';
   if ((ci['资料没整理'] || []).length) h += '<div class="alert y"><b>📄 工作内容资料有新文件还没整理</b><div style="cursor:default">' + ci['资料没整理'].map(esc).join('、') + '（会计部 従業員名簿\\工作内容资料；叫 Claude 整理后，这些人的工作内容才会显示）</div></div>';
-  if (gaps.length) h += '<div class="alert y"><b>📝 名簿还没填全</b><div style="cursor:default">' + gaps.join('・') + '（请会计部在名簿里补上；在留卡期限填了才能提前 3 个月提醒）</div></div>';
+  if (gaps.length) h += '<div class="alert y"><b>📝 名簿还没填全</b><div style="cursor:default">' + gaps.join('・') + '（期限・国籍填在名簿；出证日・年数填在「在留卡_出证日和年数登记表」）</div></div>';
   if (ci['消失'] && ci['消失'].length) h += '<div class="alert y"><b>👀 以前在名簿上、现在不见了（' + ci['消失'].length + ' 人）</b><div style="cursor:default">' +
     ci['消失'].map(x => esc(x['姓名']) + '（' + md(x['最后']) + ' 还在）').join('、') + ' —— 如果是离职，请确认 14 天内向入管报备了</div></div>';
   h += '<input class="q" placeholder="🔍 搜姓名・职务・在留资格" value="' + esc(q) + '" oninput="onQ(this.value)"><div id="list"></div>';
   $('main').innerHTML = h;
   renderList();
 }
+// 「全部」：8 家在职的人按在留期限先后排（先到期的在上面），没有日期的单独列
+function renderAll(h) {
+  const cur = P.filter(p => !left(p) && COS.includes(p['公司'])), no = cur.filter(p => !p['在留期限'] && !/永住/.test(p['在留资格'] || ''));
+  h += COS.filter(c => (C[c] || {})['错']).map(c => '<div class="alert r"><b>⚠ ' + esc(c) + '：' + esc(C[c]['错']) + '</b></div>').join('');
+  if (no.length) h += '<div class="alert y"><b>📝 名簿上没有截止日期（' + no.length + ' 人）</b>' + no.map(p => '<div onclick="openP(' + P.indexOf(p) + ')">' + esc(p['公司']) + '・' + esc(p['姓名']) +
+    (p['签证中'] ? ' <span class="tag y">签证办理中</span>' : '') + '</div>').join('') + '<div style="cursor:default;font-size:12.5px;color:var(--sub)">请会计部在名簿「在留カード期限」填上，这里自动跟着变</div></div>';
+  $('main').innerHTML = h + '<input class="q" placeholder="🔍 搜姓名・公司・在留资格" value="' + esc(q) + '" oninput="onQ(this.value)"><div id="list"></div>';
+  renderList();
+}
+function allList() {
+  const t = q.trim(), L = P.filter(p => !left(p) && COS.includes(p['公司']) && p['在留期限'] && (!t || [p['姓名'], p['公司'], p['在留资格'], p['职务'], p['国籍']].some(x => String(x || '').includes(t))))
+    .sort((a, b) => a['在留期限'] < b['在留期限'] ? -1 : a['在留期限'] > b['在留期限'] ? 1 : 0);
+  let y = '';
+  return '<div class="note" style="margin:0 2px 4px">在职的人按截止日期排，先到期的在最上面。点名字看全部信息</div>' + (L.map(p => { const yy = p['在留期限'].slice(0, 4), hd = yy !== y ? '<div class="sec">' + esc(yy) + ' 年到期</div>' : ''; y = yy;
+    return hd + '<div class="p" onclick="openP(' + P.indexOf(p) + ')"><div class="h"><b>' + esc(p['姓名']) + '</b><span>' + expTag(p) + '</span></div>' +
+      '<div class="m" style="white-space:normal;color:var(--ink)">' + span(p) + '</div><div class="m" style="white-space:normal">' + esc(p['公司']) + '・' + esc(p['在留资格'] || '在留资格没填') + (p['签证中'] ? ' <span class="tag y">签证办理中</span>' : '') + '</div></div>'; }).join('') || '<div class="empty">没有</div>');
+}
 function pRow(p) {
   return '<div class="p' + (left(p) ? ' left' : '') + '" onclick="openP(' + P.indexOf(p) + ')"><div class="h"><b>' + esc(p['姓名']) + '</b>' + (p['读法'] ? '<small style="font-weight:400;color:var(--sub);margin-left:6px">' + esc(p['读法']) + '</small>' : '') + (p['签证中'] ? ' <span class="tag y">签证办理中</span>' : '') +
     '<small style="color:var(--sub)">' + esc(p['在留资格'] || '在留资格没填') + '</small><span>' + (left(p) ? repTag(p) : expTag(p)) + '</span></div>' +
-    '<div class="m">' + esc(p['职务'] || '') + '</div></div>';
+    (left(p) ? '' : '<div class="m" style="white-space:normal;color:var(--ink)">' + span(p) + '</div>') + '<div class="m">' + esc(p['职务'] || '') + '</div></div>';
 }
 function renderList() {
+  if (co === ALL) { $('list').innerHTML = allList(); return; }
   const t = q.trim(), hit = p => !t || [p['姓名'], p['职务'], p['在留资格'], p['编号'], p['国籍']].some(x => String(x || '').includes(t));
   const L = P.filter(p => p['公司'] === co && hit(p)), cur = L.filter(p => !left(p)), gone = L.filter(left);
   // 11/20 用户：「红色底都是辞职的，可以做一个辞职键，然后辞职的人都放到里面去」→ 在职／辞职 两个按键切换
@@ -198,7 +225,8 @@ function openP(i) {
       : p['职务资料'] ? '' : '<div class="note">名簿没写職務内容，无法展开（请会计部在名簿补上）</div>') + '</div>' +
     '<div class="card"><dl class="kv">' +
     row('在留資格', esc(p['在留资格'] || '') + (p['名簿在留资格'] ? '<div class="note">名簿写的是「' + esc(p['名簿在留资格']) + '」，已按实际改（请会计部改名簿）</div>' : '')) + row('在留カード番号', esc(p['卡号'] || '')) +
-    row('在留期限', p['在留期限'] ? esc(md(p['在留期限'])) + ' ' + expTag(p) : '') + row('国籍', esc(p['国籍'] || '')) + '</dl></div>' +
+    row('出证日', p['许可日'] ? esc(md(p['许可日'])) : p['推算发卡年'] ? issued(p) : '') + row('年数', p['期间'] || p['推算年数'] || /永住/.test(p['在留资格'] || '') ? perio(p) : p['对不上'] ? '<span class="tag r">要看卡</span><div class="note">' + esc(p['对不上']) + '</div>' : '') +
+    row('在留期限', p['在留期限'] ? esc(md(p['在留期限'])) + ' ' + expTag(p, true) : p['签证中'] ? '等新卡（名簿写' + esc(p['签证备注'] || '办理中') + '）' : '') + row('国籍', esc(p['国籍'] || '')) + '</dl></div>' +
     '<div class="card"><dl class="kv">' +
     row('性別', esc(p['性别'] || '')) + row('生年月日', p['生日'] ? esc(md(p['生日'])) + (p['年龄'] != null ? '（' + p['年龄'] + ' 岁）' : '') : '') +
     row('住所', esc(p['住所'] || '')) + row('電話', tel) + '</dl></div>' +
@@ -216,7 +244,7 @@ function copyP(i) {
   const p = P[i], ci = C[p['公司']] || {};
   const t = [ci['正式名'] || p['公司'], '氏名：' + p['姓名'] + (p['读法'] ? '（' + p['读法'] + '）' : ''), '社員コード：' + (p['编号'] || ''), '職務内容：' + (p['职务'] || ''), ...(p['职务资料'] ? ['業務内容' + (zl(p)['本人'] ? '（入管提出）' : '（同類職務参考）') + '：'].concat(...zl(p).sections.map(s => ['【' + s.title + (s.pct ? '（' + s.pct + '）' : '') + '】'].concat(s.items.map(x => '・' + x)))) : []),
     ...((p['工作内容'] || []).length ? [p['职务资料'] ? '補足：' : '業務内容：'].concat(p['工作内容'].map(x => '・' + x)) : []), '入社日：' + md(p['入社'] || ''),
-    '在留資格：' + (p['在留资格'] || ''), '在留カード番号：' + (p['卡号'] || ''), '在留期限：' + md(p['在留期限'] || ''), '国籍：' + (p['国籍'] || ''),
+    '在留資格：' + (p['在留资格'] || ''), '在留カード番号：' + (p['卡号'] || ''), ...(p['许可日'] ? ['許可年月日：' + md(p['许可日'])] : []), ...(p['期间'] ? ['在留期間：' + p['期间'].replace(' ', '')] : []), '在留期限：' + md(p['在留期限'] || ''), '国籍：' + (p['国籍'] || ''),
     '生年月日：' + md(p['生日'] || ''), '住所：' + (p['住所'] || ''), '電話：' + (p['电话'] || '')].join('\n');
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => alert('已复制'), () => prompt('长按复制：', t));
 }
