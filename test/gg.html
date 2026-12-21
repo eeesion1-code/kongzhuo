@@ -1373,8 +1373,9 @@ function renderE16(R) {
     let t = `<div class="card"><div class="s16w"><table class="s16t"><tr><th>店铺</th><th class="t">${mo} 月整月<br><small>${mo}/1〜${mo}/${nd}</small></th>`
       + days.map(ds => { const o = D[ds], nm = o ? keys.filter(k => (o.s || {})[k] === null).length : 0; return `<th class="${fc(ds).trim()}"><span style="color:${wdc(ds)}">${ykMd(ds)}</span>${!o ? `<br><small>${ds > td ? '还没读' : '没读到'}</small>` : nm ? `<br><small style="color:var(--bad)">${nm} 家没读到</small>` : ds === td && !o.f ? '<br><small>还会变</small>' : ''}</th>`; }).join('') + '</tr>';
     /* 12/18 G28「加个排行，预约进的好的店铺放在第一位」：店按第 1 列整月合计 组数多→少排（组数一样比人数），店名前加名次；每天数据更新后自动重排 */
-    const rk = k => { const x = MSA[k]; if (!Array.isArray(x)) return [-1, -1]; const p = e16Pk(e16N(x)); return [p[0] || 0, p[1] || 0]; };
-    const SR = SH.slice().sort((a, b) => { const A = rk(a[0]), B = rk(b[0]); return B[0] - A[0] || B[1] - A[1]; });
+    /* 12/21 G29「这一块按人数高低，不用按组数」：改成按人数（下限，再比上限）多→少排，人数一样比组数 */
+    const rk = k => { const x = MSA[k]; if (!Array.isArray(x)) return [-1, -1, -1]; const p = e16Pk(e16N(x)); return [p[1] || 0, p[2] || 0, p[0] || 0]; };
+    const SR = SH.slice().sort((a, b) => { const A = rk(a[0]), B = rk(b[0]); return B[0] - A[0] || B[1] - A[1] || B[2] - A[2]; });
     const rkN = i => `<span style="color:var(--brand);font-size:12px">${i + 1}.</span> `;
     const dif = E16X.a === 'v', bi = E16X.b === 'all' ? 0 : +E16X.b, PO = days.map(ds => e16Prev(R, ds)[1]);
     const dline = ks => days.map((ds, i) => e16Dif(D[ds], PO[i], ks));
@@ -1386,7 +1387,7 @@ function renderE16(R) {
     t += `<tr class="sum stop"><td>全店合计<br><small>${keys.length} 家</small></td>${e16Cell(MTA, 't')}${LT.map((x, i) => e16Cell(x, 't' + fc(days[i]))).join('')}</tr>`;
     t += SR.map((v, i) => { const L = line(v[0]); return `<tr><td title="${esc(v[1] + ' ' + v[2])}">${rkN(i)}<b>${esc(v[1])}</b><br><small>${esc(v[2])}</small></td>${e16Cell(MSA[v[0]], 't')}${L.map((x, i) => e16Cell(x, fc(days[i]))).join('')}</tr>`; }).join('');
     }
-    t += `</table></div><div class="note">表里上下・左右滑看（左边店名那一列、上面日子那一行和下面的全店合计那一行固定）。第 1 列「${mo} 月整月」＝1 日〜月底全部加起来（今天以后的日子按现在已订的算，会变），日子下面第一行＝全店合计。店按第 1 列整月合计的<b>组数多→少</b>排名（组数一样比人数），每天数据更新后自动重排。颜色淡的列＝今天以后，现在已订的，会变。周六蓝字、周日红字。`
+    t += `</table></div><div class="note">表里上下・左右滑看（左边店名那一列、上面日子那一行和下面的全店合计那一行固定）。第 1 列「${mo} 月整月」＝1 日〜月底全部加起来（今天以后的日子按现在已订的算，会变），日子下面第一行＝全店合计。店按第 1 列整月合计的<b>人数多→少</b>排名（人数一样比组数），每天数据更新后自动重排。颜色淡的列＝今天以后，现在已订的，会变。周六蓝字、周日红字。`
       + (dif ? '「比前一天」＝那天比前一天多几组几人（＋），少的写<b style="color:var(--bad)">红字 −</b>；第 1 列还是整月合计；只比两天都读到的店，1 号和上个月最后一天比。' : cum ? '「整月合计（1号~本月底）」＝这个月 1 号到那天一天天加起来（那天的数＋前面每天的数），最后一天＝整月合计；没读到的天不算进去。' : '「每天(各店人/组数)」＝各店那一天 16:00 以前（含）的组数・人数。')
       + '「—」＝那家那天电脑没读到，<b>不算 0、不进合计</b>。人数「128〜129」＝预约上写的是区间；带「＋」＝有几组只写了「○名〜」（按下限算）。'
       + (row.at ? '最后算：' + esc(row.at) : '') + '</div></div>';
