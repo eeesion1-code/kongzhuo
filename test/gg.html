@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <base href="../">
-<meta name="test-base" content="7a0ec1786f5d">
+<meta name="test-base" content="75fed9ceec8e">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>广告预约部</title>
@@ -33,6 +33,11 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + e
 .top a.back{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:14px;color:var(--ink);text-decoration:none}
 .top h1{flex:1;margin:0;font-size:19px}.top small{font-size:12px;color:var(--sub)}
 main{max-width:760px;margin:0 auto;padding:10px 16px 40px}
+#ygbar{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(728px,calc(100% - 32px));border:1px solid var(--line);background:var(--card);color:var(--ink,inherit);border-radius:14px;padding:13px 8px;font-weight:700;font-size:16px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#ygbar.on{background:var(--brand);border-color:var(--brand);color:#fff}
+#ygbar .bd{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;line-height:20px}
+body.hasyg main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.hasyg:has(input:focus,textarea:focus,select:focus) #ygbar{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;margin:10px 0}
 .ct{font-weight:700;font-size:16px;margin-bottom:4px}
 .note{font-size:12.5px;color:var(--sub);line-height:1.6;margin:4px 0 0}
@@ -169,6 +174,7 @@ const yen = n => '¥' + (Number(n) || 0).toLocaleString('ja-JP');
 let K = LS.get('ggk', '') || LS.get('k', '');
 const DV = (() => { let v = LS.get('dv', ''); if (!/^[0-9a-f]{32}$/.test(v)) { const a = new Uint8Array(16); crypto.getRandomValues(a); v = Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); LS.set('dv', v); } return v; })();
 function showKey(msg) {
+  { const yb = document.getElementById('ygbar'); if (yb) yb.remove(); document.body.classList.remove('hasyg'); }
   $('main').innerHTML = `<div class="keybox"><p>📣 广告预约部<br>请输入负责人给的密码</p><input id="kin" autocomplete="off" autocapitalize="off" enterkeyhint="go" onkeydown="if(event.key==='Enter')saveKey()"><button onclick="saveKey()">开始使用</button><p class="msg e">${esc(msg || '')}</p></div>`;
   $('at').textContent = '';
 }
@@ -414,7 +420,7 @@ const wcPN = o => o.odd.map(p => WCP[p]).join('・');
 function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk' || t === 's16') loadYk(); else if (t === 'yg') loadYg(); else load(); window.scrollTo(0, 0); }
 function tabsHtml() {
   const nBad = WC ? wcObjs().filter(o => wcTodo(o)).length : 0;
-  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yg' ? 'on' : ''}" onclick="setTab('yg')">✅ 预约勾选${ygTodo() ? `<span class="bd">${ygTodo()}</span>` : ''}</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 's16' ? 'on' : ''}" onclick="setTab('s16')">🕓 16点预约</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
+  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 's16' ? 'on' : ''}" onclick="setTab('s16')">🕓 16点预约</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
 }
 function paint(h) {   // 重画时保留已经写的字・选的结果
   const keep = {}, picked = {};
@@ -1429,7 +1435,7 @@ async function loadYg() {
     if (d && d.rows) { YG = d; ygErr = ''; try { LS.set('ggyg', JSON.stringify(d)); } catch (e) {} }
     else ygErr = d && d.error === 'what' ? '后台还没部署新版本' : d && (d.error === 'owner' || d.error === 'key') ? '这个密码看不到预约勾选' : '读不到（' + ((d && d.error) || '') + '）';
   } catch (e) { ygErr = '网络不通，显示的是上次的数据'; }
-  ygBusy = false; if (tab === 'yg') render();
+  ygBusy = false; if (tab === 'yg') render(); else ygBar();
 }
 async function ygSign(i, undo) {
   const r = ygRows('todo')[i]; if (!r) return;
@@ -1477,7 +1483,16 @@ function renderYg() {
 }
 function ygPick(k) { ygS = ygPick.L[k] || ''; render(); }
 
+// 12/21 股东：按钮放屏幕底部一整条（不在上面那排）
+function ygBar() {
+  let b = document.getElementById('ygbar');
+  if (!K) { if (b) b.remove(); document.body.classList.remove('hasyg'); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'ygbar'; b.onclick = () => setTab('yg'); document.body.appendChild(b); document.body.classList.add('hasyg'); }
+  b.className = tab === 'yg' ? 'on' : '';
+  b.innerHTML = `✅ 预约勾选${ygTodo() ? `<span class="bd">${ygTodo()}</span>` : ''}`;
+}
 function render() {
+  ygBar();
   document.body.classList.toggle('wide', !!K && tab !== 'xq');
   if (!K) return showKey('');
   $('back').style.display = (NS || WC) && (NS || WC).role !== 'gg' ? '' : 'none';   // 广告预约部密码只看这一页，不显示「‹ 空桌一览」
