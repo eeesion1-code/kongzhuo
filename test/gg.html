@@ -54,6 +54,7 @@ body.hasnav:has(input:focus,textarea:focus) nav#nav{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
 .chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chips.g32m{flex-wrap:wrap;overflow-x:visible}.chips button.nd{opacity:.45;border-style:dashed}
 .chips button.f1,.tjt tr.f1 td{background:rgba(234,88,12,.22)}.chips button.f2,.tjt tr.f2 td{background:rgba(220,38,38,.28)}.chips button.on.f1,.chips button.on.f2{color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
 .kp div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
@@ -1362,9 +1363,14 @@ function renderE16(R) {
     + `品川 もてなし屋（11/3 关店）、三幸園（不在 レストランボード）不含。人数是区间的（例「13〜14名」）原样显示区间，不取平均。</div>`
     + `<div class="chips">${[['a', '预约＋直接来店'], ['r', '只看预约'], ['w', '只看直接来店']].map(([k, n]) => `<button class="${k === e16W ? 'on' : ''}" onclick="s16Set('w',${jq(k)})">${n}</button>`).join('')}</div></div>`;
   const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
-  if (!ms.includes(s16M)) s16M = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
+  /* 12/22 G32（广告部陈）：月份按钮改成「年份按钮＋下面 1〜12 月」，每到新的一年自动多一个年份按钮；没数据的月份颜色淡，点了显示还没有数据 */
+  if (!/^\d{4}-\d\d$/.test(s16M || '')) s16M = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
+  const tyN = +td.slice(0, 4), yrs = [...new Set([...ms.map(m => +m.slice(0, 4)), tyN])].filter(v => v <= Math.max(tyN, +s16M.slice(0, 4))).sort((a, b) => b - a), sy = +s16M.slice(0, 4);
+  const g32Y = yv => { const own = ms.filter(m => +m.slice(0, 4) === yv); return own.length ? own[0] : yv === tyN ? td.slice(0, 7) : yv + '-01'; };
+  h += '<div class="chips">' + yrs.map(yv => `<button class="${yv === sy ? 'on' : ''}" onclick="s16Set('m',${jq(g32Y(yv))})">${yv}年</button>`).join('') + '</div>';
+  h += '<div class="chips g32m">' + Array.from({ length: 12 }, (_, i) => { const m = sy + '-' + String(i + 1).padStart(2, '0'), has = ms.includes(m), fu = m > td.slice(0, 7); return `<button class="${m === s16M ? 'on' : ''}${has ? '' : ' nd'}" onclick="s16Set('m',${jq(m)})" title="${has ? '' : fu ? '还没到' : '电脑还没有这个月的数据'}">${sy}年${i + 1}月</button>`; }).join('') + '</div>';
+  if (!ms.includes(s16M)) { const fu = s16M > td.slice(0, 7); paint(h + `<div class="empty">${fu ? `${+s16M.slice(0, 4)}年${+s16M.slice(5)}月还没到，到了以后电脑每天读，这里会自动出现。` : `📊 ${+s16M.slice(0, 4)}年${+s16M.slice(5)}月的早预约电脑正在补（从 レストランボード 读以前的预约），补好后这里会自动出现。`}</div>`); return; }
   const row = R.find(x => x.m === s16M) || { d: {} }, D = row.d || {}, SH = row.shops || [];
-  h += '<div class="chips">' + ms.map(m => `<button class="${m === s16M ? 'on' : ''}" onclick="s16Set('m',${jq(m)})">${m.slice(0, 4)}年${+m.slice(5)}月</button>`).join('') + '</div>';
   /* 12/8 G21「只看人数／只看组数 这个也不要」：去掉这一排，表固定 组＋人 */
   s16V = 'gp';
   /* 12/9 G22「1〜4人・5〜7人・8人以上 这3个按钮删除」：去掉这一排，表・合计・走势图固定算全部人数（按人数分的数还在「比前一天增减」表里） */
