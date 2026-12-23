@@ -695,7 +695,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v266';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v255 12/21：签证资料加 小天・東勝・順豊曜 和「全部」（按截止日排），写出证日・年数（股东「其他公司也上线」）　v253 12/19：排位检查可以 0 回转（不再按 15 分钟提醒回转太紧，股东「也改」）　v252 12/19：营业额预测新算法（平日混 2 成・364 天前同星期几・12/26〜29 对同星期几）＋去年同期同一套对齐＋预测准不准写新算法回测（股东「一起改了，然后上线APP」）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v267';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v255 12/21：签证资料加 小天・東勝・順豊曜 和「全部」（按截止日排），写出证日・年数（股东「其他公司也上线」）　v253 12/19：排位检查可以 0 回转（不再按 15 分钟提醒回转太紧，股东「也改」）　v252 12/19：营业额预测新算法（平日混 2 成・364 天前同星期几・12/26〜29 对同星期几）＋去年同期同一套对齐＋预测准不准写新算法回测（股东「一起改了，然后上线APP」）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -1422,23 +1422,26 @@ function svOldDays(d, sk, o) {
 function svMonFull(ym) {
   if (!SV || SV.sk) return null; const [y, m] = ym.split('-').map(Number), ds = svMonDays(y, m), xs = ds.map(d => SV.map[d]).filter(Boolean), h = SV.hm && SV.hm[ym], mo = h ? h.mo : [];
   const a = xs.reduce((t, x) => t + x.t, 0), b = mo.reduce((t, r) => t + r[2], 0); if (!a && !b) return null;
-  return { a, b, t: a + b, mo, h, nd: ds.length, ok: ym < SV.d0.slice(0, 7) ? !!(h && h.all) : xs.length === ds.length };
+  const ns = new Set(mo.map(r => r[1])); xs.forEach(x => x.s.forEach(r => ns.add(r[1])));
+  return { a, b, t: a + b, mo, h, nd: ds.length, ns: ns.size, ok: ym < SV.d0.slice(0, 7) ? !!(h && h.all) : xs.length === ds.length };
 }
 // 以前的月份：全部店合计・比去年同月・哪几家只有月合计・数从哪来
 function svMonOldHtml(ym) {
   const F = svMonFull(ym), old = !!F && ym < SV.d0.slice(0, 7); if (!F || !F.ok && !old) return '';
   const P = svMonFull((+ym.slice(0, 4) - 1) + ym.slice(4)); if (!F.h && !(P && P.h)) return '';
-  const cmp = F.ok && P && P.ok ? `　比去年同月（全部店 ${man(P.t)}）${svDl(F.t, P.t)}` : '';
-  return `<div class="svcard svoldm"><div class="svct">${+ym.slice(5)} 月全部店<small>${F.ok ? '含只有月合计的店' : '⚠ 只找到一部分店的数，不是全集团'}</small></div><div><b>${yen(F.t)}</b>${cmp}</div>`
-    + (F.mo.length ? `<details><summary>每天的数加起来 ${man(F.a)}＋只有月合计的 ${F.mo.length} 家 ${man(F.b)}（不在每天的格子里）</summary><table class="svcmpt">${F.mo.slice().sort((a, b) => b[2] - a[2]).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(svCln(r[1]).slice(0, 20))}</td><td>${man(r[2])}</td></tr>`).join('')}</table></details>` : '')
-    + (old ? `<div class="svnote">每天的数：${[F.h.reg && `收银台 ${F.h.reg} 家`, F.h.nip && `各店当时的日报 ${F.h.nip} 家`].filter(Boolean).join('、')}${F.mo.length ? '；月合计来自年間表' : ''}。${F.ok ? '每家店都和年間表对过。' : '2022 年以前没有年間表，对不了全集团。'}这段日子没有时段。</div>` : F.mo.length ? '<div class="svnote">这几家当时收银台还没接上，月合计（或差额）来自年間表。</div>' : '') + '</div>';
+  const cmp = P ? (F.ok && P.ok ? `　比去年同月（全部店 ${man(P.t)}）${svDl(F.t, P.t)}` : `　比去年同月（找到 ${P.ns} 家 ${man(P.t)}）${svDl(F.t, P.t)}`) : '';
+  return `<div class="svcard svoldm"><div class="svct">${+ym.slice(5)} 月${F.ok ? '全部店' : '合计'}<small>${F.ns} 家${F.ok ? '' : '　⚠ 没有当时的店名单，可能少几家'}</small></div><div><b>${yen(F.t)}</b>${cmp}</div>`
+    + (F.mo.length ? `<details><summary>${F.a ? `每天的数加起来 ${man(F.a)}＋只有月合计的 ${F.mo.length} 家 ${man(F.b)}（不在每天的格子里）` : `这个月只有每家店的月合计（${F.mo.length} 家），没有每天的数`}</summary><table class="svcmpt">${F.mo.slice().sort((a, b) => b[2] - a[2]).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(svCln(r[1]).slice(0, 20))}</td><td>${man(r[2])}</td></tr>`).join('')}</table></details>` : '')
+    + (old ? `<div class="svnote">${F.a ? '每天的数：' : ''}${[F.h.reg && `收银台 ${F.h.reg} 家`, F.h.nip && `各店当时的日报 ${F.h.nip} 家`].filter(Boolean).join('、')}${F.mo.length ? (F.a ? '；' : '') + '月合计来自' + (ym < '2023' ? '各店利益表' : '年間表') : ''}。${ym >= '2023' ? '每家店都和年間表对过。' : F.ok ? '当时营业的店都在（和年利益表的店名单对过）；停业的店没有数。' : '2020 年以前没有店名单，对不了是不是全部店。'}这段日子没有时段。</div>` : F.mo.length ? '<div class="svnote">这几家当时收银台还没接上，月合计（或差额）来自年間表。</div>' : '') + '</div>';
 }
 // 有的店只有月合计 → 按天比会偏：两边都是全部店时给全部店的比较 {a, b, no: 去年只有月合计的店}
-function svMonCmp(ym) { const F = svMonFull(ym), P = F && F.ok && svMonFull((+ym.slice(0, 4) - 1) + ym.slice(4)); return P && P.ok && (F.mo.length || P.mo.length) ? { a: F.t, b: P.t, no: P.mo.map(r => r[0] || svCln(r[1]).slice(0, 8)), me: F.mo.map(r => r[0] || svCln(r[1]).slice(0, 8)) } : null; }
-const svMonCmpNote = C => C ? `<div class="svnote">⚠ 下面按天比的百分比不准：${[C.no.length && `去年的 ${C.no.join('・')}`, C.me.length && `今年的 ${C.me.join('・')}`].filter(Boolean).join('、')} 只有月合计，没算进去（写成「新店」或「已关」的可能就是它们）。看上面「全部店」的比较。</div>` : '';
+function svMonCmp(ym) { const F = svMonFull(ym), P = F && (F.ok || F.h) && svMonFull((+ym.slice(0, 4) - 1) + ym.slice(4)); return P && (F.mo.length || P.mo.length) ? { a: F.t, b: P.t, lab: F.ok && P.ok ? '全部店' : `找到的店 ${F.ns} 家对 ${P.ns} 家`, no: P.mo.map(r => r[0] || svCln(r[1]).slice(0, 8)), me: F.mo.map(r => r[0] || svCln(r[1]).slice(0, 8)) } : null; }
+const svMonCmpNote = C => C ? `<div class="svnote">⚠ 下面按天比的百分比不准：${[C.no.length && `去年的 ${C.no.join('・')}`, C.me.length && `今年的 ${C.me.join('・')}`].filter(Boolean).join('、')} 只有月合计，没算进去（写成「新店」或「已关」的可能就是它们）。看上面整月的比较。</div>` : '';
 // 直接跳年份（历史变长了，一个月一个月按太慢）
-const svYearSel = (ym, fn, max) => { const y0 = SV.days.length ? +SV.days[0].d.slice(0, 4) : +ym.slice(0, 4), y1 = +max.slice(0, 4), o = []; for (let y = y1; y >= y0; y--) o.push(`<option value="${y}"${y === +ym.slice(0, 4) ? ' selected' : ''}>${y} 年</option>`); return `<select class="svysel" onchange="${fn}(this.value)" aria-label="选年份">${o.join('')}</select>`; };
-function svClampM(y, m, max) { const lo = SV.days.length ? SV.days[0].d.slice(0, 7) : max, t = y + '-' + m; return t < lo ? lo : t > max ? max : t; }
+// 有数的第一个月（2018/6 起有的月份只有月合计，没有每天）
+const svM0 = d => { const a = Object.keys(SV.hm || {}).sort()[0], b = SV.days.length ? SV.days[0].d.slice(0, 7) : d; return a && a < b ? a : b; };
+const svYearSel = (ym, fn, max) => { const y0 = +svM0(ym).slice(0, 4), y1 = +max.slice(0, 4), o = []; for (let y = y1; y >= y0; y--) o.push(`<option value="${y}"${y === +ym.slice(0, 4) ? ' selected' : ''}>${y} 年</option>`); return `<select class="svysel" onchange="${fn}(this.value)" aria-label="选年份">${o.join('')}</select>`; };
+function svClampM(y, m, max) { const lo = svM0(max), t = y + '-' + m; return t < lo ? lo : t > max ? max : t; }
 function svYear(y) { svMon = svClampM(y, svMon.slice(5, 7), svMaxFcMon(svToday())); renderSales(); }
 function svOvYear(y) { const cur = svToday().slice(0, 7), t = svClampM(y, (svOvM || cur).slice(5, 7), cur); svOvM = t === cur ? '' : t; renderSales(); }
 function svUse(d) { SVG = svMk(d, false); SVK = svMk(d, true); SV = (svCo === 'sk' || !SVG.days.length) && SVK.days.length ? SVK : SVG; svFcMemo = {}; svBt = {}; svErr = ''; }   // mon＝云端月报（收银台还没补到的店×月，11/14）
@@ -2672,7 +2675,7 @@ function tb2Card() {
 // ---- 总览 ----
 // 11/29 用户：「这 2 个地方 10 月都没有，不可以选择吗？」→ 总览的累计卡加 ‹ ›（svOvM＝选的月，空＝本月）；下面的今天・日报・预测・客单价还是现在的
 let svOvM = '';
-function svOvMove(n) { const today = svToday(), cur = today.slice(0, 7), first = SV.days.length ? SV.days[0].d.slice(0, 7) : cur, [yy, mm] = (svOvM || cur).split('-').map(Number), t = svStr(new Date(yy, mm - 1 + n, 1)).slice(0, 7);
+function svOvMove(n) { const today = svToday(), cur = today.slice(0, 7), first = svM0(cur), [yy, mm] = (svOvM || cur).split('-').map(Number), t = svStr(new Date(yy, mm - 1 + n, 1)).slice(0, 7);
   if (t >= first && t <= cur) { svOvM = t === cur ? '' : t; renderSales(); } }
 // ===== 11/29 用户：「也可以选择的区间对比。这一块你作为 CFO 比我更懂」=====
 // 总览：选一段日子（和每日・时段・各店共用 svRg），和四种比：去年同期（每天对去年同星期几，svRefDay）・前一段（紧接在前、一样天数）・上个月同期・自己选的另一段。
@@ -2717,7 +2720,7 @@ function svRangeCmpCard() {
 function svTabOv(today) {
   const L = svLastRep(); if (!L) return '<div class="svnote">还没有营业额历史</div>';
   const [y, m] = today.split('-').map(Number), mp = today.slice(0, 7);
-  const firstM = SV.days.length ? SV.days[0].d.slice(0, 7) : mp, op = svOvM && svOvM < mp && svOvM >= firstM ? svOvM : mp, [oy, om] = op.split('-').map(Number), past = op !== mp;
+  const firstM = svM0(mp), op = svOvM && svOvM < mp && svOvM >= firstM ? svOvM : mp, [oy, om] = op.split('-').map(Number), past = op !== mp;
   const ld = D && D.sales ? svLiveDay() : null, lx = ld ? svGet(ld) : null, fin = lx && lx.live && lx.fin ? lx : null;   // fin＝昨天已结束、日报还没出来（用实时最终读数）
   let mdays = SV.days.filter(x => x.d.startsWith(op) && x.d < today);
   if (!past && fin && fin.d.startsWith(mp)) mdays = mdays.concat([fin]);
@@ -2726,11 +2729,11 @@ function svTabOv(today) {
   const lyp = (y - 1) + '-' + String(m).padStart(2, '0');
   const LY = svLyMtd(mdays);   // 11/14：月累计的去年同期按天对齐（12/19 起：364 天前同星期几，和预测一样），不按日期（13 日今年周五、去年周四会差很多）
   const lyMon = SV.days.filter(x => x.d.startsWith(lyp)), lyMonSum = lyMon.length >= new Date(y - 1, m, 0).getDate() ? lyMon.reduce((a, x) => a + x.t, 0) : 0;
-  const live = svGet(today), F = svMonthFc(y, m), MC = past ? svMonCmp(op) : null;
+  const live = svGet(today), F = svMonthFc(y, m), MC = past ? svMonCmp(op) : null, MF = past ? svMonFull(op) : null, big = MF && MF.mo.length ? MF.t : msum;
   const bL = (d => d && SV.map[d])(svCmpDay(L.d, svCmpM)), bF = fin && (d => d && SV.map[d])(svCmpDay(fin.d, svCmpM));
-  let h = `<div class="svcard svhero"><div class="svovm"><button class="iconbtn" onclick="svOvMove(-1)" ${op <= firstM ? 'disabled' : ''} aria-label="上个月">‹</button><div class="lab" style="flex:1">${past ? svYearSel(op, 'svOvYear', mp) : ''}${om} 月${past ? '合计' : '累计'}（${mdays.length ? `1〜${last} 日，${mdays.length} 天${!past && fin && fin.d.startsWith(mp) ? `，${+fin.d.slice(8)} 日是实时数` : ''}` : '还没有日报'}）</div><button class="iconbtn" onclick="svOvMove(1)" ${past ? '' : 'disabled'} aria-label="下个月">›</button></div>`
-    + `<div class="val">${yen(msum)}</div>`
-    + `<div class="sub">日均 ${man(mdays.length ? msum / mdays.length : 0)}${MC ? `　比去年同月（全部店）${svDl(MC.a, MC.b)}` : LY.n ? `　去年同期 ${man(LY.b)} ${svDl(LY.a, LY.b)}` : ''}</div>${svWmHero(op, mdays, last)}${LY.nc && !MC ? `<div class="sub">今年 ${LY.nc} 家・去年 ${LY.nl} 家；同店（两年都开着的 ${LY.ns} 家）${svDl(LY.sa, LY.sb)}</div>` + svStUpBtn(LY) : ''}${SV.sk ? (tk => tk ? `<div class="sub">其中外卖（Uber・便当）${man(tk)}，占 ${Math.round(100 * tk / msum)}%</div>` : '')(mdays.reduce((a, x) => a + (x.tk || 0), 0)) : ''}</div>`;
+  let h = `<div class="svcard svhero"><div class="svovm"><button class="iconbtn" onclick="svOvMove(-1)" ${op <= firstM ? 'disabled' : ''} aria-label="上个月">‹</button><div class="lab" style="flex:1">${past ? svYearSel(op, 'svOvYear', mp) : ''}${om} 月${past ? '合计' : '累计'}（${MF && MF.mo.length ? `${MF.ns} 家，含 ${MF.mo.length} 家只有月合计` : mdays.length ? `1〜${last} 日，${mdays.length} 天${!past && fin && fin.d.startsWith(mp) ? `，${+fin.d.slice(8)} 日是实时数` : ''}` : '还没有日报'}）</div><button class="iconbtn" onclick="svOvMove(1)" ${past ? '' : 'disabled'} aria-label="下个月">›</button></div>`
+    + `<div class="val">${yen(big)}</div>`
+    + `<div class="sub">日均 ${man(big !== msum ? big / MF.nd : mdays.length ? msum / mdays.length : 0)}${MC ? `　比去年同月（${MC.lab}）${svDl(MC.a, MC.b)}` : LY.n ? `　去年同期 ${man(LY.b)} ${svDl(LY.a, LY.b)}` : ''}</div>${svWmHero(op, mdays, last)}${LY.nc && !MC ? `<div class="sub">今年 ${LY.nc} 家・去年 ${LY.nl} 家；同店（两年都开着的 ${LY.ns} 家）${svDl(LY.sa, LY.sb)}</div>` + svStUpBtn(LY) : ''}${SV.sk ? (tk => tk ? `<div class="sub">其中外卖（Uber・便当）${man(tk)}，占 ${Math.round(100 * tk / msum)}%</div>` : '')(mdays.reduce((a, x) => a + (x.tk || 0), 0)) : ''}</div>`;
   if (past) h += svMonOldHtml(op);
   if (SV.sk) h += svTkCard(mdays, `${om} 月 1〜${last} 日`);
   h += svRangeCmpCard();
@@ -2782,7 +2785,7 @@ function svTabDay(today) {
   const fdays = []; for (let i = 1; i <= last; i++) { const x = svGet(svStr(new Date(y, m - 1, i))); if (x && !(x.live && !x.fin)) fdays.push(x); }
   const LY = svLyMtd(fdays);
   const curMon = today.slice(0, 7), maxMon = svMaxFcMon(today);   // 11/14：月历上的「约」到明年 12 月
-  const F = svMon >= curMon && svMon <= maxMon ? svMonthFc(y, m) : null, MC = svMon < curMon ? svMonCmp(svMon) : null;
+  const F = svMon >= curMon && svMon <= maxMon ? svMonthFc(y, m) : null, MC = svMon < curMon ? svMonCmp(svMon) : null, MF = svMon < curMon ? svMonFull(svMon) : null, MM = MF && MF.mo.length ? MF : null;
   let h = svRg ? svRgBar() : svRgCal ? svRgCalHtml() : '';
   h += `<div class="svmon"><button class="iconbtn" onclick="svMove(-1)" aria-label="上个月">‹</button><b>${svYearSel(svMon, 'svYear', maxMon)} ${m} 月</b><button class="iconbtn" onclick="svMove(1)" aria-label="下个月">›</button></div>`;
   if (svRg) {   // 11/26：选了期间 → 上面三格算这段日子（只算有日报的天，今天的实时数不算）
@@ -2792,8 +2795,8 @@ function svTabDay(today) {
       : `<div class="svmini"><div>期间合计（${rd.length} 天）<b>${man(rs)}</b></div><div>日均<b>${man(rs / rd.length)}</b>${rd.length < nd0 ? `${nd0 - rd.length} 天没有日报，不算` : ''}</div><div>比${SV_CMP[svCmpM]}<b>${RL.n ? svDl(RL.a, RL.b) : '—'}</b>${RL.n ? `${SV_CMP[svCmpM]} ${man(RL.b)}` : ''}</div></div>`
         + (RL.n ? svLyShopsTxt(RL, svCmpM, svCmpM !== 'ly') : '') + '<div class="svnote">蓝框＝期间里的日子。比的是期间里每一天各自的对比日（两边都有数据的天才比）；换上面的「对比」就换成比那一种。</div>';
   } else
-  h += !vals.length ? `<div class="svnote">${svMon > today.slice(0, 7) ? '这个月还没开始' : '这个月没有存营业额'}</div>`
-    : `<div class="svmini"><div>合计（${full.length} 天）<b>${man(sum)}</b></div><div>日均<b>${man(full.length ? sum / full.length : 0)}</b></div>${MC ? `<div>比去年同月（全部店）<b>${svDl(MC.a, MC.b)}</b></div>` : `<div>比去年同期<b>${LY.n ? svDl(LY.a, LY.b) : '—'}</b>${LY.nc ? `今年 ${LY.nc} 家・去年 ${LY.nl} 家` : ''}</div>`}</div>` + (svMon < curMon ? svMonOldHtml(svMon) : '') + (LY.n ? svMonCmpNote(MC) : '') + (LY.n ? svLyShopsTxt(LY) : '');
+  h += !vals.length && !MM ? `<div class="svnote">${svMon > today.slice(0, 7) ? '这个月还没开始' : '这个月没有存营业额'}</div>`
+    : `<div class="svmini"><div>合计（${MM ? `${MM.ns} 家` : `${full.length} 天`}）<b>${man(MM ? MM.t : sum)}</b></div><div>日均<b>${man(MM ? MM.t / MM.nd : full.length ? sum / full.length : 0)}</b></div>${MC ? `<div>比去年同月（${MC.lab}）<b>${svDl(MC.a, MC.b)}</b></div>` : `<div>比去年同期<b>${LY.n ? svDl(LY.a, LY.b) : '—'}</b>${LY.nc ? `今年 ${LY.nc} 家・去年 ${LY.nl} 家` : ''}</div>`}</div>` + (svMon < curMon ? svMonOldHtml(svMon) : '') + (LY.n ? svMonCmpNote(MC) : '') + (LY.n ? svLyShopsTxt(LY) : '');
   h += `<div class="svcmprule">对比：${SV_CMP[svCmpM]}＝${SV_CMP_RULE[svCmpM]}。每格<span class="c${svCmpM}">彩色小字</span>＝拿去比的那天${svCmpM === 'ly' ? '（去年的）' : ''}和那天的营业额（还没到的日子也先写出来）。</div>`;
   let cal = '<div class="svcal">' + [...'日一二三四五六'].map((w, i) => `<b class="${i === 0 ? 'rr' : i === 6 ? 'bl' : ''}">${w}</b>`).join('');
   for (let i = 0; i < d1.getDay(); i++) cal += '<span></span>';
