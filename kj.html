@@ -120,7 +120,7 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v61';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
+const APPV = 'kuaiji-v62';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
 // v56：   // 12/11 🔎 当月预估表异常：每条写表格第几行・第几列，改每周五查上周五〜本周四
 // v55：   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
 // v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
@@ -1514,8 +1514,8 @@ function renderBb() {
 // ===== 11/25 💰 工资・社内对账（用户：「里面添加一个工资对账，只要显示每一家店铺总工资的帐…工资统计…现金支付，和KA谷歌的出纳入表的10月工资现金是否一致。
 //   和11家公司的10月银行流水数据+现金支付，要等于残高新10月的现金支付和汇款支付工资的。数据不要太多」「还要追加社内对账的校对。10月份的残高新跟银行流水明细，和现金出纳账是否一样」）
 // 电脑 会计部\工资对账\工资对账.py 算，每天 13:30 跟「积分对账」同一张表上传（行 k＝gzh 每月总头・gzs 每店・gzc 每公司・gzn 社内），所以也读 what=pt（不用改后台）。
-let gzM = LS.get('acgzm', '');
-function gzPickM(m) { gzM = m; LS.set('acgzm', m); render(); }
+let gzM = '';   // 12/24 股东：「为什么给了我11月的数据，不是12月付11月工资核对」→ 不再记住上次点的月份，每次打开先显示最新的付款月
+function gzPickM(m) { gzM = m; render(); }
 const GZ_WHY = ['已改工资统计', '已改出纳账', '两边都对（另外发的钱等）', '其他'];
 async function gzDo(i, undo) {
   const it = (PT.rows || []).filter(x => x && x.k === 'gzi' && x.ym === gzM)[i]; if (!it) return;
