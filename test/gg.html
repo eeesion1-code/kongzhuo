@@ -1254,7 +1254,20 @@ function e16Chart(R, row, SH, days, td) {
   const sh = SH.find(v => String(v[0]) === E16X.cs), ks = sh ? [sh[0]] : SH.map(v => v[0]), D = row.d || {}, tm = td.slice(0, 7);
   const [, mo] = s16M.split('-').map(Number), nd = days.length;
   let labs, vecs, fut;
-  if (E16X.c === 'm') {
+  /* 12/24 G37（广告部陈）「这一块在加一个按年的」：走势图加「年別」，每年一个点＝那年各月有数据的天加起来 */
+  if (E16X.c === 'y') {
+    const YS = [...new Set(R.map(r => r.m.slice(0, 4)))].sort(), ty = td.slice(0, 4);
+    labs = YS.map(yv => [yv + '年', '', '']);
+    vecs = []; fut = []; E16T = [];
+    YS.forEach(yv => {
+      let nd2 = 0, nm = 0;
+      const ps = [];
+      R.filter(r => r.m.slice(0, 4) === yv).forEach(r => { let k2 = 0; Object.keys(r.d || {}).forEach(ds => { const p = e16Pt(r.d[ds], ks); if (p) { ps.push(p); k2++; } }); nd2 += k2; if (k2) nm++; });
+      const v = ps.length ? e16Sum(ps) : null;
+      vecs.push(v); fut.push(yv >= ty);
+      E16T.push(e16TipHtml(yv + '年全年', v, `有数据 ${nm} 个月・${nd2} 天${yv >= ty ? '，今年还没过完、含今天以后已订的，会变' : ''}`));
+    });
+  } else if (E16X.c === 'm') {
     const M = R.slice().sort((a, b) => a.m < b.m ? -1 : 1);
     labs = M.map(r => [+r.m.slice(5) + '月', r.m.slice(0, 4), '']);
     vecs = []; fut = []; E16T = [];
@@ -1269,18 +1282,18 @@ function e16Chart(R, row, SH, days, td) {
     E16T = days.map((ds, i) => e16TipHtml(ykMd(ds), vecs[i], ds > td ? '现在已订的，会变' : ds === td ? '今天，还会变' : ''));
   }
   let cur = null, cur2 = null;
-  vecs.forEach((v, i) => { if (v) { cur2 = i; if (E16X.c === 'm' || ds0(i) <= td) cur = i; } });
+  vecs.forEach((v, i) => { if (v) { cur2 = i; if (E16X.c === 'm' || E16X.c === 'y' || ds0(i) <= td) cur = i; } });
   function ds0(i) { return days[i] || ''; }
   if (cur == null) cur = cur2;
   const bl = (E16B.find(b => b[0] === E16X.b) || E16B[0])[1];
   const sel = `<select onchange="s16Set('cs',this.value)" style="font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="">全部店合计</option>${SH.map(v => `<option value="${esc(String(v[0]))}"${String(v[0]) === E16X.cs ? ' selected' : ''}>${esc(v[1] + ' ' + v[2])}</option>`).join('')}</select>`;
   return `<div class="card"><div class="ct">📈 走势图（${sh ? esc(sh[1] + ' ' + sh[2]) : '全部店合计'}・${bl}・${E16X.cv === 'p' ? '人数' : '组数'}）</div>`
-    + `<div class="chips">${[['d', `日別（${mo}/1〜${mo}/${nd}）`], ['m', '月別']].map(([k, t]) => `<button class="${k === E16X.c ? 'on' : ''}" onclick="s16Set('c',${jq(k)})">${t}</button>`).join('')}<button class="sw" title="点一下切换 组数／人数" onclick="s16Set('cv',${jq(E16X.cv === 'p' ? 'g' : 'p')})">${[['g', '组数'], ['p', '人数']].map(([k, t]) => `<span class="${k === E16X.cv ? 'on' : ''}">${t}</span>`).join('')}</button></div>`
+    + `<div class="chips" style="flex-wrap:wrap">${[['d', `日別（${mo}/1〜${mo}/${nd}）`], ['m', '月別'], ['y', '年別']].map(([k, t]) => `<button class="${k === E16X.c ? 'on' : ''}" onclick="s16Set('c',${jq(k)})">${t}</button>`).join('')}<button class="sw" title="点一下切换 组数／人数" onclick="s16Set('cv',${jq(E16X.cv === 'p' ? 'g' : 'p')})">${[['g', '组数'], ['p', '人数']].map(([k, t]) => `<span class="${k === E16X.cv ? 'on' : ''}">${t}</span>`).join('')}</button></div>`
     + `<div style="margin:2px 0 6px">${sel}</div>`
     + `<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:2px 0 4px">${['合计（预约＋直接来店）', '预约', '直接来店'].map((t, j) => `<span><span style="color:${E16C[j]}">●</span> ${t}</span>`).join('')}</div>`
     + `<div style="overflow:hidden">${e16Svg(labs, vecs, fut, cur)}</div>`
     + `<div id="e16tip" class="note" style="min-height:2.8em">${cur != null ? E16T[cur] : '还没有数据'}</div>`
-    + `<div class="note">${E16X.c === 'm' ? '月別＝每个月 1 日〜月底有数据的天加起来（这个月含今天以后已订的，会变）。' : '日別＝上面选的那个月 1〜31 号每天一个点。'}点图上的${E16X.c === 'm' ? '月份' : '日子'}看那${E16X.c === 'm' ? '个月' : '天'}的数。空心点＝${E16X.c === 'm' ? '这个月还没过完' : '今天以后（现在已订的，会变）'}；线断开＝那天没读到${E16X.b !== 'all' ? '或人数段电脑还没算' : ''}。${E16X.cv === 'p' ? '人数写成区间的（例「13〜14」）按小的那个数画。' : ''}</div></div>`;
+    + `<div class="note">${E16X.c === 'y' ? '年別＝每年 1〜12 月有数据的天加起来（今年含今天以后已订的，会变；2025 年当时还没开的店那几个月是 0）。' : E16X.c === 'm' ? '月別＝每个月 1 日〜月底有数据的天加起来（这个月含今天以后已订的，会变）。' : '日別＝上面选的那个月 1〜31 号每天一个点。'}点图上的${E16X.c === 'y' ? '年份' : E16X.c === 'm' ? '月份' : '日子'}看那${E16X.c === 'y' ? '年' : E16X.c === 'm' ? '个月' : '天'}的数。空心点＝${E16X.c === 'y' ? '今年还没过完' : E16X.c === 'm' ? '这个月还没过完' : '今天以后（现在已订的，会变）'}；线断开＝那天没读到${E16X.b !== 'all' ? '或人数段电脑还没算' : ''}。${E16X.cv === 'p' ? '人数写成区间的（例「13〜14」）按小的那个数画。' : ''}</div></div>`;
 }
 /* 12/8 G20（广告部陈）：每天和前一天比增加多少（＋，减少的红字），每天增加的按每组人数 1〜4人・5〜7人・8人以上 分，写上日子。
    只比两天都读到的店；人数用小的那个数（区间按下限）；1 号和上个月最后一天比（有存档时） */
