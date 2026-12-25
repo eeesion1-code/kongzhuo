@@ -159,6 +159,9 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 /* 12/8 G21（广告部陈）：全店合计那一行换成黄色；组数／人数 合成一个切换按钮；1〜4人・5〜7人・8人以上 做成一组 */
 .s16t tr.sum td{background:#fef08a;color:#16181d}.s16t tr.sum td small{color:#57534e}
 @media (prefers-color-scheme: dark){.s16t tr.sum td{background:#4d420f;color:#fef9c3}.s16t tr.sum td small{color:#e7e5c4}}
+/* 12/25 G38（广告部陈）：黄色「全店合计」整月那一行中间写前一年同月总人数，颜色不一样（紫色） */
+.s16t tr.sum td.g38p,.s16t tr.sum td.g38p small{color:#6d28d9;text-align:center;white-space:normal}
+@media (prefers-color-scheme: dark){.s16t tr.sum td.g38p,.s16t tr.sum td.g38p small{color:#c4b5fd}}
 /* 12/9 G24：「16点前早预约每日增减」每天一行的表放进可上下拉的框，滚动条一直看得到，表头固定 */
 .g30m{background:#fef9c3;color:#16181d;font-weight:600;white-space:normal}.g30m small{color:#57534e}
 @media (prefers-color-scheme: dark){.g30m{background:#4d420f;color:#fef9c3}.g30m small{color:#e7e5c4}}
@@ -1350,7 +1353,11 @@ function e16DCard(R, D, SH, days, td, MSA) {
   /* 12/9 G24（广告部陈）：标题改「16点前早预约每日增减（全部店合计）」；标题下放黄色「全店合计」整月那一格；每天一行的表放进可上下拉的框（有滚动条） */
   let h = `<div class="card"><div class="ct">📊 16点前早预约每日增减（${sh ? esc(sh[1] + ' ' + sh[2]) : '全部店合计'}）</div>`;
   const tot = MSA ? e16Sum(ks.map(k => MSA[k])) : null;
-  if (tot) h += `<div style="overflow-x:auto"><table class="s16t" style="width:100%"><tr class="sum"><td>${sh ? esc(sh[1]) : '全店合计'}<br><small>${sh ? esc(sh[2]) : ks.length + ' 家'}</small></td>${e16Cell(tot, 't')}</tr></table></div><div class="note">↑ ${ykMd(days[0])}〜${ykMd(days[days.length - 1])} 整月合计（和下面大表「全店合计」第 1 列一样，今天以后的日子按现在已订的算，会变）</div>`;
+  /* 12/25 G38（广告部陈）「这一块中间在写上前一年的同月份总人数，颜色要不一样」：中间一格＝前一年同月 1 日〜月底整月（同样的店・同样的预约／直接来店按钮） */
+  const g38Y = +days[0].slice(0, 4) - 1, g38M = +days[0].slice(5, 7), g38R = R.find(x => x.m === g38Y + days[0].slice(4, 7)), g38D = g38R && g38R.d ? Object.keys(g38R.d).filter(d => g38R.d[d]) : [];
+  const g38S = g38D.length ? e16Sum(g38D.flatMap(d => ks.map(k => e16Get(g38R.d[d], k)))) : null, g38K = g38S && e16Pk(g38S);
+  const g38C = `<td class="g38p" title="前一年同月 ${g38Y}年${g38M}月 1 日〜月底整月合计（有数据的 ${g38D.length} 天）"><small>前一年同月 <span style="white-space:nowrap">${g38Y}年${g38M}月</span></small><br>${g38K ? `<b style="font-size:16px;white-space:nowrap">${e16Ppl(g38K[1], g38K[2], g38K[3])}</b> 人 <small style="white-space:nowrap">（${g38K[0]}组）</small>` : '<small>电脑没有那个月的数据</small>'}</td>`;
+  if (tot) h += `<div style="overflow-x:auto"><table class="s16t" style="width:100%"><tr class="sum"><td>${sh ? esc(sh[1]) : '全店合计'}<br><small>${sh ? esc(sh[2]) : ks.length + ' 家'}</small></td>${g38C}${e16Cell(tot, 't')}</tr></table></div><div class="note">↑ ${ykMd(days[0])}〜${ykMd(days[days.length - 1])} 整月合计（和下面大表「全店合计」第 1 列一样，今天以后的日子按现在已订的算，会变）；中间紫色＝前一年同月（${g38Y}年${g38M}月）整月总人数，可以对比</div>`;
   h += `<div class="note">每天一行（${ykMd(days[0])}〜今天，框里可上下拉）：</div><div class="g24s"><table><tr><th style="text-align:left">日子</th><th>当日新增</th></tr>`
     + rows.slice().reverse().map(([ds]) => `<tr><td style="text-align:left;white-space:nowrap"><b>${ykMd(ds)}</b></td><td>${dayTot(ds)}</td></tr>`).join('') + '</table></div>';
   if (last) {
