@@ -1384,6 +1384,29 @@ function e16DCard(R, D, SH, days, td, MSA) {
   h += `<div class="note">「当日新增」＝那天 16:00 以前（含）的组数・人数（上面「预约＋直接来店／只看预约／只看直接来店」按钮也管这里）。按每组人数分：1〜4人／5〜7人（4 人算在 1〜4人）／8人以上，人数写成区间的按小的那个数。和前一天比的那张表只算两天都读到的店${last && last[2].skip ? '（这次有店没读到，那家不算）' : ''}；1 号和上个月最后一天比。看单店：在上面走势图的店铺选单里选。</div></div>`;
   return h;
 }
+/* 12/28 G40（广告部陈）「对比去年同月份」：各店 今年这个月整月 比 去年同月整月 的总人数（区间按小的那个数），差得多的（多或少都算）排第一 */
+function e16YCard(R, SH, keys, MSA, MTA, y, mo, td) {
+  const py = y - 1, pr = R.find(x => x.m === py + '-' + String(mo).padStart(2, '0')), pd = pr && pr.d ? Object.keys(pr.d).filter(d => pr.d[d]) : [];
+  let h = `<div class="card"><div class="ct">📅 对比去年同月份（${y}年${mo}月 比 ${py}年${mo}月・总人数）</div>`;
+  if (!pd.length) return h + `<div class="msg">电脑没有 ${py}年${mo}月 的数据，比不了（2025年1月以前的还没有）。</div></div>`;
+  const PS = {}; keys.forEach(k => { const L = pd.map(d => e16Get(pr.d[d], k)).filter(Array.isArray); PS[k] = L.length ? e16Sum(L) : null; });
+  const pk = x => Array.isArray(x) ? e16Pk(e16N(x)) : null;
+  const pc = (x, cls) => x ? `<td class="${cls || ''}"><b>${e16Ppl(x[1], x[2], x[3])}</b><small>人</small><br><small>${x[0]}组</small></td>` : `<td class="${cls || ''} z" title="电脑没有这家这个月的数据">—</td>`;
+  const dc = (a, b) => {
+    if (!a || !b) return '<td class="z">—</td>';
+    const d = a[1] - b[1], p = b[1] ? Math.round(d / b[1] * 1000) / 10 : null, gd = a[0] - b[0];
+    const st = d > 0 ? 'background:var(--goodBg);color:var(--good)' : d < 0 ? 'background:var(--badBg);color:var(--bad)' : 'color:var(--sub)';
+    return `<td style="${st};text-align:center;white-space:normal"><b style="font-size:15px;white-space:nowrap">${d > 0 ? '▲＋' + d : d < 0 ? '▼−' + (-d) : '±0'}</b><small style="color:inherit">人</small><br><small style="color:inherit;white-space:nowrap">${p != null && d ? (d > 0 ? '＋' : '−') + Math.abs(p) + '%' : !b[1] && d ? '去年0人' : ''}</small> <small style="color:inherit;white-space:nowrap">组${gd > 0 ? '＋' : gd < 0 ? '−' : '±'}${Math.abs(gd)}</small></td>`;
+  };
+  const rows = SH.map(v => { const a = pk(MSA[v[0]]), b = pk(PS[v[0]]); return { v, a, b, d: a && b ? a[1] - b[1] : null }; });
+  rows.sort((p, q) => (q.d == null ? -1 : Math.abs(q.d)) - (p.d == null ? -1 : Math.abs(p.d)) || (q.d || 0) - (p.d || 0));
+  const TA = pk(MTA), TB = pk(e16Sum(keys.map(k => PS[k]))), now = td.slice(0, 7) <= y + '-' + String(mo).padStart(2, '0');
+  h += `<div class="s16w"><table class="s16t"><tr><th>店铺</th><th>去年<br><small>${py}年${mo}月</small></th><th class="t">今年<br><small>${y}年${mo}月</small></th><th>比去年</th></tr>`;
+  h += `<tr class="sum"><td>全店合计<br><small>${keys.length} 家</small></td>${pc(TB)}${pc(TA, 't')}${dc(TA, TB)}</tr>`;
+  h += rows.map((r, i) => `<tr><td title="${esc(r.v[1] + ' ' + r.v[2])}"><span style="color:var(--brand);font-size:12px">${r.d == null ? '' : i + 1 + '.'}</span> <b>${esc(r.v[1])}</b><br><small>${esc(r.v[2])}</small></td>${pc(r.b)}${pc(r.a, 't')}${dc(r.a, r.b)}</tr>`).join('');
+  h += `</table></div><div class="note">各店 1 日〜月底<b>整月总人数</b>比去年同月（人数是区间的按小的那个数比，组数写在下面）。<b>差得多的排第一</b>（多和少都算，按差的人数大→小），多＝绿色 ▲，少＝红色 ▼。上面「预约＋直接来店／只看预约／只看直接来店」按钮也管这里。${now ? '这个月还没过完，今天以后按现在已订的算，会变。' : ''}去年那时还没开的店（或 レストランボード 里还没有账号）去年是 0 人；电脑没有数据的写「—」，排在最后。</div></div>`;
+  return h;
+}
 function renderE16(R) {
   let h = tabsHtml();
   if (ykErr) h += `<div class="msg e">${esc(ykErr)}</div>`;
@@ -1425,7 +1448,9 @@ function renderE16(R) {
   E16X.o = 't';
   /* 12/9 G22：「每天的数」→「每天(各店人/组数)」、「累计（1 号到那天）」→「整月合计（1号~本月底）」，「比前一天（＋／红字−）」按钮删除 */
   if (E16X.a === 'v') E16X.a = 'd';
-  h += '<div class="chips">' + [['d', '每天(各店人/组数)'], ['c', '整月合计（1号~本月底）']].map(([k, n]) => `<button class="${k === E16X.a ? 'on' : ''}" onclick="s16Set('a',${jq(k)})">${n}</button>`).join('') + '</div>';
+  /* 12/28 G40（广告部陈）「新加一个按钮，名称叫对比去年同月份，里面的数据就做总人数的对比，差的多的放在第一位」 */
+  h += '<div class="chips">' + [['d', '每天(各店人/组数)'], ['c', '整月合计（1号~本月底）'], ['y', '对比去年同月份']].map(([k, n]) => `<button class="${k === E16X.a ? 'on' : ''}" onclick="s16Set('a',${jq(k)})">${n}</button>`).join('') + '</div>';
+  if (E16X.a === 'y') { paint(h + e16YCard(R, SH, keys, MSA, MTA, y, mo, td)); return; }
   if (E16X.o !== 'd') {
     const cum = E16X.a === 'c', wdc = ds => { const [a, b, c] = ds.split('-').map(Number), w = new Date(a, b - 1, c).getDay(); return w === 0 ? 'var(--bad)' : w === 6 ? 'var(--brand)' : 'inherit'; };
     const day1 = (ds, k) => { const o = D[ds]; if (!o) return undefined; if (k != null) return e16Get(o, k); return E16X.b !== 'all' && !o.b ? 'nb' : e16Sum(keys.map(kk => e16Get(o, kk))); };
