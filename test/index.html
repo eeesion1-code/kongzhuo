@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <base href="../">
-<meta name="test-base" content="794ac0b85548">
+<meta name="test-base" content="28870796efcc">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>空桌一览</title>
@@ -698,7 +698,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v277';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v277 12/27：日历涨跌标颜色（▲ 绿・▼ 红），选中框画到格子外面不压字（股东）　v276 12/27：繁忙日排位日历每格加去年同星期人数和涨跌；12/30 改对去年 12/30（年末按日期，股东）　v255 12/21：签证资料加 小天・東勝・順豊曜 和「全部」（按截止日排），写出证日・年数（股东「其他公司也上线」）　v253 12/19：排位检查可以 0 回转（不再按 15 分钟提醒回转太紧，股东「也改」）　v252 12/19：营业额预测新算法（平日混 2 成・364 天前同星期几・12/26〜29 对同星期几）＋去年同期同一套对齐＋预测准不准写新算法回测（股东「一起改了，然后上线APP」）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v279';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v279 12/28：资金页加「🤝 别人欠我们的」明细，只给股东（股东「做好上线APP」）　v277 12/27：日历涨跌标颜色（▲ 绿・▼ 红），选中框画到格子外面不压字（股东）　v276 12/27：繁忙日排位日历每格加去年同星期人数和涨跌；12/30 改对去年 12/30（年末按日期，股东）　v255 12/21：签证资料加 小天・東勝・順豊曜 和「全部」（按截止日排），写出证日・年数（股东「其他公司也上线」）　v253 12/19：排位检查可以 0 回转（不再按 15 分钟提醒回转太紧，股东「也改」）　v252 12/19：营业额预测新算法（平日混 2 成・364 天前同星期几・12/26〜29 对同星期几）＋去年同期同一套对齐＋预测准不准写新算法回测（股东「一起改了，然后上线APP」）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -2457,7 +2457,10 @@ function svTabZj() {
   const parts = Object.entries(R.temp_parts).sort((a, b) => b[1] - a[1]);
   // 12/18 股东：「集团店铺净流入。以后每个月的数据都要有。本月店铺所有收入-上个月营业额支出成本，剩余多少」（电脑 资金预测\店铺净流入.py → k=jl）
   const JLR = ZJ.rows.filter(r => r.k === 'jl');
-  const jlBtn = JLR.length ? `<div style="margin:0 0 10px"><button class="chip" style="font-weight:700;${ZJV === 'jl' ? 'background:#111827;color:#fff;border-color:#111827' : ''}" onclick="ZJV = ZJV === 'jl' ? '' : 'jl'; renderSales()">🏪 集团店铺净流入${ZJV === 'jl' ? '（点这里回资金）' : ''}</button></div>` : '';
+  // 12/28 股东：「别人欠我们的只有股东能看。你看下放在哪一块」→ 资金页顶上的键（电脑 资金预测\别人欠我们.py → k=qk；what=zj 只给股东密码）
+  const QK = ZJ.rows.find(r => r.k === 'qk'), qkBtn = QK ? `<button class="chip" style="font-weight:700;${ZJV === 'qk' ? 'background:#111827;color:#fff;border-color:#111827' : ''}" onclick="ZJV = ZJV === 'qk' ? '' : 'qk'; renderSales()">🤝 别人欠我们的 ${w(QK.now)}${ZJV === 'qk' ? '（点这里回资金）' : ''}</button>` : '';
+  const jlBtn = JLR.length ? `<div style="margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px"><button class="chip" style="font-weight:700;${ZJV === 'jl' ? 'background:#111827;color:#fff;border-color:#111827' : ''}" onclick="ZJV = ZJV === 'jl' ? '' : 'jl'; renderSales()">🏪 集团店铺净流入${ZJV === 'jl' ? '（点这里回资金）' : ''}</button>${qkBtn}</div>` : qkBtn ? `<div style="margin:0 0 10px">${qkBtn}</div>` : '';
+  if (ZJV === 'qk' && QK) return jlBtn + zjOwe(QK, R, w, c, big);
   if (ZJV === 'jl' && JLR.length) {
     const ym = s => +s.slice(5) + ' 月', ymY = s => s.slice(2, 4) + '.' + s.slice(5), cu = JLR.find(r => r.cur), done = JLR.filter(r => !r.cur && r.net != null);
     // 12/18 股东：「因为有的是过去了。应该有真实的数据」→ 过去的月份是实际数（r.act），小字是当时预估算法的数（r.est_net）对照
@@ -2497,6 +2500,22 @@ function svTabZj() {
 // 12/18 用户：「现实12月份的每家店铺每天实时更新的营业额增加一列，预估总利润是多少，旁边每一家预估利润是多少也要」
 //   营业额＝这家店这个月月底营业额（到昨天收银实际＋之后按「预测」页算法），利润＝「各店」页同一个 AI 月底利润（KA 当月成本预估的费率）
 const ZJ_KA = { '本厚木1': '本厚木', '品川2・渦潮': '品川2', '新橋1・肉乃': '新橋1', '上野旧8F': '上野8F', '赤坂見附': '赤坂' };
+// 🤝 别人欠我们的：每个人／每项现在还欠多少，点开看每一笔。名字和金额都从后台来，这里不写
+function zjOwe(Q, R, w, c, big) {
+  const y = v => (v < 0 ? '−' : '') + c(Math.abs(v)) + ' 円', m = +R.ym.slice(3), pg = Q.page.split('.').map(Number), P = Q.P.filter(p => Math.abs(p.v) >= 1), Z = Q.P.filter(p => Math.abs(p.v) < 1);
+  const row = (a, s, v, k) => `<tr><td>${esc(a)}${s ? `<small>${esc(s)}</small>` : ''}</td><td class="${k || (v < 0 ? 'zjg' : '')}" style="white-space:nowrap">${y(v)}</td></tr>`;
+  const one = p => { // 先还旧账：还回来的钱从最早那笔开始冲，剩下没冲完的第一笔＝从什么时候欠到现在
+    let b = p.L.reduce((a, x) => a + x[3], 0) - p.mv.reduce((a, x) => a + Math.min(0, x[2]), 0), f = '';
+    for (const x of p.L.map(x => [x[0], x[2]]).concat(p.mv.filter(x => x[2] > 0).map(x => [m + ' 月', x[2]]))) { if (!x[1]) continue; if (b >= x[1] - 1) { b -= x[1]; continue; } f = x[0]; break; }
+    return `<details style="border-top:1px solid var(--line)"><summary style="display:flex;justify-content:space-between;gap:10px;color:inherit;font-size:16px;padding:10px 0"><span><b>${esc(p.n)}</b><small style="display:block;font-size:12px;color:var(--sub);font-weight:400">${p.L.length + p.mv.length} 笔${f ? `・现在欠的从 ${esc(f)} 开始` : ''} ▾</small></span><b style="font-variant-numeric:tabular-nums;white-space:nowrap">${y(p.v)}</b></summary><table class="zjt zj5" style="margin:0 0 8px">`
+      + p.L.map(x => (x[2] ? row(x[1], (x[0] ? x[0] + '　' : '') + '我们先付', x[2]) : '') + (x[3] ? row(x[1], (x[4] ? x[4] + '　' : '') + '还回来', -x[3]) : '')).join('') + p.mv.map(x => row(x[1], x[0] || m + ' 月', x[2])).join('') + `<tr class="zje"><td>还欠</td><td style="white-space:nowrap">${y(p.v)}</td></tr>` + '</table></details>'; };
+  const T = P.reduce((a, p) => a + p.v, 0), nw = Q.nw.reduce((a, x) => a + x[2], 0);
+  return `<div class="svcard"><div class="svct">别人现在还欠我们</div>${big(Q.now)}<div class="zjs">${pg[1]} 月底 <b>${w(Q.open)}</b>（KA 残高新 ${pg[1]}/${pg[2]}：债权＋预支可返还）${Q.P.some(p => p.mv.length) ? `，加减 ${m} 月清扫费的收回和新垫付` : ''}。和资金页「别人欠我们约」是同一个数，不是现金。</div></div>`
+    + `<div class="svcard"><div class="svct">谁欠多少（点一行看每一笔）</div>${P.map(one).join('')}<div style="display:flex;justify-content:space-between;border-top:2px solid var(--line);padding:10px 0 0;font-size:16px"><b>合计</b><b>${y(T)}</b></div></div>`
+    + (Q.nw.length ? `<div class="svcard"><div class="svct">${m} 月新替别人付的　${y(nw)}</div><table class="zjt zj5">${Q.nw.map(x => row(x[1], x[0], x[2])).join('')}</table><div class="zjs">现金出纳账写「返还的钱」（记到 ${esc(Q.upto)}）。还没加进上面的合计，等月底残高新做好才会进去。</div></div>` : '')
+    + (Z.length ? `<details class="svcard"><summary>已经还清 ${Z.length} 项</summary>${Z.map(one).join('')}</details>` : '')
+    + `<div class="zjs">只有股东密码看得到。每天 11:10・20:40 跟资金一起更新。除了清扫费，别人 ${m} 月有没有还钱，要等月底残高新做好才知道。</div>`;
+}
 function zjBase(R, G, c) {
   const ym = '20' + R.ym.replace('.', '-'), m = +R.ym.slice(3), ok = SV && !SV.sk && svCostM(ym);
   // 12/18 用户：「12月基准值的预估利润也要上」→ 营业额正好做到 12 月基准值（120% 档）时的利润＝基准值 ×（1 − 变动费率）− 固定费，和预估利润同一个费率
