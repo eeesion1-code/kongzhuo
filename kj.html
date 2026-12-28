@@ -120,7 +120,7 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v64';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
+const APPV = 'kuaiji-v65';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
 // v56：   // 12/11 🔎 当月预估表异常：每条写表格第几行・第几列，改每周五查上周五〜本周四
 // v55：   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
 // v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
@@ -502,6 +502,25 @@ function zlMon(can) {
   return h;
 }
 let zlMo = '';
+// 💴 没发出去的工资（12/28 股东：「没有在留卡没有发出去的12月付11月份的也在APP里面显示，坐在哪里你定」）
+// 电脑 会计部\在留卡核对\未发工资.py 读会计的「金库未结清工资统计」→ k=wj。原因照这个人现在的在留卡资料现算；按「已经发给本人」＝zldo 的 res（编号 zl|未发|…）
+const zlWj = () => { const W = ZL && ZL.rows.find(q => q.k === 'wj'); if (!W) return null; const R = ZL.R || {}, dn = x => (R[x.id] || {}).res; return { W, L: W.L.filter(x => !dn(x)), old: W.old.filter(x => !dn(x)), done: W.L.concat(W.old).filter(dn) }; };
+const zlYen = v => Number(v || 0).toLocaleString('en-US') + ' 円', zlSum = L => L.reduce((a, x) => a + x.a, 0);
+function zlWage(can) {
+  const w = zlWj(); if (!w) return '<div class="miss">电脑还没有传这份资料</div>';
+  const P = zlP(), pm = +w.W.pay.slice(3), wm = pm === 1 ? 12 : pm - 1, X = w.L.map(x => ({ x, p: P.find(p => p.id === x.p) })), day = d => d.slice(3).split('.').map(Number).join('/');
+  const no = X.filter(q => !q.p || q.p.S.bad), half = X.filter(q => q.p && !q.p.S.bad && !q.p.S.res), ok = X.filter(q => q.p && !q.p.S.bad && q.p.S.res), T = L => zlSum(L.map(q => q.x));
+  const bt = (x, t) => can ? `<div class="zlbt"><button onclick="if(confirm(${jq(`${x.nm}　${zlYen(x.a)}：已经发给本人了？`)}))zlPost('res',[${jq(x.id)}],{},${jq(x.nm + '：已记下发了')})">发给本人了，按这里</button></div>` : '';
+  const card = (q, c) => { const x = q.x, S = q.p && q.p.S, B = S && S.B || {}; return `<div class="it ${c}"><div class="nm" style="display:flex;justify-content:space-between;gap:10px"><span>${esc(x.nm)}<small>${esc(x.st)}</small></span><b style="white-space:nowrap">${zlYen(x.a)}</b></div>`
+    + (x.as ? `<div class="dl">在留卡表写「${esc(x.as)}」，差一个字，请统一</div>` : '') + (!q.p ? '<div class="zlb">🔴 在留卡名单里找不到这个名字</div>' : S.r.map(t => `<div class="zlb">🔴 ${esc(t)}</div>`).join('') + (S.res ? '' : '<div class="zly">🟠 履历书还没上传</div>'))
+    + (B.v ? `<div class="dl">🪪 ${esc(B.v)}${B.e ? `　到 ${esc(B.e.replace(/-/g, '/'))}` : ''}</div>` : '') + bt(x) + '</div>'; };
+  const sec = (t, d, L, c) => L.length ? `<div class="grp">${t}　${L.length} 人　${zlYen(T(L))}</div><div class="zlh">💡 ${d}</div>${L.map(q => card(q, c)).join('')}` : '';
+  return `<div class="card"><div class="ct">${pm} 月付的 ${wm} 月工资：还没发出去</div><div style="font-size:32px;font-weight:800;line-height:1.3">${zlYen(zlSum(w.L))}</div><div class="zlk" style="grid-template-columns:repeat(3,1fr)"><div><b>${w.L.length}</b>人没发</div><div class="r"><b>${no.length}</b>在留卡资料<br>没齐</div><div class="g"><b>${half.length + ok.length}</b>在留卡<br>已经有了</div></div><div class="note">金额照会计的「金库未结清工资统计」（${esc(w.W.at.slice(5))} 改的，${esc(w.W.rd.slice(5))} 读的）。在留卡是现在的样子，补上资料会自动换组。${can ? '发给本人后按一下按钮，就从这里消失。' : ''}</div></div>`
+    + sec('🔴 在留卡资料没齐，先不发', '跟店里要在留卡照片，资料齐了再发', no, 'cr') + sec('🟠 在留卡有了，还差履历书', '跟店里要履历书', half, 'cyy') + sec('🟡 资料已经齐了，可以发', '不是因为在留卡，请确认为什么还没领', ok, 'cyy')
+    + (!w.L.length ? '<div class="ok">✅ 都发出去了</div>' : '')
+    + (w.old.length ? `<details class="it cyy"><summary><b>以前的工资也没领</b>　${w.old.length} 笔　${zlYen(zlSum(w.old))}</summary>${w.old.map(x => `<div class="it"><div class="nm" style="display:flex;justify-content:space-between;gap:10px"><span>${esc(x.nm)}<small>${esc(x.st)}・20${esc(x.d.replace(/\./g, '/'))} 付</small></span><b style="white-space:nowrap">${zlYen(x.a)}</b></div>${bt(x)}</div>`).join('')}</details>` : '')
+    + (w.done.length ? `<details><summary class="grp">✅ 已经发了 ${w.done.length} 笔</summary>${w.done.map(x => { const s = ZL.R[x.id].res; return `<div class="it sg"><div class="nm">${esc(x.nm)}<small>${esc(x.st)}・${zlYen(x.a)}</small></div><div class="dl">${esc(s[0])} ${esc(s[1].slice(5))}${can ? `　<a onclick="zlPost('unres',[${jq(x.id)}],{},'已撤销')">撤销</a>` : ''}</div></div>`; }).join('')}</details>` : '');
+}
 function zlBtn() { const n = Object.keys(zlCk).filter(k => zlCk[k]).length, b = $('zlall'); if (b) { b.disabled = !n; b.textContent = n ? `✅ 打勾的 ${n} 人：履历书有了` : '先在名字前面打勾'; } }
 function zlAllCk(ids) { const all = ids.every(i => zlCk[i]); zlCk = {}; if (!all) ids.forEach(i => { zlCk[i] = true; }); render(); }
 function renderZl() {
@@ -516,8 +535,10 @@ function renderZl() {
   if ((H.why || []).length) h += `<div class="miss">${H.why.map(esc).join('<br>')}</div>`;
   if (/^https:\/\/drive\.google\.com\//.test(H.url || '')) h += `<a class="btn sub" style="text-align:center;text-decoration:none" href="${esc(H.url)}" target="_blank" rel="noopener">📂 打开「在留卡履历书」文件夹（每家店・每个月，放 PDF 或照片）</a>`;
   h += `<div class="seg2 zl3"><button class="${zlV === 's' ? 'on' : ''}" onclick="zlGo('s')">🏠 每家店检查</button><button class="${zlV === 'n' ? 'on' : ''}" onclick="zlGo('n')">🆕 新人 ${wait.length ? `还有 ${wait.length} 人` : '都确认了'}</button><button class="${zlV === 'c' ? 'on' : ''}" onclick="zlGo('c')">🟢 10月对照</button></div>` + ((H.fx || {}).n ? `<button class="btn${zlV === 'm' ? '' : ' sub'}" onclick="zlGo('m')">📅 ${+H.fx.m.slice(5)} 月异常（每月一次）</button>` : '');
+  { const w = zlWj(); if (w && (w.L.length || w.old.length || w.done.length)) h += `<button class="btn${zlV === 'w' ? '' : ' sub'}" onclick="zlGo('w')">💴 没发出去的工资：${+w.W.pay.slice(3)} 月付 ${w.L.length} 人　${zlYen(zlSum(w.L))}</button>`; }
   if (zlV === 'c') return h + zlCmp();
   if (zlV === 'm') return h + zlMon(can);
+  if (zlV === 'w') return h + zlWage(can);
   const sts = [...new Set((zlV === 's' ? PA : P).map(x => x.st))];
   if (zlV === 's') {
     const c = (s, f) => P.filter(x => x.st === s && f(x)).length;
