@@ -120,7 +120,7 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v63';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
+const APPV = 'kuaiji-v64';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
 // v56：   // 12/11 🔎 当月预估表异常：每条写表格第几行・第几列，改每周五查上周五〜本周四
 // v55：   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
 // v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
@@ -159,7 +159,8 @@ const INFO = {
   pl: ['每家店每个月：营业额 − 工资 − 食材酒水 − 房租等，看赚多少。', '营业额＝收银台日报；工资＝工资表；食材酒水・房租等＝freee 记账。'],
 };
 // 12/24 股东：「付款闭环只有股东能看」→ 只有股东密码（AC.owner，后台按密码给）才有「💸 付款闭环」标签和 CFO 页那个条数；后台 what=pt 也不给会计部密码付款闭环的数据
-const isOw = () => !!(AC && AC.owner), tabsOf = () => TABS.filter(t => t[0] !== 'fk' || isOw());
+// 12/24 股东：CFO 每周确认・资金余额・要付的钱「这个只能股东看的」→ 这三个标签也只给股东密码，后台同样不给会计部数据
+const OW_TABS = ['fk', 'cfo', 'cash', 'pay'], isOw = () => !!(AC && AC.owner), tabsOf = () => TABS.filter(t => OW_TABS.indexOf(t[0]) < 0 || isOw());
 let tab = LS.get('acTab', 'sx'), AC = null, sendMsg = '', draft = '';
 if (!TABS.some(t => t[0] === tab) || (tab === 'cash' && !LS.get('sxSeen', ''))) tab = 'sx';   // 11/19：事项汇报做好后第一次打开先看它
 LS.set('sxSeen', '1');
@@ -187,8 +188,8 @@ async function load() {
     if (d.error === 'owner') { LS.del('k'); K = ''; return showKey('这个密码看不到会计部，请用会计部密码'); }
     if (d.error) throw new Error(d.error);
     AC = d; LS.set('acc', JSON.stringify(d));
-    if (!d.owner && PT && (PT.rows || []).some(x => x && /^fk/.test(x.k || ''))) {   // 手机里以前存下的付款闭环也去掉
-      PT.rows = PT.rows.filter(x => !(x && /^fk/.test(x.k || ''))); Object.keys(PT.sg || {}).forEach(i => { if (i.indexOf('pt|fk|') === 0) delete PT.sg[i]; }); LS.set('acpt', JSON.stringify(PT));
+    if (!d.owner && PT && (PT.rows || []).some(x => x && /^(fk|cf)/.test(x.k || ''))) {   // 手机里以前存下的付款闭环・CFO・资金也去掉
+      PT.rows = PT.rows.filter(x => !(x && /^(fk|cf)/.test(x.k || ''))); Object.keys(PT.sg || {}).forEach(i => { if (/^pt\|(fk|cf)\|/.test(i)) delete PT.sg[i]; }); LS.set('acpt', JSON.stringify(PT));
     }
   } catch (e) { if (!AC) return showKey('读不到（' + e.message + '），等一下再试'); }
   render();
@@ -213,7 +214,7 @@ function labShow() {
 function go(t) { tab = t; LS.set('acTab', t); sendMsg = ''; render(); window.scrollTo(0, 0); if (t === 'td') tdLoad(); if (t === 'sx') loadSx(); if (t === 'msg') loadRq(); if (t === 'ns') loadNs(); if (t === 'cy') loadCy(); if (t === 'nh') loadNh(); if (t === 'zl') loadZl(); if (t === 'pt' || t === 'ppy' || t === 'rf' || t === 'bb' || t === 'gz' || t === 'wc' || t === 'bk' || t === 'fk' || t === 'cfo' || t === 'cash' || t === 'pay') loadPt(); }
 function ask(t) { const nm = TABS.find(x => x[0] === t)[1]; draft = `【${nm}】`; go('msg'); setTimeout(() => { const e = $('mv'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 50); }
 function render() {
-  if (tab === 'fk' && !isOw()) tab = 'sx';
+  if (OW_TABS.indexOf(tab) >= 0 && !isOw()) tab = 'sx';
   $('keybox').style.display = 'none'; $('main').style.display = 'block';
   $('age').textContent = AC && AC.now ? AC.now.slice(5) + ' 更新' : '';
   $('tabs').innerHTML = tabsOf().map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="go(${jq(k)})">${n}</button>`).join('');
