@@ -162,6 +162,12 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 /* 12/25 G38（广告部陈）：黄色「全店合计」整月那一行中间写前一年同月总人数，颜色不一样（紫色） */
 .s16t tr.sum td.g38p,.s16t tr.sum td.g38p small{color:#6d28d9;text-align:center;white-space:normal}
 @media (prefers-color-scheme: dark){.s16t tr.sum td.g38p,.s16t tr.sum td.g38p small{color:#c4b5fd}}
+/* 12/28 G39（广告部陈）：黄色那一行下面整行写比去年同月多／少多少人，多＝绿色、少＝红色，大字居中 */
+.s16t td.g39{position:static;text-align:center;white-space:normal;font-size:14px;padding:8px 6px;border-bottom:0;line-height:1.5}
+.s16t td.g39 .g39n{font-size:20px}
+.s16t td.g39.up,.s16t td.g39.up small{background:var(--goodBg);color:var(--good)}
+.s16t td.g39.dn,.s16t td.g39.dn small{background:var(--badBg);color:var(--bad)}
+.s16t td.g39.eq{background:var(--soft);color:var(--sub)}
 /* 12/9 G24：「16点前早预约每日增减」每天一行的表放进可上下拉的框，滚动条一直看得到，表头固定 */
 .g30m{background:#fef9c3;color:#16181d;font-weight:600;white-space:normal}.g30m small{color:#57534e}
 @media (prefers-color-scheme: dark){.g30m{background:#4d420f;color:#fef9c3}.g30m small{color:#e7e5c4}}
@@ -437,7 +443,7 @@ const wcPN = o => o.odd.map(p => WCP[p]).join('・');
 function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk' || t === 's16') loadYk(); else if (t === 'yg') loadYg(); else load(); window.scrollTo(0, 0); }
 function tabsHtml() {
   const nBad = WC ? wcObjs().filter(o => wcTodo(o)).length : 0;
-  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 's16' ? 'on' : ''}" onclick="setTab('s16')">🕓 16点预约</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
+  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 's16' ? 'on' : ''}" onclick="setTab('s16')">🕓 16点前早预约数据</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
 }
 function paint(h) {   // 重画时保留已经写的字・选的结果
   const keep = {}, picked = {};
@@ -1357,7 +1363,11 @@ function e16DCard(R, D, SH, days, td, MSA) {
   const g38Y = +days[0].slice(0, 4) - 1, g38M = +days[0].slice(5, 7), g38R = R.find(x => x.m === g38Y + days[0].slice(4, 7)), g38D = g38R && g38R.d ? Object.keys(g38R.d).filter(d => g38R.d[d]) : [];
   const g38S = g38D.length ? e16Sum(g38D.flatMap(d => ks.map(k => e16Get(g38R.d[d], k)))) : null, g38K = g38S && e16Pk(g38S);
   const g38C = `<td class="g38p" title="前一年同月 ${g38Y}年${g38M}月 1 日〜月底整月合计（有数据的 ${g38D.length} 天）"><small>前一年同月 <span style="white-space:nowrap">${g38Y}年${g38M}月</span></small><br>${g38K ? `<b style="font-size:16px;white-space:nowrap">${e16Ppl(g38K[1], g38K[2], g38K[3])}</b> 人 <small style="white-space:nowrap">（${g38K[0]}组）</small>` : '<small>电脑没有那个月的数据</small>'}</td>`;
-  if (tot) h += `<div style="overflow-x:auto"><table class="s16t" style="width:100%"><tr class="sum"><td>${sh ? esc(sh[1]) : '全店合计'}<br><small>${sh ? esc(sh[2]) : ks.length + ' 家'}</small></td>${g38C}${e16Cell(tot, 't')}</tr></table></div><div class="note">↑ ${ykMd(days[0])}〜${ykMd(days[days.length - 1])} 整月合计（和下面大表「全店合计」第 1 列一样，今天以后的日子按现在已订的算，会变）；中间紫色＝前一年同月（${g38Y}年${g38M}月）整月总人数，可以对比</div>`;
+  /* 12/28 G39（广告部陈）「加一个对比去年同月份增加或者减少了多少人，增加用绿色，比去年少用红色，一眼看清」：黄色那一行下面整行大字，人数按小的那个数比 */
+  const g39T = tot && e16Pk(tot), g39D = g39T && g38K ? g39T[1] - g38K[1] : null, g39G = g39T && g38K ? g39T[0] - g38K[0] : null;
+  const g39P = g39D != null && g38K[1] ? Math.round(g39D / g38K[1] * 1000) / 10 : null, g39Now = days.some(d => d >= td);
+  const g39R = g39D == null ? '' : `<tr><td colspan="3" class="g39 ${g39D > 0 ? 'up' : g39D < 0 ? 'dn' : 'eq'}"><small>比去年同月（${g38Y}年${g38M}月）</small><br><span style="white-space:nowrap"><b class="g39n">${g39D > 0 ? '▲ 多 ' + g39D : g39D < 0 ? '▼ 少 ' + (-g39D) : '± 一样'}</b>${g39D ? ' <b>人</b>' : ''}${g39P != null && g39D ? ` <b>（${g39D > 0 ? '＋' : '−'}${Math.abs(g39P)}%）</b>` : ''}</span><br><small style="white-space:nowrap">组数 ${g39G > 0 ? '＋' : g39G < 0 ? '−' : '±'}${Math.abs(g39G)}组（去年 ${g38K[0]}组 → 今年 ${g39T[0]}组）</small>${g39Now ? '<br><small>这个月还没过完，今天以后按现在已订的算，会变</small>' : ''}</td></tr>`;
+  if (tot) h += `<div style="overflow-x:auto"><table class="s16t" style="width:100%"><tr class="sum"><td>${sh ? esc(sh[1]) : '全店合计'}<br><small>${sh ? esc(sh[2]) : ks.length + ' 家'}</small></td>${g38C}${e16Cell(tot, 't')}</tr>${g39R}</table></div><div class="note">↑ ${ykMd(days[0])}〜${ykMd(days[days.length - 1])} 整月合计（和下面大表「全店合计」第 1 列一样，今天以后的日子按现在已订的算，会变）；中间紫色＝前一年同月（${g38Y}年${g38M}月）整月总人数，可以对比${g39R ? '；下面一行＝今年比去年同月多（绿色）／少（红色）多少人，人数是区间的按小的那个数比' : ''}</div>`;
   h += `<div class="note">每天一行（${ykMd(days[0])}〜今天，框里可上下拉）：</div><div class="g24s"><table><tr><th style="text-align:left">日子</th><th>当日新增</th></tr>`
     + rows.slice().reverse().map(([ds]) => `<tr><td style="text-align:left;white-space:nowrap"><b>${ykMd(ds)}</b></td><td>${dayTot(ds)}</td></tr>`).join('') + '</table></div>';
   if (last) {
