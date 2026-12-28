@@ -1399,12 +1399,13 @@ function e16YCard(R, SH, keys, MSA, MTA, y, mo, td) {
     return `<td style="${st};text-align:center;white-space:normal"><b style="font-size:15px;white-space:nowrap">${d > 0 ? '▲＋' + d : d < 0 ? '▼−' + (-d) : '±0'}</b><small style="color:inherit">人</small><br><small style="color:inherit;white-space:nowrap">${p != null && d ? (d > 0 ? '＋' : '−') + Math.abs(p) + '%' : !b[1] && d ? '去年0人' : ''}</small> <small style="color:inherit;white-space:nowrap">组${gd > 0 ? '＋' : gd < 0 ? '−' : '±'}${Math.abs(gd)}</small></td>`;
   };
   const rows = SH.map(v => { const a = pk(MSA[v[0]]), b = pk(PS[v[0]]); return { v, a, b, d: a && b ? a[1] - b[1] : null }; });
-  rows.sort((p, q) => (q.d == null ? -1 : Math.abs(q.d)) - (p.d == null ? -1 : Math.abs(p.d)) || (q.d || 0) - (p.d || 0));
+  /* 12/28 G41（广告部陈）「最差的排第一位，以此类推」：比去年少得最多的排第一，按差的人数 小→大，没数据的排最后 */
+  rows.sort((p, q) => (p.d == null) - (q.d == null) || (p.d || 0) - (q.d || 0));
   const TA = pk(MTA), TB = pk(e16Sum(keys.map(k => PS[k]))), now = td.slice(0, 7) <= y + '-' + String(mo).padStart(2, '0');
   h += `<div class="s16w"><table class="s16t"><tr><th>店铺</th><th>去年<br><small>${py}年${mo}月</small></th><th class="t">今年<br><small>${y}年${mo}月</small></th><th>比去年</th></tr>`;
   h += `<tr class="sum"><td>全店合计<br><small>${keys.length} 家</small></td>${pc(TB)}${pc(TA, 't')}${dc(TA, TB)}</tr>`;
   h += rows.map((r, i) => `<tr><td title="${esc(r.v[1] + ' ' + r.v[2])}"><span style="color:var(--brand);font-size:12px">${r.d == null ? '' : i + 1 + '.'}</span> <b>${esc(r.v[1])}</b><br><small>${esc(r.v[2])}</small></td>${pc(r.b)}${pc(r.a, 't')}${dc(r.a, r.b)}</tr>`).join('');
-  h += `</table></div><div class="note">各店 1 日〜月底<b>整月总人数</b>比去年同月（人数是区间的按小的那个数比，组数写在下面）。<b>差得多的排第一</b>（多和少都算，按差的人数大→小），多＝绿色 ▲，少＝红色 ▼。上面「预约＋直接来店／只看预约／只看直接来店」按钮也管这里。${now ? '这个月还没过完，今天以后按现在已订的算，会变。' : ''}去年那时还没开的店（或 レストランボード 里还没有账号）去年是 0 人；电脑没有数据的写「—」，排在最后。</div></div>`;
+  h += `</table></div><div class="note">各店 1 日〜月底<b>整月总人数</b>比去年同月（人数是区间的按小的那个数比，组数写在下面）。<b>最差的排第一</b>（比去年少得最多的在最上面，按差的人数 少→多 排，比去年多的在后面），多＝绿色 ▲，少＝红色 ▼。上面「预约＋直接来店／只看预约／只看直接来店」按钮也管这里。${now ? '这个月还没过完，今天以后按现在已订的算，会变。' : ''}去年那时还没开的店（或 レストランボード 里还没有账号）去年是 0 人；电脑没有数据的写「—」，排在最后。</div></div>`;
   return h;
 }
 function renderE16(R) {
