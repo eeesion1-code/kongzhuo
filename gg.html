@@ -1173,7 +1173,7 @@ function renderZy() {
   else if (old) h += '<div class="msg e">电脑超过 25 分钟没有更新，现在按了可能不会关。请联系 Claude。</div>';
   if (!u.real) h += '<div class="msg">现在是演练：按了会走一遍流程，网上的预约不会真的关。</div>';
   h += `<div class="kp"><div class="g"><small>可以关</small><b>${A.length}</b> 家</div><div><small>有早预约，不关</small><b>${B.length}</b> 家</div>${C.length ? `<div class="r w"><small>预约读不到，不关</small><b>${C.length}</b> 家　${esc(C.map(r => r.s).join('・'))}</div>` : ''}</div>`;
-  h += `<div class="card"><div class="ct">一键关</div><div class="note">试用期间电脑只会关${esc(u.wired.join('・'))}，其他店先只显示。食べログ・ホットペッパー・ぐるなび・Retty 都会关。Retty 的包间是一整天一笔，关了早上，当晚能订的包间也会变少。</div>`;
+  h += `<div class="card"><div class="ct">一键关</div><div class="note">试用期间电脑只会关${esc(u.wired.join('・'))}，其他店先只显示。食べログ・ホットペッパー・ぐるなび・Retty 都会关。只关早上，晚上照样能订。</div>`;
   if (sg) {
     h += `<div class="step"><span class="ok">✓ ${esc(sg[0])} ${esc(String(sg[1]).slice(5, 16))} 已下指令</span>${skd[0] && skd[0] !== '没有' ? `<div class="m">不管：${esc(skd.join('・'))}</div>` : ''}</div>`;
     if (u.stop) h += `<div class="msg e">${esc(u.stop)}</div>`;
