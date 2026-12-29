@@ -53,6 +53,7 @@ body.hasnav:has(input:focus,textarea:focus) nav#nav{display:none}
 .chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
 .chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .chips button.f1,.tjt tr.f1 td{background:rgba(234,88,12,.22)}.chips button.f2,.tjt tr.f2 td{background:rgba(220,38,38,.28)}.chips button.on.f1,.chips button.on.f2{color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.zyd{display:flex;gap:8px;align-items:center;margin-top:8px}.zyd input{flex:1;min-width:0;padding:10px 8px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.zyt tr.t{cursor:pointer}.zyq{display:grid;gap:6px;margin:8px 0}.zyq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 4px;font-size:15px;font-weight:700}.zyq button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .zyt{width:100%;border-collapse:collapse;font-size:15px}.zyt td{padding:8px 4px;border-bottom:1px solid var(--line)}.zyt td:nth-child(2){text-align:right}.zyt .no{font-weight:700}
 .zys{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:8px 0}.zys button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 4px;font-size:15px;font-weight:600}.zys button.on{background:var(--soft);color:var(--sub);text-decoration:line-through}
 .zyb{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700;background:var(--brand);color:#fff;margin-top:10px}.zyb.o{background:var(--card);color:var(--ink);border:1px solid var(--line)}.zyb:disabled{opacity:.45}
@@ -1125,13 +1126,18 @@ function ygNav() {
   if (tab !== 'yg') ygNav.last = tab;
 }
 // ===== 12/29 股东：「🌅 早预约」一键关 =====
-// 电脑 广告部/一键停预约/早预约_电脑.py 写 what=zy（k=sum 总头・st 每家店，没有客人资料）；关＝签名 zy|日期|关，撤销签名＝重新打开。21 点前可以先按，电脑到点才关。
-let ZY = null, zyErr = '', zyBusy = false, zyMsg = null, zySkip = {}, zyAsk = '';
-const zySum = () => ((ZY && ZY.rows) || []).find(r => r.k === 'sum'), zyRows = () => ((ZY && ZY.rows) || []).filter(r => r.k === 'st');
-const zyId = u => 'zy|' + u.d + '|关', zySg = u => { const m = ((ZY && ZY.sg) || {})[zyId(u)]; return m && m[0] ? m : null; };
+// 电脑 广告部/一键停预约/早预约_电脑.py 写 what=zy：k=sum 总头・st 明天每家店・day 往后每天一行（y 有早预约的店，x 读不到，off 现在关着的平台）。没有客人资料。
+// 指令＝签名：关 zy|日期|关（写了「马上」现在就关，没写＝那天的前一天 21 点关），恢复＝撤销它；不是从 APP 关的签 zy|日期|开。后签的算。
+let ZY = null, zyErr = '', zyBusy = false, zyMsg = null, zySkip = {}, zyAsk = '', zyDays = null, zyNow = false, zyTxt = '', zyOpen = '';
+const zySum = () => ((ZY && ZY.rows) || []).find(r => r.k === 'sum'), zyAll = () => ((ZY && ZY.rows) || []).filter(r => r.k === 'day');
+const zySg = (d, a) => { const m = ((ZY && ZY.sg) || {})['zy|' + d + '|' + a]; return m && m[0] ? m : null; };
+const zyCmd = d => { const c = zySg(d, '关'), o = zySg(d, '开'); return o && (!c || String(o[1]) > String(c[1])) ? { o } : c ? { c } : {}; };
 const zyOld = () => { const m = /^(\d+)-(\d+)-(\d+) (\d+):(\d+)/.exec((ZY && ZY.at) || ''); return !m || Date.now() - new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) > 25 * 6e4; };
 const zyRest = () => { const h = new Date(Date.now() + 9 * 36e5).getUTCHours(); return h >= 2 && h < 11; };
-const zyTyping = () => !!document.activeElement && document.activeElement.id === 'who';
+const zyTyping = () => !!document.activeElement && ['who', 'zyc', 'zyf', 'zye'].includes(document.activeElement.id);
+const zyMd = d => +d.slice(5, 7) + '/' + +d.slice(8), zyAdd = (d, n) => new Date(Date.UTC(+d.slice(0, 4), d.slice(5, 7) - 1, +d.slice(8) + n)).toISOString().slice(0, 10);
+const zySpan = (a, b) => { const L = []; for (let d = a; d <= b && L.length < 60; d = zyAdd(d, 1)) L.push(d); return L; };
+const zyList = L => { const o = []; L.forEach(d => { const k = o[o.length - 1]; if (k && zyAdd(k[1], 1) === d) k[1] = d; else o.push([d, d]); }); return o.map(k => k[0] === k[1] ? zyMd(k[0]) : zyMd(k[0]) + '〜' + zyMd(k[1])).join('、'); };
 async function loadZy() {
   if (zyBusy) return;
   zyBusy = true; if (tab === 'zy' && !zyTyping()) render();
@@ -1142,54 +1148,113 @@ async function loadZy() {
   zyBusy = false; if (tab === 'zy' && !zyTyping()) render();
 }
 setInterval(() => { if (tab === 'zy' && K && !document.hidden && !zyAsk) loadZy(); }, 60000);
-function zyPick(s) { zySkip[s] = !zySkip[s]; zyAsk = ''; render(); }
-function zyStep(a) { zyMsg = null; zyAsk = a; render(); }
-async function zyDo(undo) {
+function zyPick(s) { zySkip[s] = !zySkip[s]; render(); }
+function zyStep(a) { zyMsg = null; zyAsk = a; render(); const e = a && $('zyk'); if (e) e.scrollIntoView({ block: 'center' }); }
+function zySet(a, b) { zyDays = a && b ? zySpan(a <= b ? a : b, a <= b ? b : a) : null; zyAsk = ''; zyMsg = null; zyOpen = ''; render(); }
+function zyRange() { const a = $('zyf').value, b = $('zye').value; document.activeElement.blur(); if (a || b) zySet(a || b, b || a); }
+// 把打的字变成 {act, days, skip, now}；看不懂就写原因，不猜
+function zyParse(t, u) {
+  t = String(t || '').normalize('NFKC').replace(/20\d\d\s*[年\/.\-]\s*(?=\d)/g, ''); const all = (u.all || []).slice().sort((a, b) => b.length - a.length), first = u.d;
+  const find = x => { const o = []; all.forEach(s => { if (x.includes(s)) { o.push(s); x = x.split(s).join(' '); } }); return [o, x]; };
+  const skip = []; t = t.replace(/(除了|不管|不要关|别关|不关)([^,。;，；]*)/g, (m, a, b) => { const [o, x] = find(b); skip.push(...o); return o.length ? ' ' + x.replace(/以外|之外|都|全部/g, ' ') : m; });
+  if (/不要关|别关|不关|不管|除了/.test(t)) return { err: '「不关」的店没看懂，请写店名，例：除了赤坂' };
+  const [named, rest] = find(t), other = named.filter(s => !u.wired.includes(s));
+  if (other.length) return { err: '现在电脑只能处理' + u.wired.join('・') + '，' + other.join('・') + '还不行' };
+  let x = rest; const days = [], y0 = +first.slice(0, 4), p2 = n => String(n).padStart(2, '0');
+  const mk = (m, d, from) => { let k = `${y0}-${p2(m)}-${p2(d)}`; if (k < (from || zyAdd(first, -1))) k = `${y0 + 1}-${p2(m)}-${p2(d)}`; return +m >= 1 && +m <= 12 && zyAdd(k, 0) === k ? k : ''; };
+  let bad = ''; const add = (a, b) => { if (!a || !b || b < a) bad = '日期没看懂'; else days.push(...zySpan(a, b)); };
+  x = x.replace(/(\d{1,2})\s*[\/.月]\s*(\d{1,2})\s*[日号號]?(?:\s*(?:到|至|~|〜|-|–|—)\s*(?:(\d{1,2})\s*[\/.月]\s*)?(\d{1,2})\s*[日号號]?)?/g, (m, a, b, c, d) => { const s = mk(a, b); add(s, d ? s && mk(c || a, d, s) : s); return ' '; });
+  x = x.replace(/大后天/g, () => (days.push(zyAdd(first, 2)), ' ')).replace(/后天/g, () => (days.push(zyAdd(first, 1)), ' ')).replace(/明天/g, () => (days.push(first), ' '));
+  if (/今天|当天/.test(x)) return { err: '当天的早预约不能在这里关，最早是 ' + zyMd(first) };
+  const now = /马上|现在|立刻|立即/.test(x); x = x.replace(/21\s*点|\d+\s*点前?/g, ' ');
+  if (bad || /\d/.test(x)) return { err: '日期没看懂，请写成 1/27 或 1/27〜1/29' };
+  const op = /恢复|打开|重开|开放|放开|开/.test(x), cl = /关|停/.test(x);
+  if (op === cl) return { err: op ? '又有「关」又有「开」，请一次写一件' : '请写「关」或「恢复」' };
+  if (!days.length) return { err: '请写日期，例：1/27 或 1/27〜1/29' };
+  const L = [...new Set(days)].sort(), last = zyAdd(first, u.span - 1);
+  if (L[0] < first || L[L.length - 1] > last) return { err: `只能选 ${zyMd(first)}〜${zyMd(last)}` };
+  return { act: op ? 'open' : 'close', days: L, skip, now };
+}
+function zyRead() {
+  const u = zySum(); zyTxt = ($('zyc') || {}).value || ''; if (!u) return; if (document.activeElement) document.activeElement.blur();
+  const r = zyParse(zyTxt, u); zyMsg = null; zyAsk = '';
+  if (r.err) { zyMsg = ['e', r.err]; return render(); }
+  zyDays = r.days; zySkip = {}; r.skip.forEach(s => { zySkip[s] = true; }); zyNow = r.now; zyOpen = ''; zyStep(r.act);
+}
+// 选的日子里：能关的・能恢复的
+function zyPlan(u) {
+  const by = {}; zyAll().forEach(r => { by[r.d] = r; }); const D = (zyDays || [u.d]).filter(d => by[d]), w = u.wired[0], no = [], close = [], open = [];
+  D.forEach(d => { const r = by[d], c = zyCmd(d), y = r.y.find(x => x[0] === w);
+    if (r.off || c.c) open.push(d);
+    if (r.off.length === 4 || (c.c && !r.stop)) return;
+    if (y) no.push([d, `有 ${y[1]} 组早预约`]); else if (r.x.includes(w)) no.push([d, '预约读不到']); else if (zySkip[w]) no.push([d, '选了不关']); else if (c.c) no.push([d, '上次没关成，请先恢复再按']); else close.push(d); });
+  return { by, D, w, no, close, open };
+}
+async function zyDo(kind) {
   const u = zySum(); if (!u) return;
   if (zyRest()) { zyAsk = ''; return render(); }
-  const who = (($('who') || {}).value || '').trim();
+  const who = (($('who') || {}).value || '').trim(), p = zyPlan(u), L = kind === 'open' ? p.open : p.close;
   if (!who) { zyMsg = ['e', '请先写你的名字']; return render(); }
-  const sk = zyRows().map(r => r.s).filter(s => zySkip[s]), how = '关，不管：' + (sk.join('・') || '没有') + '｜完';
-  if (how.length > 190) { zyMsg = ['e', '不管的店选太多了，请少选几家']; return render(); }
+  const sk = (u.all || []).filter(s => zySkip[s]), how = kind === 'open' ? '开｜完' : '关，' + (zyNow ? '马上，' : '') + '不管：' + (sk.join('・') || '没有') + '｜完';
+  if (how.length > 190) { zyMsg = ['e', '不关的店选太多了，请少选几家']; return render(); }
+  if (!L.length) return;
   LS.set('ggWho', who); zyAsk = ''; zyMsg = ['', '保存中…']; render();
+  const send = async (ids, undo) => {
+    for (let i = 0; i < ids.length; i += 20) {
+      const q = ids.slice(i, i + 20), d = await api('&what=zydo&ids=' + encodeURIComponent(JSON.stringify(q)) + '&who=' + encodeURIComponent(who) + (undo ? '&act=undo' : '&how=' + encodeURIComponent(how)) + '&ctx=' + encodeURIComponent(JSON.stringify({ 店: '早预约', 类: '早预约', 摘: zyList(q.map(x => x.split('|')[1])) + (kind === 'open' ? ' 恢复' : ' 关') })));
+      if (d.error) throw new Error(d.error === 'device' ? '这台设备没登记' : d.error === 'owner' ? '这个密码不能按' : d.error);
+      ZY = d;
+    }
+  };
   try {
-    const d = await api('&what=zydo&ids=' + encodeURIComponent(JSON.stringify([zyId(u)])) + '&who=' + encodeURIComponent(who) + (undo ? '&act=undo' : '&how=' + encodeURIComponent(how)) + '&ctx=' + encodeURIComponent(JSON.stringify({ 店: '早预约', 类: '早预约', 摘: u.d + (undo ? ' 重新打开' : ' 关') })));
-    if (d.error) throw new Error(d.error === 'device' ? '这台设备没登记' : d.error === 'owner' ? '这个密码不能按' : d.error);
-    ZY = d; if (undo) zySkip = {}; zyMsg = ['s', undo ? '✓ 收到，电脑 1 分钟内开始打开' : '✓ 收到，电脑会照这个关'];
-  } catch (e) { zyMsg = ['e', '没保存：' + e.message]; }
+    if (kind === 'open') { const a = L.filter(d => zyCmd(d).c), b = L.filter(d => !zyCmd(d).c); await send(a.map(d => 'zy|' + d + '|关'), true); await send(b.map(d => 'zy|' + d + '|开'), false); }
+    else await send(L.map(d => 'zy|' + d + '|关'), false);
+    zySkip = {}; zyTxt = ''; zyMsg = ['s', `✓ 收到：${kind === 'open' ? '恢复' : '关'} ${zyList(L)}` + (kind === 'open' || zyNow ? '，电脑 1 分钟内开始' : '')];
+    [30, 60, 90, 150].forEach(t => setTimeout(() => { if (tab === 'zy' && !zyAsk) loadZy(); }, t * 1000));
+  } catch (e) { zyMsg = ['e', '没保存好：' + e.message + '。请看下面每天的状态，再按一次']; }
   render();
 }
+function zyState(r, u) {
+  const c = zyCmd(r.d), w = u.wired[0], y = r.y.find(x => x[0] === w), N = { T: '食べログ', H: 'ホットペッパー', G: 'ぐるなび', R: 'Retty' }, nm = s => s.split('').map(x => N[x]).join('・');
+  if (c.o && r.off) return r.say && /没打开/.test(r.say) ? `<span class="no">${esc(r.say)}</span>` : '正在恢复…';
+  if (r.stop) return `<span class="no">${esc(r.stop)}</span>`;
+  if (r.off.length === 4) return `<span class="ok">✓ 早上已关</span>${r.bad && r.chk ? `<br><span class="no">${esc(r.chk)}</span>` : ''}${!c.c && y ? `<br>另有 ${esc(y[1])} 组早预约要接` : ''}`;
+  if (r.err) return `<span class="no">${esc(nm(r.err))} 没关成</span>${r.off ? `，${esc(nm(r.off))} 已关` : ''}`;
+  if (r.off) return c.c ? `正在关，${esc(nm(r.off))} 已关` : `只有 ${esc(nm(r.off))} 关着`;
+  if (c.c) return !u.real ? '演练中，不会真的关' : /马上/.test(String(c.c[2] || '').split('不管：')[0]) || Date.now() >= new Date(+r.d.slice(0, 4), r.d.slice(5, 7) - 1, +r.d.slice(8) - 1, 21) ? '正在关…' : `已下指令，${zyMd(zyAdd(r.d, -1))} 21 点关`;
+  return y ? `有 ${esc(y[1])} 组早预约，不关` : r.x.includes(w) ? '预约读不到，不关' : '开着，可以关';
+}
 function renderZy() {
-  const u = zySum(), L = zyRows();
+  const u = zySum();
   $('at').textContent = ZY ? String(ZY.at || '').slice(5) + (zyBusy ? ' 读取中…' : ' 更新') : '';
   let h = tabsHtml();
   if (zyErr) h += `<div class="msg e">${esc(zyErr)}</div>`;
-  if (!u) return paint(h + `<div class="empty">${zyBusy ? '读取中…' : '电脑还没有传资料'}</div>`);
-  const sg = zySg(u), day = +u.d.slice(5, 7) + '/' + +u.d.slice(8) + '（' + u.w + '）', prev = new Date(+u.d.slice(0, 4), u.d.slice(5, 7) - 1, +u.d.slice(8) - 1, 21), late = Date.now() >= +prev, rest = zyRest(), old = rest || zyOld();
-  const skd = sg ? ((sg[2] || '').split('不管：')[1] || '').split('｜')[0].split('・') : [], isSk = s => sg ? skd.includes(s) : !!zySkip[s];
-  const A = L.filter(r => r.r === '可以关'), B = L.filter(r => r.r === '有早预约'), C = L.filter(r => r.r === '读不到'), w = L.find(r => u.wired.includes(r.s));
-  h += `<div class="card"><div class="ct">🌅 ${esc(day)}的早预约</div><div class="note">早预约＝${esc(u.line)} 以前的预约。前一天 21 点前进来的都要接，有早预约的店不能关。</div></div>`;
+  if (!u || !zyAll().length) return paint(h + `<div class="empty">${zyBusy ? '读取中…' : '电脑还没有传资料'}</div>`);
+  const p = zyPlan(u), rest = zyRest(), old = rest || zyOld(), w = p.w, D = p.D, a = D[0] || u.d, b = D[D.length - 1] || u.d, one = D.length === 1 ? p.by[D[0]] : null, last = zyAdd(u.d, u.span - 1), ds = old ? 'disabled' : '';
   if (rest) h += '<div class="msg e">凌晨 2 点到上午 11 点电脑不收指令，11 点再按。</div>';
-  else if (old) h += '<div class="msg e">电脑超过 25 分钟没有更新，现在按了可能不会关。请联系 Claude。</div>';
+  else if (old) h += '<div class="msg e">电脑超过 25 分钟没有更新，现在按了可能不会动。请联系 Claude。</div>';
   if (!u.real) h += '<div class="msg">现在是演练：按了会走一遍流程，网上的预约不会真的关。</div>';
-  h += `<div class="kp"><div class="g"><small>可以关</small><b>${A.length}</b> 家</div><div><small>有早预约，不关</small><b>${B.length}</b> 家</div>${C.length ? `<div class="r w"><small>预约读不到，不关</small><b>${C.length}</b> 家　${esc(C.map(r => r.s).join('・'))}</div>` : ''}</div>`;
-  h += `<div class="card"><div class="ct">一键关</div><div class="note">试用期间电脑只会关${esc(u.wired.join('・'))}，其他店先只显示。食べログ・ホットペッパー・ぐるなび・Retty 都会关。只关早上，晚上照样能订。</div>`;
-  if (sg) {
-    h += `<div class="step"><span class="ok">✓ ${esc(sg[0])} ${esc(String(sg[1]).slice(5, 16))} 已下指令</span>${skd[0] && skd[0] !== '没有' ? `<div class="m">不管：${esc(skd.join('・'))}</div>` : ''}</div>`;
-    if (u.stop) h += `<div class="msg e">${esc(u.stop)}</div>`;
-    else h += `<table class="zyt">${u.pl.map(p => `<tr><td>${esc(p.p)}</td><td>${p.st === '关' ? `<span class="ok">✓ ${esc(p.did)} ${u.real ? '已关' : '演练过'}</span>` : p.st === '错' ? `<span class="no">${esc(p.did)} 没关成</span>` : late ? '马上关' : esc(p.at) + ' 送出'}</td></tr>`).join('')}</table>`;
-    h += u.chk ? `<div class="${u.bad ? 'msg e' : 'step ok'}">${esc(u.chk)}</div>` : u.stop ? '' : '<div class="note">全部送出 25 分钟后，电脑会再查一次有没有真的关掉。</div>';
-    h += zyAsk === 'open' ? `<div class="step"><b>把${esc(u.wired.join('・'))}${esc(day)}的早预约重新打开？</b></div><button class="zyb" onclick="zyDo(1)">确认打开</button><button class="zyb o" onclick="zyStep('')">不打开</button>` : `<button class="zyb o" ${rest ? 'disabled' : ''} onclick="zyStep('open')">撤销，重新打开</button>`;
+  const msg = zyMsg ? `<div class="${zyMsg[0] === 'e' ? 'no' : zyMsg[0] === 's' ? 'ok' : 'm'}" style="margin-top:8px">${esc(zyMsg[1])}</div>` : '';
+  h += `<div class="card"><div class="ct">⌨️ 打指令</div><div class="note">例：关新宿 1/27〜1/29 早预约　／　恢复新宿 1/27 早预约</div><div class="zyd"><input id="zyc" maxlength="100" placeholder="在这里打指令" value="${esc(zyTxt)}" oninput="zyTxt=this.value" onkeydown="if(event.key==='Enter'&&!event.isComposing)zyRead()"><button class="zyb" style="width:auto;margin:0;padding:11px 18px;font-size:16px" onclick="zyRead()">执行</button></div>${zyAsk ? '' : msg}</div>`;
+  if (!zyAsk) h += `<div class="card"><div class="ct">📅 或者选日子</div><div class="zyd"><input type="date" id="zyf" min="${u.d}" max="${last}" value="${a}" onchange="zyRange()"><span>〜</span><input type="date" id="zye" min="${u.d}" max="${last}" value="${b}" onchange="zyRange()"></div><div class="zyq" style="grid-template-columns:repeat(4,1fr)">${[['明天', 1], ['3 天', 3], ['7 天', 7], ['14 天', 14]].map(([t, n]) => `<button class="${D.length === n && a === u.d && b === zyAdd(u.d, n - 1) ? 'on' : ''}" onclick="zySet('${u.d}','${zyAdd(u.d, n - 1)}')">${t}</button>`).join('')}</div>${D.length && D.length !== zySpan(a, b).length ? `<div class="note">只选了 ${esc(zyList(D))}</div>` : ''}</div>`;
+  if (zyAsk) {
+    const op = zyAsk === 'open', L = op ? p.open : p.close, soon = L.length && L.every(d => Date.now() >= new Date(+d.slice(0, 4), d.slice(5, 7) - 1, +d.slice(8) - 1, 21));
+    h += `<div class="card" id="zyk" style="border:2px solid var(--brand)"><div class="ct">${op ? '恢复' : '关'}${esc(w)}的早预约？</div>`;
+    if (!L.length) h += `<div class="msg e">${op ? '选的日子没有关着的，不用恢复。' : '选的日子没有能关的。'}</div>`; else h += `<div class="step"><b>${op ? '恢复' : '关'}：${esc(zyList(L))}（${L.length} 天）</b><div class="m">${op ? '四个平台都打开，早上又可以网上预约。' : '只关早上：' + [...new Set(L.map(d => p.by[d].line))].sort().reverse().map(x => esc(zyList(L.filter(d => p.by[d].line === x))) + ' 是 ' + esc(x) + ' 前').join('，') + '。晚上照样能订。'}</div></div>`;
+    if (!op && p.no.length) h += `<div class="note">不关：${esc(p.no.map(x => zyMd(x[0]) + ' ' + x[1]).join('、'))}</div>`;
+    if (!op && L.length && !soon) h += `<div class="step"><span class="t">什么时候关</span><div class="zyq" style="grid-template-columns:1fr 1fr"><button class="${zyNow ? '' : 'on'}" onclick="zyNow=false;render()">每天的前一天 21 点</button><button class="${zyNow ? 'on' : ''}" onclick="zyNow=true;render()">现在马上</button></div><div class="note">${zyNow ? '现在起这几天早上就订不了。ぐるなび 一家最多放 5 天，放不下的到前一天 21 点再关。' : '前一天 21 点前进来的早预约照样接；到时有早预约的那天就不关。'}</div></div>`;
+    if (L.length) h += `<div class="step"><span class="t">你的名字</span><div class="row2"><input id="who" placeholder="谁下的指令" value="${esc(LS.get('ggWho', ''))}"></div></div>${msg}<button class="zyb" ${ds} onclick="zyDo('${zyAsk}')">确认${op ? '恢复' : '关'}</button>`;
+    h += `<button class="zyb o" onclick="zyStep('')">取消</button></div>`;
   } else {
-    if (u.say) h += `<div class="note">${esc(u.say)}</div>`;
-    h += `<div class="step"><span class="t">不要关的店，点一下</span><div class="zys">${A.map(r => `<button class="${isSk(r.s) ? 'on' : ''}" onclick="zyPick(${jq(r.s)})">${esc(r.s)}</button>`).join('') || '<span class="note">没有可以关的店</span>'}</div></div>`;
-    const go = A.filter(r => !isSk(r.s)), can = w && w.r === '可以关' && !isSk(w.s);
-    if (zyAsk === 'close') h += `<div class="step"><b>关掉${esc(day)}${esc(u.line)} 以前的网上预约？</b><div class="m">电脑会关：${can ? esc(w.s) : '没有'}　只显示：${esc(go.filter(r => !u.wired.includes(r.s)).map(r => r.s).join('・') || '没有')}</div><div class="m">${late ? '现在就开始关。' : '为了 21 点左右客人页刚好关上，电脑会从 ' + esc(u.pl.map(p => p.at).sort()[0]) + ' 起先后送出。'}关之前会再查一次预约，有早预约就不关。</div></div><button class="zyb" onclick="zyDo(0)">确认关</button><button class="zyb o" onclick="zyStep('')">先不关</button>`;
-    else h += `<button class="zyb" ${can && !old ? '' : 'disabled'} onclick="zyStep('close')">剩余 ${go.length} 家全部关</button>${can ? '' : `<div class="note">${esc(u.wired.join('・'))}${!w ? '没有资料' : isSk(w.s) ? '选了不管' : w.r === '有早预约' ? `有 ${esc(w.n)} 组早预约` : '预约读不到'}，现在没有电脑能关的店。</div>`}`;
+    h += `<div class="card"><div class="ct">${esc(zyList(D))} 一键操作</div><div class="note">试用期间电脑只会处理${esc(w)}，其他店先只显示。食べログ・ホットペッパー・ぐるなび・Retty 都会关，只关早上，晚上照样能订。</div><button class="zyb" ${p.close.length && !old ? '' : 'disabled'} onclick="zyNow=false;zyStep('close')">关早预约${p.close.length ? `（${esc(w)} ${p.close.length} 天）` : ''}</button><button class="zyb o" ${p.open.length && !old ? '' : 'disabled'} onclick="zyStep('open')">恢复早预约${p.open.length ? `（${esc(w)} ${p.open.length} 天）` : ''}</button>`;
+    h += `<details style="margin-top:10px"><summary>指定不关的店${(u.all || []).some(s => zySkip[s]) ? '：' + esc(u.all.filter(s => zySkip[s]).join('・')) : ''}</summary><div class="zys">${(u.all || []).map(s => `<button class="${zySkip[s] ? 'on' : ''}" onclick="zyPick(${jq(s)})">${esc(s)}</button>`).join('')}</div></details></div>`;
   }
-  h += `<div class="row2" style="margin-top:10px"><input id="who" placeholder="你的名字" value="${esc(LS.get('ggWho', ''))}"></div>${zyMsg ? `<div class="${zyMsg[0] === 'e' ? 'no' : zyMsg[0] === 's' ? 'ok' : 'm'}">${esc(zyMsg[1])}</div>` : ''}</div>`;
-  if (B.length) h += `<div class="card"><div class="ct">有早预约的店（${B.length} 家）</div><table class="zyt">${B.slice().sort((a, b) => String(a.m).localeCompare(String(b.m))).map(r => `<tr><td>${esc(r.s)}</td><td>${esc(r.n)} 组　最早 ${esc(/^\d{4}$/.test(r.m) ? r.m.slice(0, 2) + ':' + r.m.slice(2) : r.m || '')}</td></tr>`).join('')}</table></div>`;
+  const n = r => (u.all || []).length - r.y.length - r.x.length, shops = r => `<table class="zyt">${r.y.slice().sort((x, y) => String(x[2]).localeCompare(String(y[2]))).map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])} 组　最早 ${esc(/^\d{4}$/.test(x[2]) ? x[2].slice(0, 2) + ':' + x[2].slice(2) : x[2] || '')}</td></tr>`).join('') || '<tr><td>没有</td><td></td></tr>'}</table>`;
+  if (one) {
+    h += `<div class="card"><div class="ct">🌅 ${esc(zyMd(one.d))}（${esc(one.w)}）　${esc(w)}：${zyState(one, u)}</div><div class="note">早预约＝${esc(one.line)} 以前的预约。</div></div><div class="kp"><div class="g"><small>没有早预约，可以关</small><b>${n(one)}</b> 家</div><div><small>有早预约，不关</small><b>${one.y.length}</b> 家</div>${one.x.length ? `<div class="r w"><small>预约读不到，不关</small><b>${one.x.length}</b> 家　${esc(one.x.join('・'))}</div>` : ''}</div><div class="card"><div class="ct">有早预约的店（${one.y.length} 家）</div>${shops(one)}</div>`;
+  } else h += `<div class="card"><div class="ct">🌅 每天的早预约（${D.length} 天）</div><div class="note">点一天看是哪些店。</div><table class="zyt">${D.map(d => p.by[d]).map(r => `<tr class="t" onclick="zyOpen=zyOpen==='${r.d}'?'':'${r.d}';render()"><td><b>${esc(zyMd(r.d))}（${esc(r.w)}）</b><br><small>${r.y.length} 家有早预约${r.x.length ? `・${r.x.length} 家读不到` : ''}</small></td><td>${esc(w)}：${zyState(r, u)}</td></tr>${zyOpen === r.d ? `<tr><td colspan="2" style="text-align:left">${shops(r)}</td></tr>` : ''}`).join('')}</table></div>`;
   paint(h);
+  [['zyf', a], ['zye', b], ['zyc', zyTxt]].forEach(([i, v]) => { const e = $(i); if (e && e !== document.activeElement && e.value !== v) e.value = v; });   // paint 会留住旧的输入，日期要跟着选的日子走
 }
 function render() {
   ygNav();
