@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <base href="../">
-<meta name="test-base" content="41d7567f339e">
+<meta name="test-base" content="c6ed5e7f5f69">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>空桌一览</title>
@@ -111,6 +111,10 @@ h1{font-size:20px;margin:0;flex:1;letter-spacing:.5px}
 .stat.sales{cursor:pointer}
 /* 11/27 用户：今日营业额的框拉长＋同一时间和上周同星期・去年同星期比 */
 .stat.sales.wide{grid-column:1/-1}.scmpw{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:13px;color:var(--sub);line-height:1.6}.scmpw .scmp{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.scmpw .scmp b{color:var(--ink);font-size:15px}.scmpw .scmp .dl{font-weight:800;font-size:15px}.scmpw small{display:inline;font-size:11.5px}
+/* 12/29 股东：今日营业额右边的空位显示哪家店因为异常没有营业额 */
+.nyrow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.nyrow>div:first-child{min-width:0}
+.nybox{flex:0 1 auto;max-width:56%;border:1.5px solid var(--over);background:var(--overBg);color:var(--over);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.45;text-align:left;font-family:inherit;cursor:pointer}.nybox b,.stat.sales .nybox b{display:block;color:var(--over);font-size:16px;line-height:1.35}.nybox.done,.nybox.done b,.stat.sales .nybox.done b{border-color:var(--line);background:var(--soft);color:var(--sub)}
+#nyd .nyc{background:var(--card);border:1px solid var(--over);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13.5px;line-height:1.6}#nyd .nyc p{margin:4px 0}#nyd .nyf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#nyd input,#nyd select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0;flex:1 1 120px}#nyd button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:var(--brand);color:#fff}#nyd button.x{background:none;border:1px solid var(--line);color:var(--sub);font-weight:400}
 /* 11/15 三幸園专属页面：集团｜三幸園 切换 */
 .svco{display:flex;gap:8px;margin:0 0 10px}.svco button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 8px;font-size:15px;font-weight:700}.svco button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 #salesView{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -589,6 +593,7 @@ button:active,nav button:active,a:active{opacity:.6}
   <div id="banner"></div>
   <div id="rlhint"></div>
   <div class="stats" id="stats"></div>
+  <div id="nyd"></div>
   <div class="tools">
     <input id="q" placeholder="🔍 搜店名 / 地区" oninput="onSearch()">
     <button class="sortbtn" id="sort" onclick="toggleSort()"></button>
@@ -698,7 +703,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v281';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v281 12/28：资金页月底大字换成股东的算法（当月付上个月的成本）　v279 12/28：资金页加「🤝 别人欠我们的」明细，只给股东（股东「做好上线APP」）　v277 12/27：日历涨跌标颜色（▲ 绿・▼ 红），选中框画到格子外面不压字（股东）　v276 12/27：繁忙日排位日历每格加去年同星期人数和涨跌；12/30 改对去年 12/30（年末按日期，股东）　v255 12/21：签证资料加 小天・東勝・順豊曜 和「全部」（按截止日排），写出证日・年数（股东「其他公司也上线」）　v253 12/19：排位检查可以 0 回转（不再按 15 分钟提醒回转太紧，股东「也改」）　v252 12/19：营业额预测新算法（平日混 2 成・364 天前同星期几・12/26〜29 对同星期几）＋去年同期同一套对齐＋预测准不准写新算法回测（股东「一起改了，然后上线APP」）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v286';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v281 12/28：资金页月底大字换成股东的算法（当月付上个月的成本）　v279 12/28：资金页加「🤝 别人欠我们的」明细，只给股东（股东「做好上线APP」）　v277 12/27：日历涨跌标颜色（▲ 绿・▼ 红），选中框画到格子外面不压字（股东）　v276 12/27：繁忙日排位日历每格加去年同星期人数和涨跌；12/30 改对去年 12/30（年末按日期，股东）　v255 12/21：签证资料加 小天・東勝・順豊曜 和「全部」（按截止日排），写出证日・年数（股东「其他公司也上线」）　v253 12/19：排位检查可以 0 回转（不再按 15 分钟提醒回转太紧，股东「也改」）　v252 12/19：营业额预测新算法（平日混 2 成・364 天前同星期几・12/26〜29 对同星期几）＋去年同期同一套对齐＋预测准不准写新算法回测（股东「一起改了，然后上线APP」）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -937,6 +942,69 @@ function svByHourTbl(ds) {
     return `<tr><td>${hh}:00</td><td><b>${f(a)}</b></td><td>${f(b)}${a && b ? ' ' + svDl(a[0], b[0]) : ''}</td><td>${f(c)}${a && c ? ' ' + svDl(a[0], c[0]) : ''}</td></tr>`; }).join('');
   return rows ? `<table class="svcmpt"><tr><th>到几点</th><th>这天</th><th>上周同星期</th><th>去年同星期</th></tr>${rows}</table><div class="svnote">到每个整点为止的营业额（含没结账的单）。没标的＝实时程序当时的读数（11/12 起每天存）；「下单」＝收银台按下单时间累计（2026/11 起）；「估」＝整天 × 同星期通常到那时的比例。增减是这天比那天。</div>` : '';
 }
+// ===== 12/29 股东：「这个地方显示哪一家店铺因为异常未有营业额」 =====
+// 和电脑的断网报警（上班人数.py check_offline）同一个意思：收银台营业额 0、在店也 0，而且
+//   ① 考勤机也没连上（17:00 起）→ 多半店里断网；② 考勤机连着、有人在班（20:00 起）→ 多半收银机没上传。
+//   只算最近 30 天有 3 天以上营业额的店（停业的不列）；有营业额的店不到 10 家＝程序／后台问题，不列。签名借用「预约异常处理」表（what=ycd／ycdo，编号 ny| 开头）。
+const NY_SHORT = {"赤坂見附｜奥羽本荘(ID)×京の里久×OOUHONSOU×KYONORIKYU赤坂見附":"赤坂","赤羽｜もてなし屋(ID)×京の里久赤羽店":"赤羽","池袋｜権兵衛×権兵衛のいろり屋池袋店":"池袋11F","池袋｜団欒(ID)×団欒2×鈴の音池袋店":"池袋4F","池袋｜夕凪x鳥一筋池袋店":"池袋7F","上野｜まとめ×いろり屋×権兵衛2×いろり屋2上野店":"上野新8F","上野｜まとめｘ八かい×ミート渦潮上野店":"上野8F","上野｜稲ノ和×渦潮上野店":"上野2F","上野｜上野商店(ID)上野店":"上野商店","上野｜鳥一筋(ID)×夕凪上野店":"上野4F","上野｜もてなし屋上野店":"御徒町","大宮｜権兵衛のいろり屋大宮店(ID)X権兵衛大宮店":"大宮","川越｜稲ノ和川越店":"川越","川崎｜京の里久(ID)×もてなし屋ｘ京の里久2川崎店":"川崎1","川崎｜47都道府県の日本酒と炉端焼き稲ノ和川崎店":"川崎2","錦糸町｜稲ノ和×渦潮(ID)錦糸町店":"錦糸町","品川｜渦潮":"品川2","渋谷｜もてなし屋(ID)×もてなしや×京の里久1×京の里久2渋谷店":"渋谷","新宿｜鳥一筋(ID)×夕凪新宿店":"新宿","新橋｜まとめｘ権兵衛×権兵衛のいろり屋新橋店":"新橋3","新橋｜まとめｘ鈴の音×団欒×だんらん新橋店":"新橋1","新橋｜稲の和(ID)×稲の和2×渦潮×渦潮2新橋店":"新橋2","立川｜渦潮立川ｘ稲の和立川":"立川","立川｜権兵衛のいろり屋(ID)X権兵衛立川店":"立川","千葉｜いなのわ(ID)×稲の和×渦潮千葉店":"千葉","八王子｜まとめX腹ペコ本舗×鳥一筋八王子店":"八王子","船橋｜炉端とおでんと野菜巻き弥吉船橋店":"船橋","本厚木｜京の里久・もてなし屋本厚木店":"本厚木","町田｜京の里久町田店":"町田5F","町田｜権兵衛×いろり屋町田店":"町田2F","有楽町｜いいとこ鷄(ID)×魚馬る有楽町店":"有楽町2","有楽町｜稲ノ和有楽町店":"有楽町1"};
+let NYSG = null, nyAt = 0, nyOpen = false, nyMsg = '', nyBusy = false, nyLast = '';
+const nyKey = x => String(x || '').replace(/[◆★\s　]/g, '').replace('（已结账）', '');
+const nyName = s => NY_SHORT[nyKey(s.label)] || s.name;
+const nyN = x => String(x || '').replace(/\(ID\)|（已结账）|[◆★\s　]/g, '');
+const nyId = s => 'ny|' + svLiveDay() + '|' + nyName(s);
+function nyHist(s) {   // 最近 30 天：有营业额几天、最近一天是哪天多少；历史还没读到＝null
+  if (!SVG || !SVG.map) return null;
+  const k = nyN(s.name), ld = svLiveDay(); let n = 0, last = null;
+  for (let i = 1; i <= 30; i++) { const d = svAdd(ld, -i), x = SVG.map[d], r = x && x.s && x.s.find(y => y[0] === s.area && nyN(y[1]) === k); if (r && r[2] > 0) { n++; if (!last) last = [d, r[2]]; } }
+  return { n, last };
+}
+function nyList() {
+  if (!D || !D.owner || D.sk || !D.stores) return [];
+  const t = parseT(D.stamp); if (!t || svLiveDay() !== svToday()) return [];
+  const hm = (t.getHours() + (t.getHours() < 6 ? 24 : 0)) * 60 + t.getMinutes(); if (hm < 17 * 60) return [];
+  if (D.stores.filter(s => yenNum(s.sales) > 0).length < 10) return [];
+  return D.stores.filter(s => s.name !== '三幸園' && !yenNum(s.sales) && !(s.ppl > 0) && !s.busy).map(s => {
+    const f = s.staff || {}, off = /考勤机没连上/.test(f.note || ''), st = (+f.sy || 0) + (+f.xs || 0);
+    if (!off && !(hm >= 20 * 60 && st > 0)) return null;
+    const h = nyHist(s); if (h && h.n < 3) return null;
+    return { s, off, st, h, name: nyName(s), id: nyId(s) };
+  }).filter(Boolean);
+}
+function nyLoad() {   // 有异常时才读签名，5 分钟内不重读
+  if (nyBusy || Date.now() - nyAt < 5 * 60000) return;
+  nyBusy = true; nyAt = Date.now();
+  fetch(API + '?fmt=json&what=ycd' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => { if (d && d.m) NYSG = d.m; }).catch(() => {}).finally(() => { nyBusy = false; if (D) render(); });
+}
+function nyBox() {
+  const L = nyList(); if (!L.length) return '';
+  nyLoad();
+  const sg = NYSG || {}, un = L.filter(x => !sg[x.id]), show = (un.length ? un : L);
+  return `<button class="nybox${un.length ? '' : ' done'}" onclick="event.stopPropagation();nyTog()">${un.length ? `⚠ 异常没营业额 ${L.length} 家` : `✓ 没营业额 ${L.length} 家・已处理`}<b>${show.slice(0, 3).map(x => esc(x.name)).join('、')}${show.length > 3 ? ` 等 ${show.length} 家` : ''}</b>${un.length ? (un.every(x => x.off) ? '多半店里断网' : '收银机可能没上传') : ''} ›</button>`;
+}
+function nyTog() { nyOpen = !nyOpen; nyMsg = ''; nyDraw(true); }
+function nyDraw(force) {   // 展开的说明放在统计格子外面，每 30 秒刷新时正在填字就不重画
+  const el = document.getElementById('nyd'); if (!el) return;
+  if (!force && el.contains(document.activeElement)) return;
+  const L = nyOpen ? nyList() : [], sg = NYSG || {};
+  const w0 = (document.getElementById('nyw') || {}).value || LS.get('nyWho') || '';
+  const h = !L.length ? '' : `<div class="nyc">` + L.map(x => {
+    const g = sg[x.id], y = x.h && x.h.last;
+    return `<p><b>${esc(x.name)}</b>（${esc(x.s.name)}）<br>到 ${esc((D.stamp || '').split(' ').pop().slice(0, 5))} 收银台营业额 0、在店 0 人。${x.off ? '考勤机也没连上，多半是店里断网。' : `考勤机连着、${x.st} 人在班，多半是收银机没上传。`}${y ? `<br>${svMD(y[0])} 整天 ${man(y[1])}；上面的合计没有这家今天的营业额。` : ''}${g ? `<br>✓ ${esc(g[0])}　${esc(g[2])}　${esc(String(g[1]).slice(5, 16))}` : ''}</p>`; }).join('')
+    + (L.some(x => !sg[x.id]) ? `<div class="nyf"><input id="nyw" placeholder="谁已处理（名字）" maxlength="20" value="${esc(w0)}"><select id="nyh"><option value="">怎么处理的</option><option>已联系店里查网络</option><option>已恢复，等数据补上</option><option>今天店休</option></select><button onclick="nySign()">签名</button></div>` : '')
+    + `<div class="nyf"><button class="x" onclick="nyTog()">收起</button></div>${nyMsg}</div>`;
+  if (force || h !== nyLast) { el.innerHTML = h; nyLast = h; }
+}
+async function nySign() {
+  const who = document.getElementById('nyw').value.trim(), how = document.getElementById('nyh').value, L = nyList().filter(x => !(NYSG || {})[x.id]);
+  if (!who || !how) { alert(!who ? '请写名字' : '请选怎么处理的'); return; }
+  LS.set('nyWho', who);
+  try {
+    const d = await fetch(API + '?fmt=json&what=ycdo' + KQ() + '&ids=' + encodeURIComponent(JSON.stringify(L.map(x => x.id))) + '&who=' + encodeURIComponent(who) + '&how=' + encodeURIComponent(how) + '&ctx=' + encodeURIComponent(JSON.stringify({ 店: L.map(x => x.name).join('・'), 类: '没营业额', 摘: '收银台 0 円' })), { cache: 'no-store' }).then(r => r.json());
+    if (!d || d.error || !d.m) throw new Error(d && d.error || '后台没有回数据');
+    NYSG = d.m; nyAt = Date.now(); nyMsg = '<div>✓ 已签名</div>';
+  } catch (e) { nyMsg = `<div style="color:var(--over)">没保存：${esc(e.message)}</div>`; }
+  render(); nyDraw(true);
+}
 function homeSalesCard() {
   const ld = svLiveDay(), past = ld !== svToday();
   if (past && D.owner) svPrefetch();
@@ -944,7 +1012,8 @@ function homeSalesCard() {
   const lab = (past ? svMD(ld) + '（' + svWk(ld) + '）营业额（含税）' : '今日营业额（含税）');
   if (h) { const ne = h.est ? h.est.length : 0;
     return `<div class="stat sales wide" onclick="openSales()"><small>${lab}›</small><b>${esc(yen(h.t))}</b><small>${ne ? `收银后台（其中 ${ne} 家还是实时估计）` : '收银后台的数'}${D.sales ? `　实时最后读数 ${esc(D.sales)}` : ''}</small></div>`; }
-  return `<div class="stat sales wide" onclick="openSales()"><small>${lab}›</small><b>${esc(D.sales || '—')}</b>${D.salesEx ? `<small>税抜 ${esc(D.salesEx)}${past ? '（实时最后读数）' : ''}</small>` : ''}${past ? '' : homeSalesCmp()}</div>`;
+  const mainS = `<small>${lab}›</small><b>${esc(D.sales || '—')}</b>${D.salesEx ? `<small>税抜 ${esc(D.salesEx)}${past ? '（实时最后读数）' : ''}</small>` : ''}`, ny = past ? '' : nyBox();
+  return `<div class="stat sales wide" onclick="openSales()">${ny ? `<div class="nyrow"><div>${mainS}</div>${ny}</div>` : mainS}${past ? '' : homeSalesCmp()}</div>`;
 }
 function render() {
   progScroll();   // v80：重画后页面变短时浏览器自己调的滚动不算「人在滑」
@@ -1008,6 +1077,7 @@ function render() {
     `<div class="stat"><small>营业中</small><b>${openShops}<em> 家</em></b>${airOpen ? `<small>其中 ${airOpen} 家没有桌位数据</small>` : ''}</div>` +
     `<div class="stat"><small>空桌</small><b class="g">${free}<em> / ${n}</em></b></div>` +
     `<div class="stat"><small>在店</small><b>${D.ppl != null ? D.ppl : '—'}<em> 人</em></b></div>`);
+  nyDraw();
   document.getElementById('sort').textContent = sortBy === 'free' ? '空桌多→少' : '按地区';
   const areas = [...new Set(D.stores.map(s => s.area).filter(Boolean))];
   patchList(document.getElementById('chips'), ['', ...areas].map(a =>   // 11/14：只换变了的按钮，横向滑过的地区按钮不会被弹回最左边
