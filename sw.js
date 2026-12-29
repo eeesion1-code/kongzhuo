@@ -2,7 +2,7 @@
 // 11/14 用户：网页卡 → 打开 APP 时先上网拿新网页，1.5 秒没拿到就先用手机里存的（网上那份照样存起来，下次就是新的）；
 //   换版本靠网页里的 checkUpdate（发现 sw.js 版本变了就重新载入）。
 //   kz-data＝网页自己存的营业额历史（换版本时不删）。
-const V = 'kongzhuo-v287';
+const V = 'kongzhuo-v288';
 const KEEP = ['kz-data'];
 const SHELL = ['./', './index.html', './pj.html', './gg.html', './kj.html', './kc.html', './vz.html', './sp.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && !KEEP.includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('kongzhuo-') && k !== V && !KEEP.includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
