@@ -23,6 +23,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;padding-left:10px!important;padding-right:10px!important;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:14.5px;font-weight:600}
 .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 12/29 股东：手机上按钮固定 3 行，左右滑动（只管最上面那排 #tabs，页面里的小按钮不变；电脑照旧全部摊开） */
+@media (max-width:700px){#tabs{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:4px 16px 10px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
 .ct{font-weight:700;font-size:15.5px;margin-bottom:4px}
 .note{font-size:13px;color:var(--sub);line-height:1.65;margin:4px 0}
@@ -120,7 +122,7 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v65';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
+const APPV = 'kuaiji-v66';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
 // v56：   // 12/11 🔎 当月预估表异常：每条写表格第几行・第几列，改每周五查上周五〜本周四
 // v55：   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
 // v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
@@ -213,11 +215,21 @@ function labShow() {
 }
 function go(t) { tab = t; LS.set('acTab', t); sendMsg = ''; render(); window.scrollTo(0, 0); if (t === 'td') tdLoad(); if (t === 'sx') loadSx(); if (t === 'msg') loadRq(); if (t === 'ns') loadNs(); if (t === 'cy') loadCy(); if (t === 'nh') loadNh(); if (t === 'zl') loadZl(); if (t === 'pt' || t === 'ppy' || t === 'rf' || t === 'bb' || t === 'gz' || t === 'wc' || t === 'bk' || t === 'fk' || t === 'cfo' || t === 'cash' || t === 'pay') loadPt(); }
 function ask(t) { const nm = TABS.find(x => x[0] === t)[1]; draft = `【${nm}】`; go('msg'); setTimeout(() => { const e = $('mv'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 50); }
+/* 12/29 手机 3 行滑动：重画以后留在原来滑到的位置；换了页、选中的按钮又不在画面里，才滑过去 */
+function tabsSee(x) {
+  const w = $('tabs'), b = w.querySelector('.on'); w.scrollLeft = x;
+  if (!b || w.scrollWidth <= w.clientWidth || tabsSee.t === tab) return;
+  tabsSee.t = tab;
+  const r = b.getBoundingClientRect(), q = w.getBoundingClientRect();
+  if (r.left < q.left + 8 || r.right > q.right - 8) w.scrollLeft += r.left - q.left - (q.width - r.width) / 2;
+}
 function render() {
   if (OW_TABS.indexOf(tab) >= 0 && !isOw()) tab = 'sx';
   $('keybox').style.display = 'none'; $('main').style.display = 'block';
   $('age').textContent = AC && AC.now ? AC.now.slice(5) + ' 更新' : '';
+  const tbX = $('tabs').scrollLeft;
   $('tabs').innerHTML = tabsOf().map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="go(${jq(k)})">${n}</button>`).join('');
+  tabsSee(tbX);
   let h = '';
   if (tab === 'td') h += renderTd();
   else if (tab === 'sx') h += renderSx();
