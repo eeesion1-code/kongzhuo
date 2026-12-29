@@ -1775,7 +1775,7 @@ function renderZy() {
     h += `<div class="step"><span class="ok">✓ ${esc(sg[0])} ${esc(String(sg[1]).slice(5, 16))} 已下指令</span>${skd[0] && skd[0] !== '没有' ? `<div class="m">不管：${esc(skd.join('・'))}</div>` : ''}</div>`;
     if (u.stop) h += `<div class="msg e">${esc(u.stop)}</div>`;
     else h += `<table class="zyt">${u.pl.map(p => `<tr><td>${esc(p.p)}</td><td>${p.st === '关' ? `<span class="ok">✓ ${esc(p.did)} ${u.real ? '已关' : '演练过'}</span>` : p.st === '错' ? `<span class="no">${esc(p.did)} 没关成</span>` : late ? '马上关' : esc(p.at) + ' 送出'}</td></tr>`).join('')}</table>`;
-    h += u.chk ? `<div class="${u.bad ? 'msg e' : 'step ok'}">${esc(u.chk)}</div>` : u.stop ? '' : '<div class="note">全部送出 20 分钟后，电脑会再查一次有没有真的关掉。</div>';
+    h += u.chk ? `<div class="${u.bad ? 'msg e' : 'step ok'}">${esc(u.chk)}</div>` : u.stop ? '' : '<div class="note">全部送出 25 分钟后，电脑会再查一次有没有真的关掉。</div>';
     h += zyAsk === 'open' ? `<div class="step"><b>把${esc(u.wired.join('・'))}${esc(day)}的早预约重新打开？</b></div><button class="zyb" onclick="zyDo(1)">确认打开</button><button class="zyb o" onclick="zyStep('')">不打开</button>` : `<button class="zyb o" ${rest ? 'disabled' : ''} onclick="zyStep('open')">撤销，重新打开</button>`;
   } else {
     if (u.say) h += `<div class="note">${esc(u.say)}</div>`;
