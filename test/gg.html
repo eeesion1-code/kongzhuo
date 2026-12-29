@@ -246,7 +246,7 @@ async function load() {
   if (tab === 'wc' && K && NS) loadWc();   // 11/19 网页检查（密码・设备先由上面无断取消那次确认）
   if (tab === 'tj' && K && NS) loadTj();
   if (K && NS) loadYg();
-  if ((tab === 'yk' || tab === 's16') && K && NS) loadYk();
+  if ((tab === 'yk' || tab === 's16' || tab === 'cp') && K && NS) loadYk();
   else if (K && NS && !tjPf) { tjPf = 1; setTimeout(() => (window.requestIdleCallback || (f => f()))(() => loadTj(), { timeout: 5000 }), 2500); }   // 11/26：T榜价格先在后台读好
 }
 let tjPf = 0;
@@ -440,10 +440,10 @@ const wcApply = o => o['结果'] === '不一致' && !!o['签名・谁'] && wcApp
 const wcFixed = o => o['结果'] === '一致' && /^✓/.test(o['复查'] || '');
 const wcGone = o => o['结果'] === '没有了' && !!o['签名・谁'];
 const wcPN = o => o.odd.map(p => WCP[p]).join('・');
-function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk' || t === 's16') loadYk(); else if (t === 'yg') loadYg(); else load(); window.scrollTo(0, 0); }
+function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk' || t === 's16' || t === 'cp') loadYk(); else if (t === 'yg') loadYg(); else load(); window.scrollTo(0, 0); }
 function tabsHtml() {
   const nBad = WC ? wcObjs().filter(o => wcTodo(o)).length : 0;
-  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 's16' ? 'on' : ''}" onclick="setTab('s16')">🕓 16点前早预约数据</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
+  return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 's16' ? 'on' : ''}" onclick="setTab('s16')">🕓 16点前早预约数据</button><button class="${tab === 'cp' ? 'on' : ''}" onclick="setTab('cp')">🎟 クーポン预约使用数据</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
 }
 function paint(h) {   // 重画时保留已经写的字・选的结果
   const keep = {}, picked = {};
@@ -1120,7 +1120,7 @@ function ykRange(rg, td) {
 // 数据：电脑 实时桌位程序 用 历史\营业日.jsonl.gz 每天 16:00 前后那次快照算好，跟「排位检查」表一起上传（what=pw 里 kind:'s16' 的行，一个月一行）：
 //   {kind:'s16', m:'2026-12', at:'2026-12-03 16:05', d:{'2026-12-01':{t:'16:02', s:{'1':[组,人], …, '31':[组,人]}}, …}}
 //   s 的 key＝空桌一览 No.（YK_SHOP 第 3 个值）；那天没有 16 点前后的快照就不放那天。
-function ykTab() { return tab === 'yk' || tab === 's16'; }
+function ykTab() { return tab === 'yk' || tab === 's16' || tab === 'cp'; }
 let s16M = LS.get('ggS16M', ''), s16V = LS.get('ggS16V', 'gp');
 const S16_NAME = {"1":"奥羽本荘×京の里久","2":"もてなし屋×京の里久","3":"権兵衛×いろり屋","4":"団欒×鈴の音","5":"夕凪×鳥一筋","6":"権兵衛×いろり屋","7":"ミート渦潮×八かい","8":"稲ノ和×渦潮","9":"上野商店","10":"鳥一筋×夕凪","11":"寅衛門×もてなし屋","12":"権兵衛のいろり屋","13":"稲ノ和×渦潮","14":"京の里久×もてなし屋","15":"稲ノ和×渦潮","16":"稲ノ和×渦潮","17":"渦潮×稲ノ和","18":"もてなし屋×京の里久","19":"鳥一筋×夕凪","20":"権兵衛×いろり屋","21":"団欒×鈴の音","22":"稲の和×渦潮","23":"渦潮・稲の和＋権兵衛","24":"稲の和×渦潮","25":"腹ペコ本舗×鳥一筋","26":"弥吉×渦潮","27":"京の里久×もてなし屋","28":"京の里久×もてなし屋","29":"権兵衛のいろり屋×権兵衛","30":"いいとこ鷄×魚馬る","31":"稲ノ和"};
 const S16_SHOP = (() => { const o = {}; Object.values(YK_SHOP).forEach(v => { if (v[2] && !o[v[2]]) o[v[2]] = v; }); return Object.keys(o).map(Number).sort((a, b) => a - b).map(n => o[n]); })();
@@ -1408,6 +1408,66 @@ function e16YCard(R, SH, keys, MSA, MTA, y, mo, td) {
   h += `</table></div><div class="note">各店 1 日〜月底<b>整月总人数</b>比去年同月（人数是区间的按小的那个数比，组数写在下面）。<b>最差的排第一</b>（比去年少得最多的在最上面，按差的人数 少→多 排，比去年多的在后面），多＝绿色 ▲，少＝红色 ▼。上面「预约＋直接来店／只看预约／只看直接来店」按钮也管这里。${now ? '这个月还没过完，今天以后按现在已订的算，会变。' : ''}去年那时还没开的店（或 レストランボード 里还没有账号）去年是 0 人；电脑没有数据的写「—」，排在最后。</div></div>`;
   return h;
 }
+// ================= 12/29 G43（G42 对话，广告部陈）「🎟 クーポン预约使用数据」 =================
+// 选月份 → 各店一行（店铺｜用券组数｜涉及人数｜用券率｜有效预约组数｜6 种券各几组｜其他｜条件外），再把「在不能用的日子／条件下用了券」的预约单独列出（点开看明细）。
+// 数据：电脑用 レストランボード 每组预约的 クーポン 栏・客人メッセージ・［ネット予約特典］认券，按各店券的利用条件判断，跟「排位检查」表一起上传（what=pw 里 kind:'cp'，一个月一行）：
+//   {kind:'cp', m:'2026-12', at:'2026-12-29 18:00', ty:[[code,券名],…], shops:[[key,地区,店名],…],
+//    s:{key:{g:有效预约组数, p:有效预约人数, cg:用券组数, cp:用券人数, t:{code或认不出的原名:[组,人]}, x:[[日'2026-12-05', 开始'18:00', 人数, code或原名, 不符合的条件, 来源]]} 或 null(没读到)}}
+//   有效预约＝不含取消（直接来店不算）；不放客人姓名・电话・金额（公开仓）。
+const CP_TY = [['k8', '幹事無料<br>8名に1名'], ['k16', '16時まで<br>幹事無料'], ['o20', '料理・飲み物<br>20%OFF'], ['bd', '誕生日・記念日<br>プレート'], ['hw', '早割・遅割<br>10%OFF'], ['n2', '二次会<br>15%OFF']];
+let cpM = LS.get('ggCpM', '');
+function cpSet(m) { cpM = m; LS.set('ggCpM', m); render(); }
+function cpPct(a, b) { return b ? (a / b * 100).toFixed(1) + '%' : '—'; }
+function cpTyName(TY, k) { const f = TY.find(v => v[0] === k); return f ? f[1].replace(/<br>/g, ' ') : k; }
+function renderCp() {
+  const R = ((YK && YK.rows) || []).filter(x => x.kind === 'cp' && /^\d{4}-\d\d$/.test(x.m || ''));
+  $('at').textContent = YK && YK.at ? YK.at.slice(5) + (ykBusy ? ' 读取中…' : ' 读取') : (ykBusy ? '读取中…' : '');
+  let h = tabsHtml();
+  if (ykErr) h += `<div class="msg e">${esc(ykErr)}</div>`;
+  h += `<div class="card"><div class="ct">🎟 クーポン预约使用数据</div><div class="note">按月、各店：每组预约用了哪种クーポン（电脑从 レストランボード 每组预约的 クーポン 栏・客人留言・［ネット予約特典］认出来）。`
+    + `<b>有效预约组数</b>＝那个月的预约，不含取消（直接来店不算）；<b>用券率</b>＝用券组数 ÷ 有效预约组数；<b>涉及人数</b>＝用了券的那些组的人数合计。`
+    + `主要 6 种券各一列，认不出的放「其他」（点店名看原名）。再按各店券的利用条件（金土・祝前日不可、人数、时间段等）把<b>在不能用的日子／条件下用了券</b>的预约单独列在下面，点开看是哪天哪组。</div></div>`;
+  if (!R.length) { paint(h + `<div class="empty">${ykBusy && !YK ? '读取中…' : '📊 电脑正在准备クーポン数据（从 レストランボード 读各店预约的クーポン、对各店券的利用条件），做好后这里会自动出现，不用操作。'}</div>`); return; }
+  const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
+  if (!ms.includes(cpM)) cpM = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
+  h += '<div class="chips">' + ms.map(m => `<button class="${m === cpM ? 'on' : ''}" onclick="cpSet(${jq(m)})">${m.slice(0, 4)}年${+m.slice(5)}月</button>`).join('') + '</div>';
+  const row = R.find(x => x.m === cpM), TY = (row.ty && row.ty.length ? row.ty.map(v => [v[0], esc(v[1])]) : CP_TY), S = row.s || {}, SH = row.shops || [];
+  const tyK = TY.map(v => v[0]), [y, mo] = cpM.split('-').map(Number);
+  const T = { g: 0, p: 0, cg: 0, cp: 0, t: {}, o: 0, x: 0 };
+  let miss = 0;
+  const rows = SH.map(v => {
+    const o = S[v[0]];
+    if (!o) { if (o === null) miss++; return { v, o: null }; }
+    const t = o.t || {}, oth = Object.keys(t).filter(k => !tyK.includes(k)).reduce((a, k) => a + ((t[k] || [])[0] || 0), 0), nx = (o.x || []).length;
+    T.g += o.g || 0; T.p += o.p || 0; T.cg += o.cg || 0; T.cp += o.cp || 0; T.o += oth; T.x += nx;
+    Object.keys(t).forEach(k => { const a = T.t[k] = T.t[k] || [0, 0]; a[0] += (t[k] || [])[0] || 0; a[1] += (t[k] || [])[1] || 0; });
+    return { v, o, oth, nx };
+  }).sort((a, b) => (a.o ? 0 : 1) - (b.o ? 0 : 1) || ((b.o || {}).cg || 0) - ((a.o || {}).cg || 0));
+  const now = cpM >= td.slice(0, 7);
+  h += `<div class="kp"><div><small>${y}年${mo}月 全店用券组数</small><b>${T.cg}</b> 组<br><small>涉及 ${T.cp} 人</small></div><div><small>用券率（÷ 有效预约 ${T.g} 组）</small><b>${cpPct(T.cg, T.g)}</b></div>`
+    + `<div class="${T.x ? 'r' : ''}"><small>在不能用的日子／条件下用券</small><b>${T.x}</b> 组</div><div><small>数据</small><b style="font-size:15px">${esc(String(row.at || '').slice(5))}</b><br><small>${miss ? `<span style="color:var(--bad)">${miss} 家没读到</span>` : '各店都读到'}${now ? '・这个月还没过完，会变' : ''}</small></div></div>`;
+  const tc = (a, k) => { const x = (a.t || {})[k]; return x && x[0] ? `<td>${x[0]}<small>组</small><br><small>${x[1] || 0}人</small></td>` : '<td class="z">0</td>'; };
+  h += `<div class="card"><div class="ct">各店用券（点店名看明细）</div><div class="s16w"><table class="s16t"><tr><th>店铺</th><th class="t">用券组数</th><th>涉及人数</th><th>用券率</th><th>有效预约组数</th>${TY.map(v => `<th>${v[1]}</th>`).join('')}<th>其他</th><th>条件外</th></tr>`;
+  h += `<tr class="sum"><td>全店合计<br><small>${SH.length} 家</small></td><td class="t">${T.cg}</td><td>${T.cp}</td><td>${cpPct(T.cg, T.g)}</td><td>${T.g}</td>${tyK.map(k => tc(T, k)).join('')}<td>${T.o}</td><td${T.x ? ' style="color:var(--bad)"' : ''}>${T.x}</td></tr>`;
+  h += rows.map(r => {
+    const nm = `<b>${esc(r.v[1])}</b><br><small>${esc(r.v[2] || '')}</small>`;
+    if (!r.o) return `<tr><td>${nm}</td><td class="t z" style="text-align:left" colspan="${5 + tyK.length + 1}">${r.o === null ? '电脑没读到' : '没有数据'}</td></tr>`;
+    const o = r.o;
+    return `<tr style="cursor:pointer" onclick="cpOpen(${jq(r.v[0])})"><td>${nm}</td><td class="t">${o.cg || 0}</td><td>${o.cp || 0}</td><td>${cpPct(o.cg || 0, o.g || 0)}</td><td>${o.g || 0}</td>${tyK.map(k => tc(o, k)).join('')}<td class="${r.oth ? '' : 'z'}">${r.oth}</td><td${r.nx ? ' style="color:var(--bad);font-weight:700"' : ' class="z"'}>${r.nx}</td></tr>`;
+  }).join('');
+  h += `</table></div></div>`;
+  const op = cpOpen.k && rows.find(r => r.v[0] === cpOpen.k && r.o);
+  if (op) {
+    const t = op.o.t || {}, ks = Object.keys(t).sort((a, b) => ((t[b] || [])[0] || 0) - ((t[a] || [])[0] || 0));
+    h += `<div class="card" id="cpdet"><div class="ct">${esc(op.v[1])} ${esc(op.v[2] || '')}：${mo}月用的券 <button style="float:right" onclick="cpOpen('')">✕</button></div>${ks.length ? ks.map(k => `<div class="step"><b>${tyK.includes(k) ? cpTyName(TY, k) : '其他：' + esc(k)}</b>　${(t[k] || [])[0] || 0} 组 ${(t[k] || [])[1] || 0} 人</div>`).join('') : '<div class="empty">这个月没有用券的预约</div>'}</div>`;
+  }
+  const X = rows.filter(r => r.nx);
+  h += `<div class="card"><div class="ct">⚠ 在不能用的日子／条件下用了券（${T.x} 组）</div>`;
+  h += X.length ? X.map(r => `<details><summary><b>${esc(r.v[1])}</b> ${esc(r.v[2] || '')}　<span style="color:var(--bad)">${r.nx} 组</span></summary>${(r.o.x || []).slice().sort((a, b) => String(a[0] + a[1]).localeCompare(String(b[0] + b[1]))).map(x => `<div class="step">${/^\d{4}-\d\d-\d\d$/.test(x[0] || '') ? ykMd(x[0]) : esc(x[0] || '')}　${esc(x[1] || '')}　${esc(String(x[2] || ''))}人<div class="m">${tyK.includes(x[3]) ? cpTyName(TY, x[3]) : esc(x[3] || '')}　→　<span class="no">${esc(x[4] || '')}</span>${x[5] ? '　（' + esc(x[5]) + '）' : ''}</div></div>`).join('')}</details>`).join('') : '<div class="empty">这个月没有在不能用的日子／条件下用券的预约</div>';
+  h += `<div class="note">利用条件按各店ホットペッパー クーポン页面写的（金土・祝前日不可、几名以上、几点以前／以后来店等）。一组用了几种券时每种都算；用券组数是用了任何一种券的组数（同一组只算一次）。</div></div>`;
+  paint(h);
+}
+function cpOpen(k) { cpOpen.k = k; render(); if (k) { const e = $('cpdet'); if (e) e.scrollIntoView({ block: 'nearest' }); } }
 function renderE16(R) {
   let h = tabsHtml();
   if (ykErr) h += `<div class="msg e">${esc(ykErr)}</div>`;
@@ -1666,6 +1726,7 @@ function render() {
   if (tab === 'yg') return renderYg();
   if (tab === 'yk') return renderYk();
   if (tab === 's16') return renderS16();
+  if (tab === 'cp') return renderCp();
   if (tab === 'wc') return renderWc();
   if (tab === 'chk') return renderChk();
   if (tab === 'xq') return renderXq();
