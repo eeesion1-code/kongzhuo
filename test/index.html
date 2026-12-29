@@ -827,7 +827,7 @@ function hideKey() {
 function load(manual) {
   if (!K) { showKey(); return; }
   // 11/14 用户：网页卡 → 一打开先显示手机里存的上次数据（「几分前」照实算），新数据回来再换，不用干等
-  if (!D) { try { D = JSON.parse(LS.get('last', 'null')); } catch (e) {} if (D) { D.offline = false; hideKey(); render(); } }
+  if (!D) { try { D = JSON.parse(LS.get('last', 'null')); } catch (e) {} if (D) { D.offline = false; hideKey(); render(); if (tab === 'pw') loadPw(); } }
   const rf = document.getElementById('rf');
   rf.classList.add('spin');
   fetch(API + '?fmt=json' + KQ(), { cache: 'no-store' })
@@ -1121,12 +1121,17 @@ function onSearch() { clearTimeout(qT); qT = setTimeout(render, 150); }
 function loadPw(force) {
   if (!K || pwBusy || (!force && PW && Date.now() - pwGot < 5 * 60000)) return;
   pwBusy = true;
+  if (!PW) bigGet('pw').then(d => { if (d && !PW && !devBlk) { PW = d; if (tab === 'pw') render(); } });
   fetch(API + '?fmt=json&what=pw' + KQ(), { cache: 'no-store' })
     .then(r => r.json())
-    .then(d => { pwBusy = false; if (d.error) throw new Error(d.error); PW = d; PWO = null; pwGot = Date.now(); LS.set('pw', JSON.stringify(d)); if (tab === 'pw') render(); })
+    .then(d => { pwBusy = false; if (d.error) throw new Error(d.error); PW = d; PWO = null; pwGot = Date.now(); LS.del('pw'); bigPut('pw', d); if (tab === 'pw') render(); })
     .catch(() => { pwBusy = false; if (!PW) { try { PW = JSON.parse(LS.get('pw', 'null')); } catch (e) {} } if (!PW) pwErr = true; if (tab === 'pw') render(); });
 }
 // 11/26：31 天以前的排位（后台 what=pwold）：PWO＝选单 [{date,g,p,as,cur}]；PWOD＝已经读回来的那几天 {日期: {read, stores, cmp}}
+// 12/29 提速：大份资料存 caches「kz-data」（手机存储只有 5MB 放不下），打开先显示上次的；换密码・没登记就整个清掉
+const bigGet = k => window.caches ? caches.open('kz-data').then(c => c.match('./_' + k + '.json')).then(r => r ? r.json() : null).catch(() => null) : Promise.resolve(null);
+const bigPut = (k, d) => { if (window.caches) caches.open('kz-data').then(c => c.put('./_' + k + '.json', new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {}); };
+const bigDel = k => { if (window.caches) (k ? caches.open('kz-data').then(c => c.delete('./_' + k + '.json')) : caches.delete('kz-data')).catch(() => {}); };
 let PWO = null, pwoBusy = false, pwoErr = '';
 const PWOD = {}, pwoDayBusy = {};
 function loadPwOld() {
@@ -1485,7 +1490,7 @@ function svCacheGet() {
   return caches.open(SV_CK).then(c => c.match(SV_KEY)).then(r => r ? r.json().then(d => ({ d, got: +(r.headers.get('x-got') || 0) })) : null).catch(() => null);
 }
 function svCachePut(txt) { if (window.caches) caches.open(SV_CK).then(c => c.put(SV_KEY, new Response(txt, { headers: { 'Content-Type': 'application/json', 'x-got': String(Date.now()) } }))).catch(() => {}); }
-function svCacheDel() { if (window.caches) caches.open(SV_CK).then(c => c.delete(SV_KEY)).catch(() => {}); }
+function svCacheDel() { bigDel(); }   // 12/29：换密码・没登记 → 营业额・排位・口コミ・人工・回转率…全清
 function svFetch() {
   if (svBusy || !K) return; svBusy = true;
   fetch(API + '?fmt=json&what=sales' + KQ(), { cache: 'no-store' })
@@ -2582,11 +2587,12 @@ function tbPer(x, a, b) {   // 区间变化：区间开始前最后一次记录�
 }
 function tbLoad(force) {
   if (TBing || (TB && !force)) return; TBing = true; TBerr = '';
+  if (!TB) bigGet('tb').then(o => { if (o && !TB && !devBlk) { TB = o; if (svTab === 'tb' || svTab === 'tc') renderSales(); } });
   fetch(API + '?fmt=json&what=tb' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
     if (d.error) throw new Error(d.error === 'what' ? '后台还没部署新版本' : d.error === 'owner' ? '这个密码看不到' : d.error);
     const o = { at: d.at, s: [], t: [], w: [] }; (d.rows || []).forEach(r => { if (o[r.k]) o[r.k].push(r); });
     o.s.forEach(x => { const a = x.h || []; x.hc = a.filter(e => e[2] != null); x.h = a.filter(e => e[1] != null); });   // 12/1 晚：推算的口コミ条数（第 4 个值 2）没有分数 → 分数用 h、条数用 hc
-    TB = o; TB._t = Date.now();
+    TB = o; TB._t = Date.now(); bigPut('tb', o);
   }).catch(e => { TBerr = e.message; }).finally(() => { TBing = false; if (svTab === 'tb' || svTab === 'tc') renderSales(); });
 }
 const tbF = v => v == null ? '—' : (+v).toFixed(2);
@@ -3399,9 +3405,11 @@ function acLabStart() {
   if (!K) { b.innerHTML = '<div id="msg">请先在会计部 APP 用会计部密码登录</div>'; return; }
   svTab = 'lab'; if (svLabV === 'b') svLabV = 'm';
   b.innerHTML = '<div id="msg">读取中…</div>';
+  bigGet('labsales').then(d => { if (d && !SV) { svUse(d); renderSales(); } });
   fetch(API + '?fmt=json&what=labsales' + KQ(), { cache: 'no-store' }).then(r => r.json()).then(d => {
+    if (/^(device|owner|key)$/.test(d.error || '')) { bigDel(); SV = SVG = SVK = null; }
     if (d.error) throw new Error(d.error === 'device' ? '这台手机还没登记' : d.error === 'owner' || d.error === 'key' ? '这个密码看不到人工' : d.error === 'what' ? '后台还没部署新版本' : d.error);
-    svUse(d); renderSales();
+    bigPut('labsales', d); svUse(d); renderSales();
   }).catch(e => { b.innerHTML = `<div id="msg">读不到人工数据（${esc(e.message)}）</div>`; });
 }
 // 12/11 运营部看集团营业额（?yy=1，见 SV_YY）：没有返回键、不读主数据；今天的实时用后台给的 live 当 D（只有 stamp・sales・各店 sales）
