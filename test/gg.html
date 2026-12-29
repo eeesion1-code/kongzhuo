@@ -1727,6 +1727,7 @@ let ZY = null, zyErr = '', zyBusy = false, zyMsg = null, zySkip = {}, zyAsk = ''
 const zySum = () => ((ZY && ZY.rows) || []).find(r => r.k === 'sum'), zyRows = () => ((ZY && ZY.rows) || []).filter(r => r.k === 'st');
 const zyId = u => 'zy|' + u.d + '|关', zySg = u => { const m = ((ZY && ZY.sg) || {})[zyId(u)]; return m && m[0] ? m : null; };
 const zyOld = () => { const m = /^(\d+)-(\d+)-(\d+) (\d+):(\d+)/.exec((ZY && ZY.at) || ''); return !m || Date.now() - new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) > 25 * 6e4; };
+const zyRest = () => { const h = new Date(Date.now() + 9 * 36e5).getUTCHours(); return h >= 2 && h < 11; };
 const zyTyping = () => !!document.activeElement && document.activeElement.id === 'who';
 async function loadZy() {
   if (zyBusy) return;
@@ -1742,6 +1743,7 @@ function zyPick(s) { zySkip[s] = !zySkip[s]; zyAsk = ''; render(); }
 function zyStep(a) { zyMsg = null; zyAsk = a; render(); }
 async function zyDo(undo) {
   const u = zySum(); if (!u) return;
+  if (zyRest()) { zyAsk = ''; return render(); }
   const who = (($('who') || {}).value || '').trim();
   if (!who) { zyMsg = ['e', '请先写你的名字']; return render(); }
   const sk = zyRows().map(r => r.s).filter(s => zySkip[s]), how = '关，不管：' + (sk.join('・') || '没有') + '｜完';
@@ -1760,11 +1762,12 @@ function renderZy() {
   let h = tabsHtml();
   if (zyErr) h += `<div class="msg e">${esc(zyErr)}</div>`;
   if (!u) return paint(h + `<div class="empty">${zyBusy ? '读取中…' : '电脑还没有传资料'}</div>`);
-  const sg = zySg(u), day = +u.d.slice(5, 7) + '/' + +u.d.slice(8) + '（' + u.w + '）', prev = new Date(+u.d.slice(0, 4), u.d.slice(5, 7) - 1, +u.d.slice(8) - 1, 21), late = Date.now() >= +prev, old = zyOld();
+  const sg = zySg(u), day = +u.d.slice(5, 7) + '/' + +u.d.slice(8) + '（' + u.w + '）', prev = new Date(+u.d.slice(0, 4), u.d.slice(5, 7) - 1, +u.d.slice(8) - 1, 21), late = Date.now() >= +prev, rest = zyRest(), old = rest || zyOld();
   const skd = sg ? ((sg[2] || '').split('不管：')[1] || '').split('｜')[0].split('・') : [], isSk = s => sg ? skd.includes(s) : !!zySkip[s];
   const A = L.filter(r => r.r === '可以关'), B = L.filter(r => r.r === '有早预约'), C = L.filter(r => r.r === '读不到'), w = L.find(r => u.wired.includes(r.s));
   h += `<div class="card"><div class="ct">🌅 ${esc(day)}的早预约</div><div class="note">早预约＝${esc(u.line)} 以前的预约。前一天 21 点前进来的都要接，有早预约的店不能关。</div></div>`;
-  if (old) h += '<div class="msg e">电脑超过 25 分钟没有更新，现在按了可能不会关。请联系 Claude。</div>';
+  if (rest) h += '<div class="msg e">凌晨 2 点到上午 11 点电脑不收指令，11 点再按。</div>';
+  else if (old) h += '<div class="msg e">电脑超过 25 分钟没有更新，现在按了可能不会关。请联系 Claude。</div>';
   if (!u.real) h += '<div class="msg">现在是演练：按了会走一遍流程，网上的预约不会真的关。</div>';
   h += `<div class="kp"><div class="g"><small>可以关</small><b>${A.length}</b> 家</div><div><small>有早预约，不关</small><b>${B.length}</b> 家</div>${C.length ? `<div class="r w"><small>预约读不到，不关</small><b>${C.length}</b> 家　${esc(C.map(r => r.s).join('・'))}</div>` : ''}</div>`;
   h += `<div class="card"><div class="ct">一键关</div><div class="note">试用期间电脑只会关${esc(u.wired.join('・'))}，其他店先只显示。食べログ・ホットペッパー・ぐるなび会关，Retty 早上关不了。</div>`;
@@ -1773,7 +1776,7 @@ function renderZy() {
     if (u.stop) h += `<div class="msg e">${esc(u.stop)}</div>`;
     else h += `<table class="zyt">${u.pl.map(p => `<tr><td>${esc(p.p)}</td><td>${p.st === '关' ? `<span class="ok">✓ ${esc(p.did)} ${u.real ? '已关' : '演练过'}</span>` : p.st === '错' ? `<span class="no">${esc(p.did)} 没关成</span>` : late ? '马上关' : esc(p.at) + ' 送出'}</td></tr>`).join('')}</table>`;
     h += u.chk ? `<div class="${u.bad ? 'msg e' : 'step ok'}">${esc(u.chk)}</div>` : u.stop ? '' : '<div class="note">全部送出 20 分钟后，电脑会再查一次有没有真的关掉。</div>';
-    h += zyAsk === 'open' ? `<div class="step"><b>把${esc(u.wired.join('・'))}${esc(day)}的早预约重新打开？</b></div><button class="zyb" onclick="zyDo(1)">确认打开</button><button class="zyb o" onclick="zyStep('')">不打开</button>` : `<button class="zyb o" onclick="zyStep('open')">撤销，重新打开</button>`;
+    h += zyAsk === 'open' ? `<div class="step"><b>把${esc(u.wired.join('・'))}${esc(day)}的早预约重新打开？</b></div><button class="zyb" onclick="zyDo(1)">确认打开</button><button class="zyb o" onclick="zyStep('')">不打开</button>` : `<button class="zyb o" ${rest ? 'disabled' : ''} onclick="zyStep('open')">撤销，重新打开</button>`;
   } else {
     if (u.say) h += `<div class="note">${esc(u.say)}</div>`;
     h += `<div class="step"><span class="t">不要关的店，点一下</span><div class="zys">${A.map(r => `<button class="${isSk(r.s) ? 'on' : ''}" onclick="zyPick(${jq(r.s)})">${esc(r.s)}</button>`).join('') || '<span class="note">没有可以关的店</span>'}</div></div>`;
