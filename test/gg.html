@@ -1442,14 +1442,14 @@ function renderCp() {
   const rows = SH.map(v => {
     const o = S[v[0]];
     if (!o) { if (o === null) miss++; return { v, o: null }; }
-    const t = o.t || {}, oth = Object.keys(t).filter(k => !tyK.includes(k)).reduce((a, k) => a + ((t[k] || [])[0] || 0), 0), nx = (o.x || []).length;
+    const t = o.t || {}, oth = Object.keys(t).filter(k => !tyK.includes(k)).reduce((a, k) => a + ((t[k] || [])[0] || 0), 0), nx = o.xn || (o.x || []).length;
     T.g += o.g || 0; T.p += o.p || 0; T.cg += o.cg || 0; T.cp += o.cp || 0; T.o += oth; T.x += nx;
     Object.keys(t).forEach(k => { const a = T.t[k] = T.t[k] || [0, 0]; a[0] += (t[k] || [])[0] || 0; a[1] += (t[k] || [])[1] || 0; });
     return { v, o, oth, nx };
   }).sort((a, b) => (a.o ? 0 : 1) - (b.o ? 0 : 1) || ((b.o || {}).cg || 0) - ((a.o || {}).cg || 0));
   const now = cpM >= td.slice(0, 7);
   h += `<div class="kp"><div><small>${y}年${mo}月 全店用券组数</small><b>${T.cg}</b> 组<br><small>涉及 ${T.cp} 人</small></div><div><small>用券率（÷ 有效预约 ${T.g} 组）</small><b>${cpPct(T.cg, T.g)}</b></div>`
-    + `<div class="${T.x ? 'r' : ''}"><small>在不能用的日子／条件下用券</small><b>${T.x}</b> 组</div><div><small>数据</small><b style="font-size:15px">${esc(String(row.at || '').slice(5))}</b><br><small>${miss ? `<span style="color:var(--bad)">${miss} 家没读到</span>` : '各店都读到'}${now ? '・这个月还没过完，会变' : ''}</small></div></div>`;
+    + `<div class="${T.x ? 'r' : ''}"><small>在不能用的日子／条件下用券</small><b>${T.x}</b> 组</div><div><small>数据</small><b style="font-size:15px">${esc(String(row.at || '').slice(5))}</b><br><small>${row.to ? '统计到 ' + esc(ykMd(row.to)) + '・' : ''}${miss ? `<span style="color:var(--bad)">${miss} 家没读到</span>` : '各店都读到'}${now ? '・这个月还没过完，会变' : ''}</small></div></div>`;
   const tc = (a, k) => { const x = (a.t || {})[k]; return x && x[0] ? `<td>${x[0]}<small>组</small><br><small>${x[1] || 0}人</small></td>` : '<td class="z">0</td>'; };
   h += `<div class="card"><div class="ct">各店用券（点店名看明细）</div><div class="s16w"><table class="s16t"><tr><th>店铺</th><th class="t">用券组数</th><th>涉及人数</th><th>用券率</th><th>有效预约组数</th>${TY.map(v => `<th>${v[1]}</th>`).join('')}<th>其他</th><th>条件外</th></tr>`;
   h += `<tr class="sum"><td>全店合计<br><small>${SH.length} 家</small></td><td class="t">${T.cg}</td><td>${T.cp}</td><td>${cpPct(T.cg, T.g)}</td><td>${T.g}</td>${tyK.map(k => tc(T, k)).join('')}<td>${T.o}</td><td${T.x ? ' style="color:var(--bad)"' : ''}>${T.x}</td></tr>`;
@@ -1467,8 +1467,8 @@ function renderCp() {
   }
   const X = rows.filter(r => r.nx);
   h += `<div class="card"><div class="ct">⚠ 在不能用的日子／条件下用了券（${T.x} 组）</div>`;
-  h += X.length ? X.map(r => `<details><summary><b>${esc(r.v[1])}</b> ${esc(r.v[2] || '')}　<span style="color:var(--bad)">${r.nx} 组</span></summary>${(r.o.x || []).slice().sort((a, b) => String(a[0] + a[1]).localeCompare(String(b[0] + b[1]))).map(x => `<div class="step">${/^\d{4}-\d\d-\d\d$/.test(x[0] || '') ? ykMd(x[0]) : esc(x[0] || '')}　${esc(x[1] || '')}　${esc(String(x[2] || ''))}人<div class="m">${tyK.includes(x[3]) ? cpTyName(TY, x[3]) : esc(x[3] || '')}　→　<span class="no">${esc(x[4] || '')}</span>${x[5] ? '　（' + esc(x[5]) + '）' : ''}</div></div>`).join('')}</details>`).join('') : '<div class="empty">这个月没有在不能用的日子／条件下用券的预约</div>';
-  h += `<div class="note">利用条件按各店ホットペッパー クーポン页面写的（金土・祝前日不可、几名以上、几点以前／以后来店等）。一组用了几种券时每种都算；用券组数是用了任何一种券的组数（同一组只算一次）。</div></div>`;
+  h += X.length ? X.map(r => `<details><summary><b>${esc(r.v[1])}</b> ${esc(r.v[2] || '')}　<span style="color:var(--bad)">${r.nx} 组</span>${r.o.xn && r.o.xn > (r.o.x || []).length ? `<small>（下面只列前 ${(r.o.x || []).length} 组）</small>` : ''}</summary>${(r.o.x || []).slice().sort((a, b) => String(a[0] + a[1]).localeCompare(String(b[0] + b[1]))).map(x => `<div class="step">${/^\d{4}-\d\d-\d\d$/.test(x[0] || '') ? ykMd(x[0]) : esc(x[0] || '')}　${esc(x[1] || '')}　${esc(String(x[2] || ''))}人<div class="m">${tyK.includes(x[3]) ? cpTyName(TY, x[3]) : esc(x[3] || '')}　→　<span class="no">${esc(x[4] || '')}</span>${x[5] ? '　（' + esc(x[5]) + '）' : ''}</div></div>`).join('')}</details>`).join('') : '<div class="empty">这个月没有在不能用的日子／条件下用券的预约</div>';
+  h += `<div class="note">${row.cn ? esc(row.cn) : '利用条件按各店ホットペッパー クーポン页面写的（金土・祝前日不可、几名以上、几点以前／以后来店等）。'}一组用了几种券时每种都算；用券组数是用了任何一种券的组数（同一组只算一次）；条件外一组只算一次。有效预约只算到昨天（那天结束了才定）。</div></div>`;
   paint(h);
 }
 function cpOpen(k) { cpOpen.k = k; render(); if (k) { const e = $('cpdet'); if (e) e.scrollIntoView({ block: 'nearest' }); } }
@@ -1770,7 +1770,7 @@ function renderZy() {
   else if (old) h += '<div class="msg e">电脑超过 25 分钟没有更新，现在按了可能不会关。请联系 Claude。</div>';
   if (!u.real) h += '<div class="msg">现在是演练：按了会走一遍流程，网上的预约不会真的关。</div>';
   h += `<div class="kp"><div class="g"><small>可以关</small><b>${A.length}</b> 家</div><div><small>有早预约，不关</small><b>${B.length}</b> 家</div>${C.length ? `<div class="r w"><small>预约读不到，不关</small><b>${C.length}</b> 家　${esc(C.map(r => r.s).join('・'))}</div>` : ''}</div>`;
-  h += `<div class="card"><div class="ct">一键关</div><div class="note">试用期间电脑只会关${esc(u.wired.join('・'))}，其他店先只显示。食べログ・ホットペッパー・ぐるなび会关，Retty 早上关不了。</div>`;
+  h += `<div class="card"><div class="ct">一键关</div><div class="note">试用期间电脑只会关${esc(u.wired.join('・'))}，其他店先只显示。食べログ・ホットペッパー・ぐるなび・Retty 都会关。Retty 的包间是一整天一笔，关了早上，当晚能订的包间也会变少。</div>`;
   if (sg) {
     h += `<div class="step"><span class="ok">✓ ${esc(sg[0])} ${esc(String(sg[1]).slice(5, 16))} 已下指令</span>${skd[0] && skd[0] !== '没有' ? `<div class="m">不管：${esc(skd.join('・'))}</div>` : ''}</div>`;
     if (u.stop) h += `<div class="msg e">${esc(u.stop)}</div>`;
