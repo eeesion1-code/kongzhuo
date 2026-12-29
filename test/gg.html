@@ -54,7 +54,7 @@ body.hasnav:has(input:focus,textarea:focus) nav#nav{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
 .chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.chips.g32m{flex-wrap:wrap;overflow-x:visible}.chips button.nd{opacity:.45;border-style:dashed}
+.chips.g32m{flex-wrap:wrap;overflow-x:visible}.chips button.nd{opacity:.45;border-style:dashed}.chips button:disabled{cursor:not-allowed}
 .chips button.f1,.tjt tr.f1 td{background:rgba(234,88,12,.22)}.chips button.f2,.tjt tr.f2 td{background:rgba(220,38,38,.28)}.chips button.on.f1,.chips button.on.f2{color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .zyt{width:100%;border-collapse:collapse;font-size:15px}.zyt td{padding:8px 4px;border-bottom:1px solid var(--line)}.zyt td:nth-child(2){text-align:right}.zyt .no{font-weight:700}
 .zys{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:8px 0}.zys button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 4px;font-size:15px;font-weight:600}.zys button.on{background:var(--soft);color:var(--sub);text-decoration:line-through}
@@ -1430,11 +1430,17 @@ function renderCp() {
   if (ykErr) h += `<div class="msg e">${esc(ykErr)}</div>`;
   h += `<div class="card"><div class="ct">🎟 クーポン预约使用数据</div><div class="note">按月、各店：每组预约用了哪种クーポン（电脑从 レストランボード 每组预约的 クーポン 栏・客人留言・［ネット予約特典］认出来）。`
     + `<b>有效预约组数</b>＝那个月的预约，不含取消（直接来店不算）；<b>用券率</b>＝用券组数 ÷ 有效预约组数；<b>涉及人数</b>＝用了券的那些组的人数合计。`
-    + `主要 6 种券各一列，认不出的放「其他」（点店名看原名）。再按各店券的利用条件（金土・祝前日不可、人数、时间段等）把<b>在不能用的日子／条件下用了券</b>的预约单独列在下面，点开看是哪天哪组。</div></div>`;
+    + `主要 6 种券各一列，认不出的放「其他」（点店名看原名）。再按各店券的利用条件（金土・祝前日不可、人数、时间段等）把<b>在不能用的日子／条件下用了券</b>的预约单独列在下面，点开看是哪天哪组。电脑<b>每天 10:00</b> 统计到前一天，到新的月份・新的一年自动多出按钮。</div></div>`;
   if (!R.length) { paint(h + `<div class="empty">${ykBusy && !YK ? '读取中…' : '📊 电脑正在准备クーポン数据（从 レストランボード 读各店预约的クーポン、对各店券的利用条件），做好后这里会自动出现，不用操作。'}</div>`); return; }
   const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
-  if (!ms.includes(cpM)) cpM = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
-  h += '<div class="chips">' + ms.map(m => `<button class="${m === cpM ? 'on' : ''}" onclick="cpSet(${jq(m)})">${m.slice(0, 4)}年${+m.slice(5)}月</button>`).join('') + '</div>';
+  /* 12/29 G45（广告部陈）：月份按钮改成「年份按钮＋下面 1〜12 月」（同 16点预约统计 G32）；到新的一年／新的月份自动多出按钮，没数据的月份虚线，还没到的月份不能点 */
+  const tdM = td.slice(0, 7), tyN = +td.slice(0, 4);
+  if (!/^\d{4}-\d\d$/.test(cpM || '') || cpM > tdM) cpM = ms.includes(tdM) ? tdM : ms[0];
+  const yrs = [...new Set([...ms.map(m => +m.slice(0, 4)), tyN])].filter(v => v <= tyN).sort((a, b) => b - a), sy = +cpM.slice(0, 4);
+  const cpY = yv => { const own = ms.filter(m => +m.slice(0, 4) === yv); return yv === tyN ? tdM : own.length ? own[0] : yv + '-12'; };
+  h += '<div class="chips">' + yrs.map(yv => `<button class="${yv === sy ? 'on' : ''}" onclick="cpSet(${jq(cpY(yv))})">${yv}年</button>`).join('') + '</div>';
+  h += '<div class="chips g32m">' + Array.from({ length: 12 }, (_, i) => { const m = sy + '-' + String(i + 1).padStart(2, '0'), has = ms.includes(m), fu = m > tdM; return `<button class="${m === cpM ? 'on' : ''}${has ? '' : ' nd'}"${fu ? ' disabled' : ` onclick="cpSet(${jq(m)})"`} title="${has ? '' : fu ? '还没到' : '电脑还没有这个月的数据'}">${sy}年${i + 1}月</button>`; }).join('') + '</div>';
+  if (!ms.includes(cpM)) { paint(h + `<div class="empty">${cpM === tdM ? `📊 ${sy}年${+cpM.slice(5)}月刚开始：电脑每天 10:00 统计到前一天，明天起这里会自动出现，不用操作。` : `📊 ${sy}年${+cpM.slice(5)}月 电脑还没有这个月的数据。`}</div>`); return; }
   const row = R.find(x => x.m === cpM), TY = (row.ty && row.ty.length ? row.ty.map(v => [v[0], esc(v[1])]) : CP_TY), S = row.s || {}, SH = row.shops || [];
   const tyK = TY.map(v => v[0]), [y, mo] = cpM.split('-').map(Number);
   const T = { g: 0, p: 0, cg: 0, cp: 0, t: {}, o: 0, x: 0 };
