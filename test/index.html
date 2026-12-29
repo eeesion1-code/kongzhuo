@@ -113,7 +113,7 @@ h1{font-size:20px;margin:0;flex:1;letter-spacing:.5px}
 .stat.sales.wide{grid-column:1/-1}.scmpw{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:13px;color:var(--sub);line-height:1.6}.scmpw .scmp{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.scmpw .scmp b{color:var(--ink);font-size:15px}.scmpw .scmp .dl{font-weight:800;font-size:15px}.scmpw small{display:inline;font-size:11.5px}
 /* 12/29 股东：今日营业额右边的空位显示哪家店因为异常没有营业额 */
 .nyrow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.nyrow>div:first-child{min-width:0}
-.nybox{flex:0 1 auto;max-width:56%;border:1.5px solid var(--over);background:var(--overBg);color:var(--over);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.45;text-align:left;}.nybox b,.stat.sales .nybox b{display:block;color:var(--over);font-size:16px;line-height:1.35}
+.nybox{flex:0 1 auto;max-width:56%;border:1.5px solid var(--over);background:var(--overBg);color:var(--over);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.45;text-align:left;}.nybox span{white-space:nowrap}.nybox b,.stat.sales .nybox b{display:block;color:var(--over);font-size:16px;line-height:1.35}
 /* 11/15 三幸園专属页面：集团｜三幸園 切换 */
 .svco{display:flex;gap:8px;margin:0 0 10px}.svco button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 8px;font-size:15px;font-weight:700}.svco button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 #salesView{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -964,7 +964,7 @@ function nyList() {
     const n = nyDays(s); return n == null || n >= 3;
   }).map(nyName);
 }
-function nyBox() { const L = nyList(); return L.length ? `<div class="nybox">没有营业额<b>${L.map(esc).join('、')}</b></div>` : ''; }
+function nyBox() { const L = nyList(); return L.length ? `<div class="nybox"><span>今日没有营业额</span><b>${L.map(esc).join('、')}</b></div>` : ''; }
 function homeSalesCard() {
   const ld = svLiveDay(), past = ld !== svToday();
   if (past && D.owner) svPrefetch();
