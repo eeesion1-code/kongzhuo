@@ -1938,6 +1938,7 @@ function svMonAct(y, m) {
 // 分页：总览（最重要的几个数）｜每日（月历・某天对比）｜时段（每小时对比）｜各店（排名・增减）｜预测
 // 全页一个「对比」开关（svCmpM：去年同期／上个月同期／上周同日），所有增减都跟着它
 let svTab = LS.get('svTab', 'ov'), svStSort = LS.get('svStSort', 'amt');
+const svStNm = () => SV && !SV.sk && Object.keys(SV.cost || {}).length ? '各店・利润' : '各店';   // 12/30 股东「各店名称变为各店・利润」；看不到利润的密码照旧
 const SV_TABS = [['ov', '总览'], ['day', '每日'], ['hr', '时段'], ['st', '各店'], ['fc', '预测'], ['lab', '人工'], ['tb', '⭐ T排名'], ['tc', '⚔ T竞争对手'], ['rz', '🏦 融资'], ['zj', '💰 资金'], ['skz', '🏦 银行・金库'], ['so', '品切れ']];   // tb＝11/30 食べログ 分数＋T排名（集团才有）   // so＝三幸園才有（11/16）
 function svGo(tab, ds) { { const pt = svTab, pd = svDay, pm = svMon; if (pt !== tab || ds) navPush('sv', () => { svDay = pd; svMon = pm; svTab = pt; LS.set('svTab', pt); renderSales(); }); } if (ds) { svDay = ds; svMon = ds.slice(0, 7); svRg = null; svRgCal = null; } svTab = tab; LS.set('svTab', tab); renderSales(); const v = document.getElementById('salesView'); if (v) v.scrollTop = 0; }
 function svStep(n) { const d = svAdd(svDay, n); if (d <= svToday()) svPick(d); }
@@ -2362,7 +2363,7 @@ function renderSales() {
   if (SV_AC) svTab = 'lab';
   document.getElementById('svTitle').textContent = SV_AC ? '👷 人工（会计部）' : SV.sk ? '🥩 三幸園 营业额' : '💴 集团总营业额';
   let h = (!SV_YY && SVK && SVK.days.length && SVG && SVG.days.length ? `<div class="svco"><button class="${SV.sk ? '' : 'on'}" onclick="svSetCo('')">💴 集团</button><button class="${SV.sk ? 'on' : ''}" onclick="svSetCo('sk')">🥩 三幸園</button></div>` : '')
-    + `<div class="svtabs${rzOk() ? ' rz2' : szOk() ? ' szk' : ''}">` + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !((k === 'tb' || k === 'tc') && SV.sk) && !((k === 'rz' || k === 'zj') && !rzOk()) && !(k === 'skz' && !szOk()) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button data-k="${k}" class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${n}</button>`).join('') + '</div>';
+    + `<div class="svtabs${rzOk() ? ' rz2' : szOk() ? ' szk' : ''}">` + SV_TABS.filter(([k]) => !(SV.sk && k === 'st') && !(k === 'so' && !SV.sk) && !(k === 'lab' && !svHasLab()) && !((k === 'tb' || k === 'tc') && SV.sk) && !((k === 'rz' || k === 'zj') && !rzOk()) && !(k === 'skz' && !szOk()) && !(SV_AC && k !== 'lab')).map(([k, n]) => `<button data-k="${k}" class="${svTab === k ? 'on' : ''}" onclick="svGo(${jq(k)})">${k === 'st' ? svStNm() : n}</button>`).join('') + '</div>';
   if (svTab !== 'fc' && svTab !== 'lab' && svTab !== 'so' && svTab !== 'tb' && svTab !== 'tc' && svTab !== 'rz' && svTab !== 'zj' && svTab !== 'skz') h += svCmpBar();
   h += ({ ov: svTabOv, day: svTabDay, hr: svTabHr, st: svTabSt, fc: svTabFc, lab: SV.sk ? svTabLabSk : svTabLab, tb: svTabTb, tc: svTabTc, rz: svTabRz, zj: svTabZj, skz: svTabSkz, so: svTabSo }[svTab] || svTabOv)(today);
   h += svTab === 'skz' ? `<div class="foot">三幸園单独看，不算进集团。只有股东密码能看。最后更新：${esc(SZ && SZ.at || '')}</div>`
@@ -2560,11 +2561,11 @@ function zjBase(R, G, c) {
   if (ok) G.forEach(r => { const x = svCostAi(ym, ZJ_KA[r.n] || r.n), a = (svStMonFc(ym)[ZJ_KA[r.n] || r.n] || {}).a || 0; A[r.n] = x; aS += a; sB += bp(r, x) || 0; sA += bp(r, x, 'a') || 0; if (x) { sS += x.S || 0; if (x.ai != null) { sP += x.ai; nP++; } } });
   const n = v => v == null ? '—' : c(Math.round(v / 1e4)), cl = v => v != null && v < 0 ? 'zjm' : '';
   return `<div class="svcard"><div class="svct">🎯 基准值和 ${m} 月预估<small>万日元</small></div>`
-    + (ok ? `<div class="zjs">${m} 月预估利润合计 <b class="${sP < 0 ? 'zjm' : ''}">${n(sP)} 万</b>（${nP} 家），月底营业额约 ${n(sS)} 万（到昨天实际 ${n(aS)} 万）。每天跟着实时营业额更新。</div>` : `<div class="zjs">${m} 月的店铺营业额・成本还没读到（看一下「各店」页），预估两栏先空着。</div>`)
+    + (ok ? `<div class="zjs">${m} 月预估利润合计 <b class="${sP < 0 ? 'zjm' : ''}">${n(sP)} 万</b>（${nP} 家），月底营业额约 ${n(sS)} 万（到昨天实际 ${n(aS)} 万）。每天跟着实时营业额更新。</div>` : `<div class="zjs">${m} 月的店铺营业额・成本还没读到（看一下「各店・利润」页），预估两栏先空着。</div>`)
     + `<table class="zjt zj5" style="font-size:11.5px"><tr><th>店铺</th><th>平常月</th><th>平常月<br>的利润</th><th>${m} 月<br>基准值</th><th>基准值<br>的利润</th><th>${m} 月<br>营业额</th><th>预估<br>利润</th></tr>`
     + G.map(r => { const x = A[r.n]; return `<tr><td>${esc(r.n)}</td><td>${c(r.a)}</td><td class="${cl(bp(r, x, 'a'))}">${n(bp(r, x, 'a'))}</td><td>${c(r.d)}</td><td class="${cl(bp(r, x))}">${n(bp(r, x))}</td><td>${x ? n(x.S) : '—'}</td><td class="${cl(x && x.ai)}">${x ? n(x.ai) : '—'}</td></tr>`; }).join('')
     + `<tr class="zje"><td>合计</td><td>${c(G.reduce((q, r) => q + r.a, 0))}</td><td class="${cl(sA)}">${ok ? n(sA) : '—'}</td><td>${c(G.reduce((q, r) => q + r.d, 0))}</td><td class="${cl(sB)}">${ok ? n(sB) : '—'}</td><td>${ok ? n(sS) : '—'}</td><td class="${cl(sP)}">${ok ? n(sP) : '—'}</td></tr></table>`
-    + `<div class="zjs">${m} 月营业额＝月底预计（到昨天用收银实际，之后每天按「预测」页算法）。预估利润＝和「各店」页「AI 月底利润」同一个算法：营业额 ×（1 − 变动费率）− 固定费，费率取自会计部「当月成本预估」。基准值的利润＝营业额正好做到 ${m} 月基准值（120% 档）时，用同一个费率算的利润；平常月的利润＝做到平常月基准值时的利润。都不含本部、税金、分红。</div></div>`;
+    + `<div class="zjs">${m} 月营业额＝月底预计（到昨天用收银实际，之后每天按「预测」页算法）。预估利润＝和「各店・利润」页「AI 月底利润」同一个算法：营业额 ×（1 − 变动费率）− 固定费，费率取自会计部「当月成本预估」。基准值的利润＝营业额正好做到 ${m} 月基准值（120% 档）时，用同一个费率算的利润；平常月的利润＝做到平常月基准值时的利润。都不含本部、税金、分红。</div></div>`;
 }
 
 // ===== 11/30 用户：「人工旁边加个键。T排名，ka云端有T食べログ內每日評價。明天早上3点会更新分数，2点半・3点・3点半…每半小时搜到6点」=====
