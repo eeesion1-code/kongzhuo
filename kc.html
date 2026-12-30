@@ -57,6 +57,9 @@ table.ln{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}table
 .pxs{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:6px}.pxs i{flex:1;max-width:22px;background:var(--soft);border-radius:3px 3px 0 0;position:relative}.pxs i.up{background:#fca5a5}.pxs i.dn{background:#86efac}.pxs i.lt{outline:2px solid var(--ink)}
 .pxl{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.5;word-break:break-all}.pst{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px}.ps1{background:#fee2e2;color:#991b1b}.ps2{background:#fef3c7;color:#92400e}.ps3{background:#e0e7ff;color:#3730a3}.ps4{background:var(--soft);color:var(--sub)}.ps5{background:#dcfce7;color:#166534}
 .testbar{position:sticky;top:0;z-index:9;background:#facc15;color:#422006;font-size:13.5px;font-weight:700;text-align:center;padding:calc(7px + env(safe-area-inset-top)) 8px 7px}
+/* 电脑宽屏 开始 12/30 股东：电脑要用电脑的排法，手机照旧 */
+@media (min-width:900px){.wrap{max-width:1760px;padding-left:24px;padding-right:24px}.tabs{flex-wrap:wrap;overflow:visible}.tabs button{flex:1 0 auto}.chips{flex-wrap:wrap;overflow:visible}.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:0 14px;align-items:start}.cl>*{min-width:0}}
+/* 电脑宽屏 结束 */
 </style>
 </head>
 <body>
@@ -77,12 +80,25 @@ table.ln{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}table
   </div>
 </div>
 <script>
+// 电脑宽屏 开始：电脑上把连着的卡片包成几列（手机不包）
+const WMQ = matchMedia('(min-width:900px)');
+WMQ.addEventListener('change', () => { if (D) render(); });
+function wideWrap() {
+  const r = $('body'); if (!WMQ.matches || !r) return;
+  const SEL = '.card,.it', ps = new Set([...r.querySelectorAll(SEL)].map(e => e.parentElement));
+  ps.forEach(p => {
+    if (/grid|flex/.test(getComputedStyle(p).display)) return;
+    let run = []; const end = () => { if (run.length > 1) { const d = document.createElement('div'); d.className = 'cl'; run[0].before(d); run.forEach(e => d.appendChild(e)); } run = []; };
+    [...p.children].forEach(e => e.matches(SEL) ? run.push(e) : end()); end();
+  });
+}
+// 电脑宽屏 结束
 // 11/24 用户：「总 APP 底部加库存管理。11 月酒水・食材进货单（KA 会计部 出金群・订货单小票）已有，成本卡在制作中；
 //   你是库存管理总负责人，参考世界级餐饮集团的做法做一个有规模的 APP，以后还要加在库等。需要做 31 家店。」
 // 数据：电脑 Desktop\CLAUDE\库存管理\库存汇总.py 汇总后写云端「库存管理」表 → 后台 what=kc 读（股东・会计部密码），what=kcdo 签名（编号 kc| 开头）。
 // rows：head（分析・合计）／st（每店）／it（商品，按金额排）／sl（每张单据＋明细）／is（问题，lv r/y）；sg＝谁已处理 {id:[谁,时间,怎么处理]}
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kucun-v5';
+const APPV = 'kucun-v6';
 const TEST = /\/test\//.test(location.pathname);
 const DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /demo/.test(location.search);   // 本机预览：读 kc_demo.json
 const LS = {
@@ -163,7 +179,7 @@ function render() {
   let h = err ? `<div class="miss">${esc(err)}（显示的是上次读到的）</div>` : '';
   if (!D || !h0.ym) h += `<div class="card"><div class="note">${busy ? '读取中…' : '还没有数据（电脑每天汇总一次）'}</div></div>`;
   else h += ({ ov: rOv, ab: rAb, st: rSt, it: rIt, is: rIs, px: rPx, zk: rZk, cb: rCb, plan: rPlan })[tab]();
-  $('body').innerHTML = h;
+  $('body').innerHTML = h; wideWrap();
   if (tab === 'ab' && abFocus) { const e = $('abq'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } abFocus = false; }
   $('foot').innerHTML = `只有股东密码・会计部密码看得到。金额一律税抜。<br>${DEMO ? '本机预览数据' : '<a onclick="changeKey()">🔑 换密码</a>'}　<a onclick="load(1)">🔄 重新读取</a>　版本 ${APPV.replace('kucun-v', '')}`;
 }

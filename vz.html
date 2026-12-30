@@ -64,6 +64,9 @@ main{max-width:760px;margin:0 auto;padding:10px 16px 40px}
 .kv dd a{color:var(--brand)}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;font-weight:600}
 @media (min-width:700px){.cos{gap:10px}}
+/* 电脑宽屏 开始 12/30 股东：电脑要用电脑的排法，手机照旧 */
+@media (min-width:900px){main,.top{max-width:1760px}main{padding-left:24px;padding-right:24px}.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:0 14px;align-items:start}.cl>*{min-width:0}}
+/* 电脑宽屏 结束 */
 </style>
 </head>
 <body>
@@ -71,6 +74,19 @@ main{max-width:760px;margin:0 auto;padding:10px 16px 40px}
 <main id="main"><div class="empty">读取中…</div></main>
 <div class="mask" id="mask" onclick="if(event.target===this)closeP()"><div class="sheet" id="sheet"></div></div>
 <script>
+// 电脑宽屏 开始：电脑上把连着的卡片包成几列（手机不包）
+const WMQ = matchMedia('(min-width:900px)');
+WMQ.addEventListener('change', () => { if (P.length) render(); });
+function wideWrap() {
+  const r = $('main'); if (!WMQ.matches || !r) return;
+  const SEL = '.card,.p', ps = new Set([...r.querySelectorAll(SEL)].map(e => e.parentElement));
+  ps.forEach(p => {
+    if (/grid|flex/.test(getComputedStyle(p).display)) return;
+    let run = []; const end = () => { if (run.length > 1) { const d = document.createElement('div'); d.className = 'cl'; run[0].before(d); run.forEach(e => d.appendChild(e)); } run = []; };
+    [...p.children].forEach(e => e.matches(SEL) ? run.push(e) : end()); end();
+  });
+}
+// 电脑宽屏 结束
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const $ = id => document.getElementById(id);
@@ -179,7 +195,8 @@ function pRow(p) {
     '<small style="color:var(--sub)">' + esc(p['在留资格'] || '在留资格没填') + '</small><span>' + (left(p) ? repTag(p) : expTag(p)) + '</span></div>' +
     (left(p) ? '' : '<div class="m" style="white-space:normal;color:var(--ink)">' + span(p) + '</div>') + '<div class="m">' + esc(p['职务'] || '') + '</div></div>';
 }
-function renderList() {
+function renderList() { renderList0(); wideWrap(); }
+function renderList0() {
   if (co === ALL) { $('list').innerHTML = allList(); return; }
   const t = q.trim(), hit = p => !t || [p['姓名'], p['职务'], p['在留资格'], p['编号'], p['国籍']].some(x => String(x || '').includes(t));
   const L = P.filter(p => p['公司'] === co && hit(p)), cur = L.filter(p => !left(p)), gone = L.filter(left);

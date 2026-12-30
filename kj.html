@@ -98,6 +98,9 @@ textarea{min-height:120px;resize:vertical}
 .zlck{display:inline-block!important;width:20px!important;height:20px;margin:0 8px 0 0!important;vertical-align:-4px}
 .zlcan{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.zlcan button{padding:13px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700}.zlcan .y{background:#16a34a;border-color:#16a34a;color:#fff}.zlcan .n{background:#dc2626;border-color:#dc2626;color:#fff}
 .zlh{background:var(--soft);border-radius:8px;padding:7px 10px;font-size:13.5px;margin-top:6px;line-height:1.5}.zlfm{border-top:1px dashed var(--line);margin-top:10px}
+/* 电脑宽屏 开始 12/30 股东：电脑要用电脑的排法，手机照旧 */
+@media (min-width:900px){.wrap{max-width:1760px;padding-left:24px;padding-right:24px}.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:0 14px;align-items:start}.cl>*{min-width:0}}
+/* 电脑宽屏 结束 */
 </style>
 </head>
 <body>
@@ -118,11 +121,24 @@ textarea{min-height:120px;resize:vertical}
   </div>
 </div>
 <script>
+// 电脑宽屏 开始：电脑上把连着的卡片包成几列（手机不包）
+const WMQ = matchMedia('(min-width:900px)');
+WMQ.addEventListener('change', () => { if (AC && K) render(); });
+function wideWrap() {
+  const r = $('body'); if (!WMQ.matches || !r) return;
+  const SEL = '.card,.it', ps = new Set([...r.querySelectorAll(SEL)].map(e => e.parentElement));
+  ps.forEach(p => {
+    if (/grid|flex/.test(getComputedStyle(p).display)) return;
+    let run = []; const end = () => { if (run.length > 1) { const d = document.createElement('div'); d.className = 'cl'; run[0].before(d); run.forEach(e => d.appendChild(e)); } run = []; };
+    [...p.children].forEach(e => e.matches(SEL) ? run.push(e) : end()); end();
+  });
+}
+// 电脑宽屏 结束
 var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) => `<img class="rqimg" data-img="${id}" alt="图片" onclick="imgBig('${id}')">`);   // 12/4 传图片那段在网页最后才载入，第一次画面先用这个（不然 imgTxt 还没有、整页卡在「读取中」）
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v68';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
+const APPV = 'kuaiji-v69';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
 // v56：   // 12/11 🔎 当月预估表异常：每条写表格第几行・第几列，改每周五查上周五〜本周四
 // v55：   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
 // v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
@@ -274,7 +290,7 @@ function render() {
       + `<div class="card"><div class="ct">接上以后这里显示</div><div class="note">${what}</div><div class="ct" style="margin-top:10px">数据从哪里来</div><div class="note">${src}</div>`
       + `<button class="btn sub" onclick="ask(${jq(tab)})">💬 对这一页提意见</button></div>`;
   }
-  $('body').innerHTML = h; labShow(); $('tabs').style.position = tab === 'zl' ? 'static' : '';   /* 12/17 在留卡页要往下看很多人，标签不固定在上面挡着 */
+  $('body').innerHTML = h; wideWrap(); labShow(); $('tabs').style.position = tab === 'zl' ? 'static' : '';   /* 12/17 在留卡页要往下看很多人，标签不固定在上面挡着 */
   $('foot').innerHTML = `只有会计部密码和股东密码看得到。<br><a onclick="changeKey()">🔑 换密码</a>　版本 ${APPV.replace('kuaiji-v', '')}`;
 }
 

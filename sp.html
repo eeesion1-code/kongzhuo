@@ -47,12 +47,28 @@ textarea{width:100%;min-height:70px;padding:9px;border:1px solid var(--line);bor
 .msg{font-size:13.5px;margin:6px 0}.msg.e{color:var(--bad)}.msg.s{color:var(--good)}
 .empty{text-align:center;color:var(--sub);padding:40px 8px}
 details summary{cursor:pointer;color:var(--sub);font-weight:700;font-size:13.5px;padding:6px 0}
+/* 电脑宽屏 开始 12/30 股东：电脑要用电脑的排法，手机照旧 */
+@media (min-width:900px){main,.top{max-width:1760px}main{padding-left:24px;padding-right:24px}.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:0 14px;align-items:start}.cl>*{min-width:0}}
+/* 电脑宽屏 结束 */
 </style>
 </head>
 <body>
 <header><div class="top"><a class="back" href="./">‹ 空桌一览</a><h1>✅ 上线审批</h1><small id="at"></small></div></header>
 <main id="main"><div class="empty">读取中…</div></main>
 <script>
+// 电脑宽屏 开始：电脑上把连着的卡片包成几列（手机不包）
+const WMQ = matchMedia('(min-width:900px)');
+WMQ.addEventListener('change', () => { if (D) render(); });
+function wideWrap() {
+  const r = $('main'); if (!WMQ.matches || !r) return;
+  const SEL = '.card', ps = new Set([...r.querySelectorAll(SEL)].map(e => e.parentElement));
+  ps.forEach(p => {
+    if (/grid|flex/.test(getComputedStyle(p).display)) return;
+    let run = []; const end = () => { if (run.length > 1) { const d = document.createElement('div'); d.className = 'cl'; run[0].before(d); run.forEach(e => d.appendChild(e)); } run = []; };
+    [...p.children].forEach(e => e.matches(SEL) ? run.push(e) : end()); end();
+  });
+}
+// 电脑宽屏 结束
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const $ = id => document.getElementById(id);
@@ -119,7 +135,7 @@ function render() {
     h += '</div>';
   });
   const keep = {}; $('main').querySelectorAll('textarea[id]').forEach(e => keep[e.id] = e.value);
-  $('main').innerHTML = h;
+  $('main').innerHTML = h; wideWrap();
   Object.keys(keep).forEach(k => { const e = $(k); if (e) e.value = keep[k]; });
 }
 load();
