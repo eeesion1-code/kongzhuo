@@ -1132,6 +1132,8 @@ let s16M = LS.get('ggS16M', ''), s16V = LS.get('ggS16V', 'gp');
 const S16_NAME = {"1":"奥羽本荘×京の里久","2":"もてなし屋×京の里久","3":"権兵衛×いろり屋","4":"団欒×鈴の音","5":"夕凪×鳥一筋","6":"権兵衛×いろり屋","7":"ミート渦潮×八かい","8":"稲ノ和×渦潮","9":"上野商店","10":"鳥一筋×夕凪","11":"寅衛門×もてなし屋","12":"権兵衛のいろり屋","13":"稲ノ和×渦潮","14":"京の里久×もてなし屋","15":"稲ノ和×渦潮","16":"稲ノ和×渦潮","17":"渦潮×稲ノ和","18":"もてなし屋×京の里久","19":"鳥一筋×夕凪","20":"権兵衛×いろり屋","21":"団欒×鈴の音","22":"稲の和×渦潮","23":"渦潮・稲の和＋権兵衛","24":"稲の和×渦潮","25":"腹ペコ本舗×鳥一筋","26":"弥吉×渦潮","27":"京の里久×もてなし屋","28":"京の里久×もてなし屋","29":"権兵衛のいろり屋×権兵衛","30":"いいとこ鷄×魚馬る","31":"稲ノ和"};
 const S16_SHOP = (() => { const o = {}; Object.values(YK_SHOP).forEach(v => { if (v[2] && !o[v[2]]) o[v[2]] = v; }); return Object.keys(o).map(Number).sort((a, b) => a - b).map(n => o[n]); })();
 function s16Set(k, v) { if (k === 'm') { s16M = v; LS.set('ggS16M', v); } else if (k === 'k') { s16K = v; LS.set('ggS16K', v); } else if (k === 'w') { e16W = v; LS.set('ggE16W', v); } else if (k === 'b' || k === 'c' || k === 'cv' || k === 'cs' || k === 'o' || k === 'a') { E16X[k] = v; LS.set('ggE16' + k, v); } else { s16V = v; LS.set('ggS16V', v); } render(); }
+/* 12/30 G48（股东）：到了新的月份，打开时自动跳到当月（ggS16At 记上次自动跳的月份）；同一个月里手动点的月份照旧记住 */
+function s16Mon(td) { const c = td.slice(0, 7); if (LS.get('ggS16At', '') !== c) { LS.set('ggS16At', c); s16M = c; LS.set('ggS16M', c); } }
 function s16Cell(x, cls) {
   if (x === null) return `<td class="${cls || ''} z" title="那天这家电脑没读全，不算进合计">—</td>`;
   const g = (x && x[0]) || 0, p = (x && x[1]) || 0, z = !g && !p ? ' z' : '';
@@ -1150,6 +1152,7 @@ function renderS16() {
   if (!YK) { paint(h + `<div class="empty">${ykBusy ? '读取中…' : '还没有数据'}</div>`); return; }
   if (!R.length) { paint(h + '<div class="empty">📊 电脑程序正在准备这份数据（每天 16 点的快照统计），做好后这里会自动出现。</div>'); return; }
   const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
+  s16Mon(td);
   if (!ms.includes(s16M)) s16M = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
   const row = R.find(x => x.m === s16M) || { d: {} }, D = row.d || {};
   h += '<div class="chips">' + ms.map(m => `<button class="${m === s16M ? 'on' : ''}" onclick="s16Set('m',${jq(m)})">${m.slice(0, 4)}年${+m.slice(5)}月</button>`).join('') + '</div>';
@@ -1492,6 +1495,7 @@ function renderE16(R) {
     + `品川 もてなし屋（11/3 关店）、三幸園（不在 レストランボード）不含。人数是区间的（例「13〜14名」）原样显示区间，不取平均。</div>`
     + `<div class="chips">${[['a', '预约＋直接来店'], ['r', '只看预约'], ['w', '只看直接来店']].map(([k, n]) => `<button class="${k === e16W ? 'on' : ''}" onclick="s16Set('w',${jq(k)})">${n}</button>`).join('')}</div></div>`;
   const td = ykToday(), ms = [...new Set(R.map(x => x.m))].sort().reverse();
+  s16Mon(td);
   /* 12/22 G32（广告部陈）：月份按钮改成「年份按钮＋下面 1〜12 月」，每到新的一年自动多一个年份按钮；没数据的月份颜色淡，点了显示还没有数据 */
   if (!/^\d{4}-\d\d$/.test(s16M || '')) s16M = ms.includes(td.slice(0, 7)) ? td.slice(0, 7) : ms[0];
   /* 12/24 G34（广告部陈）「25年的16点前的预约也做一下」：固定多一个 2025年 按钮（数据由电脑补，补好前点了显示正在补） */
