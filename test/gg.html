@@ -1480,11 +1480,12 @@ function renderCp() {
   /* 12/29 G45（广告部陈）：月份按钮改成「年份按钮＋下面 1〜12 月」（同 16点预约统计 G32）；到新的一年／新的月份自动多出按钮，没数据的月份虚线，还没到的月份不能点 */
   const tdM = td.slice(0, 7), tyN = +td.slice(0, 4);
   if (!/^\d{4}-\d\d$/.test(cpM || '') || cpM > tdM) cpM = ms.includes(tdM) ? tdM : ms[0];
-  const yrs = [...new Set([...ms.map(m => +m.slice(0, 4)), tyN])].filter(v => v <= tyN).sort((a, b) => b - a), sy = +cpM.slice(0, 4);
+  /* 12/30 G50（广告部陈）「25年12月的数据也计算一下」：固定多一个 2025年 按钮（数据由电脑补，补好前点了显示正在补） */
+  const yrs = [...new Set([...ms.map(m => +m.slice(0, 4)), tyN, 2025])].filter(v => v <= tyN).sort((a, b) => b - a), sy = +cpM.slice(0, 4);
   const cpY = yv => { const own = ms.filter(m => +m.slice(0, 4) === yv); return yv === tyN ? tdM : own.length ? own[0] : yv + '-12'; };
   h += '<div class="chips">' + yrs.map(yv => `<button class="${yv === sy ? 'on' : ''}" onclick="cpSet(${jq(cpY(yv))})">${yv}年</button>`).join('') + '</div>';
   h += '<div class="chips g32m">' + Array.from({ length: 12 }, (_, i) => { const m = sy + '-' + String(i + 1).padStart(2, '0'), has = ms.includes(m), fu = m > tdM; return `<button class="${m === cpM ? 'on' : ''}${has ? '' : ' nd'}"${fu ? ' disabled' : ` onclick="cpSet(${jq(m)})"`} title="${has ? '' : fu ? '还没到' : '电脑还没有这个月的数据'}">${sy}年${i + 1}月</button>`; }).join('') + '</div>';
-  if (!ms.includes(cpM)) { paint(h + `<div class="empty">${cpM === tdM ? `📊 ${sy}年${+cpM.slice(5)}月刚开始：电脑每天 10:00 统计到前一天，明天起这里会自动出现，不用操作。` : `📊 ${sy}年${+cpM.slice(5)}月 电脑还没有这个月的数据。`}</div>`); return; }
+  if (!ms.includes(cpM)) { paint(h + `<div class="empty">${cpM === tdM ? `📊 ${sy}年${+cpM.slice(5)}月刚开始：电脑每天 10:00 统计到前一天，明天起这里会自动出现，不用操作。` : cpM === '2025-12' ? `📊 2025年12月的クーポン数据电脑正在补（从 レストランボード 读以前的预约），补好后这里会自动出现，不用操作。` : `📊 ${sy}年${+cpM.slice(5)}月 电脑还没有这个月的数据。`}</div>`); return; }
   const row = R.find(x => x.m === cpM), TY = (row.ty && row.ty.length ? row.ty.map(v => [v[0], esc(v[1])]) : CP_TY), S = row.s || {}, SH = row.shops || [];
   const tyK = TY.map(v => v[0]), [y, mo] = cpM.split('-').map(Number);
   const T = { g: 0, p: 0, cg: 0, cp: 0, t: {}, o: 0, x: 0 };
