@@ -122,7 +122,7 @@ var imgTxt = s => esc(s).replace(/\[图片:([A-Za-z0-9_-]{20,80})\]/g, (_, id) =
 // 11/18 用户：「单独的会计部键这个 APP 也做出来，因为给会计部看，然后让他们说有什么想更新的」。
 // 数据接口和「空桌一览」同一个后台（Apps Script）；会计部密码（或老板密码）才看得到。只有登记过的手机能用（手机编号 dv）。
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kuaiji-v67';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
+const APPV = 'kuaiji-v68';   // 12/11 本机存不下时不再留旧数（BB 费用显示 12/4 旧数）；BB 页读取中标出来
 // v56：   // 12/11 🔎 当月预估表异常：每条写表格第几行・第几列，改每周五查上周五〜本周四
 // v55：   // 12/9 潇潇课长页加「👷 人工异常」（指纹打卡检查）
 // v54：   // 12/9 上线「📅 潇潇课长」（每日异常：纳品书・积分对账每天的异常处理了没有）
@@ -137,6 +137,18 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) { try { localStorage.removeItem(k); localStorage.setItem(k, v); } catch (e2) {} } },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
+// 12/30 提速（股东「各个数据读取速度太慢了」）：四个 APP 共用一块手机存储（约 520 万字），大份加起来放不下、又不报错 → 等于没存，每次打开都从头等。
+//   名单里的大份改存 caches「kz-data」：LS.get／set／del 用法不变，打开时 bigReady 先读回来再开始；手机存储里的旧份自动搬走。换密码・没登记 → bigClr 全清。
+const BIGN = window.caches ? ['ggc', 'ggwc', 'ggyg', 'ggtj', 'acpt', 'acnh', 'acns', 'pjc_pj', 'pjc_hr', 'pjc_rvd', 'pjc_qr', 'kcData'] : [], BIGM = {};
+const bigU = k => location.origin + '/_ls_' + k + '.txt', bigC = f => caches.open('kz-data').then(f).catch(() => {});
+{ const g = LS.get, w = LS.set, x = k => { try { localStorage.removeItem(k); } catch (e) {} };
+  LS.get = (k, d) => !BIGN.includes(k) || !(k in BIGM) ? g(k, d) : BIGM[k] == null ? d : BIGM[k];
+  LS.set = (k, v) => { if (!BIGN.includes(k)) return w(k, v); BIGM[k] = v; x(k); bigC(c => c.put(bigU(k), new Response(v))); };
+  LS.del = k => { if (BIGN.includes(k)) { BIGM[k] = null; bigC(c => c.delete(bigU(k))); } x(k); }; }
+const bigClr = () => { BIGN.forEach(k => { BIGM[k] = null; try { localStorage.removeItem(k); } catch (e) {} }); if (window.caches) caches.delete('kz-data').catch(() => {}); };
+const bigJ = k => { try { return JSON.parse(LS.get(k, 'null')); } catch (e) { return null; } };
+const bigReady = own => !BIGN.length ? Promise.resolve() : Promise.race([bigC(c => Promise.all(own.map(k => c.match(bigU(k)).then(r => r && r.text()).then(t => { if (t && !(k in BIGM)) BIGM[k] = t; })))), new Promise(f => setTimeout(f, 1500))]).then(() => {
+  bigC(async c => { for (const k of BIGN) { const v = localStorage.getItem(k); if (v == null) continue; if (!(k in BIGM) && !(await c.match(bigU(k)))) { await c.put(bigU(k), new Response(v)); if (!(k in BIGM)) BIGM[k] = v; } localStorage.removeItem(k); } }); });
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const jq = s => esc(JSON.stringify(String(s == null ? '' : s)));   // 11/24 安全：数据放进按钮点击代码一律用 ${jq(x)}，不要写 '${x}'（esc 防不了代码里的引号）
@@ -175,7 +187,7 @@ function showKey(msg, blocked) {
   $('kerr').textContent = msg || '';
 }
 function saveKey() { const v = $('kin').value.trim(); if (!v) return; K = v; LS.set('k', K); load(); }
-function changeKey() { LS.del('k'); K = ''; LS.del('acc'); AC = null; showKey(''); }
+function changeKey() { acClr(); LS.del('k'); K = ''; LS.del('acc'); AC = null; showKey(''); }
 // 12/29 提速：有上次的资料（＝这台手机已经通过）时，这一页的资料和主资料同时读，不排队
 const tabLoad = () => {
   if (tab === 'td') tdLoad();
@@ -187,19 +199,20 @@ const tabLoad = () => {
   if (tab === 'zl') loadZl();
   if (tab === 'pt' || tab === 'ppy' || tab === 'rf' || tab === 'bb' || tab === 'gz' || tab === 'wc' || tab === 'bk' || tab === 'fk' || tab === 'cfo' || tab === 'cash' || tab === 'pay') loadPt();
 };
+const acClr = () => { ['acpt', 'acnh', 'acns'].forEach(LS.del); PT = NH = NS = null; };   // 12/30 换密码・没登记：大份也清掉
 async function load() {
   if (!K) return showKey('');
   if (!AC) { try { AC = JSON.parse(LS.get('acc', 'null')); } catch (e) {} if (AC) render(); }
   const pre = !!AC; if (pre) tabLoad();
   try {
     const d = await api('&what=ac');
-    if (d.error === 'key') { LS.del('k'); K = ''; return showKey('密码不对，请再确认一下'); }
+    if (d.error === 'key') { acClr(); LS.del('k'); K = ''; return showKey('密码不对，请再确认一下'); }
     if (d.error === 'device') {   // 没登记的手机：不显示任何东西，手机里存的也删掉
-      LS.del('acc'); AC = null;
+      acClr(); LS.del('acc'); AC = null;
       $('ktip').innerHTML = `🔒 这台手机还没登记，不能使用。<br>已经通知负责人。<br>手机编号：<b>${esc(d.id || '—')}</b><br><small>请负责人在「空桌一览 › 📱 登录手机」里开放登记，然后按下面的「重新试一次」。</small>`;
       return showKey('', true);
     }
-    if (d.error === 'owner') { LS.del('k'); K = ''; return showKey('这个密码看不到会计部，请用会计部密码'); }
+    if (d.error === 'owner') { acClr(); LS.del('k'); K = ''; return showKey('这个密码看不到会计部，请用会计部密码'); }
     if (d.error) throw new Error(d.error);
     AC = d; LS.set('acc', JSON.stringify(d));
     if (!d.owner && PT && (PT.rows || []).some(x => x && /^(fk|cf)/.test(x.k || ''))) {   // 手机里以前存下的付款闭环・CFO・资金也去掉
@@ -2208,7 +2221,7 @@ async function checkUpdate() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); if (K && tab !== 'msg') load(); } });
 checkUpdate();
-load();
+bigReady(['acpt', 'acnh', 'acns']).then(() => { PT = PT || bigJ('acpt'); NH = NH || bigJ('acnh'); NS = NS || bigJ('acns'); load(); });
 </script>
 <script>
 /* ==== 12/4 传图片（源文件 实时桌位程序\手机版\传图片_kit.js，4 个 APP 测试版同一份） ==== */

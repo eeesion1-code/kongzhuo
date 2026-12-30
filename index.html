@@ -699,7 +699,7 @@ function navBack() { if (NAVS.length) history.back(); else { const f = navTop();
 })();
 // 数据接口：Google Apps Script「实时桌位手机版」部署后的网址（/exec 结尾）
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kongzhuo-v291';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v291 12/30：红日子前一天也是 14:00 开始读（股东）　v290 12/30：广告预约部「🌅 早预约」可以下指令关／开全店，每家店也能单独关开（股东「上线」）　v287 12/29：今日营业额右边显示因异常没有营业额的店（股东「可以，上线正式版」）　v281 12/28：资金页月底大字换成股东的算法（当月付上个月的成本）　v279 12/28：资金页加「🤝 别人欠我们的」明细，只给股东（股东「做好上线APP」）　v277 12/27：日历涨跌标颜色（▲ 绿・▼ 红），选中框画到格子外面不压字（股东）　v276 12/27：繁忙日排位日历每格加去年同星期人数和涨跌；12/30 改对去年 12/30（年末按日期，股东）　v255 12/21：签证资料加 小天・東勝・順豊曜 和「全部」（按截止日排），写出证日・年数（股东「其他公司也上线」）　v253 12/19：排位检查可以 0 回转（不再按 15 分钟提醒回转太紧，股东「也改」）　v252 12/19：营业额预测新算法（平日混 2 成・364 天前同星期几・12/26〜29 对同星期几）＋去年同期同一套对齐＋预测准不准写新算法回测（股东「一起改了，然后上线APP」）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
+const APPV = 'kongzhuo-v292';  // 版本号：和 sw.js 的 V 一起改（下面 checkUpdate 用）　v291 12/30：红日子前一天也是 14:00 开始读（股东）　v290 12/30：广告预约部「🌅 早预约」可以下指令关／开全店，每家店也能单独关开（股东「上线」）　v287 12/29：今日营业额右边显示因异常没有营业额的店（股东「可以，上线正式版」）　v281 12/28：资金页月底大字换成股东的算法（当月付上个月的成本）　v279 12/28：资金页加「🤝 别人欠我们的」明细，只给股东（股东「做好上线APP」）　v277 12/27：日历涨跌标颜色（▲ 绿・▼ 红），选中框画到格子外面不压字（股东）　v276 12/27：繁忙日排位日历每格加去年同星期人数和涨跌；12/30 改对去年 12/30（年末按日期，股东）　v255 12/21：签证资料加 小天・東勝・順豊曜 和「全部」（按截止日排），写出证日・年数（股东「其他公司也上线」）　v253 12/19：排位检查可以 0 回转（不再按 15 分钟提醒回转太紧，股东「也改」）　v252 12/19：营业额预测新算法（平日混 2 成・364 天前同星期几・12/26〜29 对同星期几）＋去年同期同一套对齐＋预测准不准写新算法回测（股东「一起改了，然后上线APP」）　v251 12/19：资金「对照：利益表算法」显示要减的本部・临时支出・税金・分红合计（股东）　v250 12/19：资金 月底总资金下面加「对照（按去年的算法）」（股东「上线」）　v249 12/18：提速 打开集团总营业额就预读 资金・融资・T排名，10 分钟后自动换新（股东「加载数据变慢了」）　v248 12/18：🏪 集团店铺净流入「店铺成本」改叫「上个月支出」（股东）　v247 12/18：💰 资金 下月才到账里积分・外卖分开，按各自节奏估（股东「上线」）　v246 12/18：💰 资金 店铺净流入过去月份用 KA 实际数（股东「应该有真实的数据」）　v245 12/18：💰 资金 店铺净流入扣本部 2,300 万・基准值表加平常月的利润（股东 12/18）　v244 12/18：💰 资金 月底总资金预计放大・投资人利息按季（12・3・6・9 月）・税金说明只写各公司　v243 12/18：💰 资金 收回其他装修费 217 万算进总资金（股东「多进来217W是对的」）　v242 12/18：💰 资金 税金那行写来源（cwei 日本税表；股东「可以」）　v240 12/18：💰 资金 月底表加博大贷款・合作分红按当月实数（股东「只要补上博大的，不要SBJ」「是的」）　v239 12/18：💰 资金 加「本月卖、下月才到账」分项（PayPay 预估＋后台实数等；股东「上线oK」）　v238 12/18：💰 资金 店铺赚回的钱扣掉 1 月才到账的部分・「今天预估总资金」・临时支出点开看明细（股东「OK明白可以」）　v237 12/18：💰 资金 基准值表加「基准值的利润」（股东「基准值，和12月基准值的预估利润也要上」）　v236 12/18：💰 资金 今天按总资金・12 月税金・🏪 集团店铺净流入・基准值表加营业额和预估利润（股东「一起上线」）　v235 12/18：集团总营业额加「💰 资金」（只给股东密码；股东 12/18「OK上线，只有股东能看」）　v233 12/15：各店加「⚡ 人效」（营业额÷工时、排名、星期几对比）　v232 12/14：kj.html 同步会计部 v58（潇潇课长 人工异常总览）　v231 12/14：融资加贷款总额　v230 12/14：融资的公司名改成代号「程」　v229 12/14：融资点公司展开每家银行（借款日・到期・每月还・还剩）　v228 12/14：手机版「融资」放到「总览」下面（两行键）　v227 12/14：集团总营业额加「🏦 融资」（只给股东密码）　v226 12/14：zt.html 只看时藏起会写资料的按钮（只换版本号）　v225 12/14：广告预约部 gg.html 加「🪑 自动排位」（只换版本号，让大家马上拿到新网页）　v224 12/11：繁忙日排位 各店合计店名不再截断（区域显示全）　v223 12/11：kj.html 同步会计部 v57　v222 12/11：kj.html 同步会计部 v56（当月预估表异常写行列・每周五）　v221 12/11：库存管理 kc.html 运营部只看（?yy=1）
 let K = '';
 // 11/28 用户：「这一块人工，也要显示到会计部 APP 按键这」「营业额不能看」「是复制过去，不是搬过去」
 //   → 会计部 APP 的「👷 人工」用框架打开这一页 ?ac=1：只开营业额页的「人工」，读后台 what=labsales（只有人工月报的行），画面上营业额金额都去掉（svAcStrip）
@@ -712,6 +712,18 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
+// 12/30 提速（股东「各个数据读取速度太慢了」）：四个 APP 共用一块手机存储（约 520 万字），大份加起来放不下、又不报错 → 等于没存，每次打开都从头等。
+//   名单里的大份改存 caches「kz-data」：LS.get／set／del 用法不变，打开时 bigReady 先读回来再开始；手机存储里的旧份自动搬走。换密码・没登记 → bigClr 全清。
+const BIGN = window.caches ? ['ggc', 'ggwc', 'ggyg', 'ggtj', 'acpt', 'acnh', 'acns', 'pjc_pj', 'pjc_hr', 'pjc_rvd', 'pjc_qr', 'kcData'] : [], BIGM = {};
+const bigU = k => location.origin + '/_ls_' + k + '.txt', bigC = f => caches.open('kz-data').then(f).catch(() => {});
+{ const g = LS.get, w = LS.set, x = k => { try { localStorage.removeItem(k); } catch (e) {} };
+  LS.get = (k, d) => !BIGN.includes(k) || !(k in BIGM) ? g(k, d) : BIGM[k] == null ? d : BIGM[k];
+  LS.set = (k, v) => { if (!BIGN.includes(k)) return w(k, v); BIGM[k] = v; x(k); bigC(c => c.put(bigU(k), new Response(v))); };
+  LS.del = k => { if (BIGN.includes(k)) { BIGM[k] = null; bigC(c => c.delete(bigU(k))); } x(k); }; }
+const bigClr = () => { BIGN.forEach(k => { BIGM[k] = null; try { localStorage.removeItem(k); } catch (e) {} }); if (window.caches) caches.delete('kz-data').catch(() => {}); };
+const bigJ = k => { try { return JSON.parse(LS.get(k, 'null')); } catch (e) { return null; } };
+const bigReady = own => !BIGN.length ? Promise.resolve() : Promise.race([bigC(c => Promise.all(own.map(k => c.match(bigU(k)).then(r => r && r.text()).then(t => { if (t && !(k in BIGM)) BIGM[k] = t; })))), new Promise(f => setTimeout(f, 1500))]).then(() => {
+  bigC(async c => { for (const k of BIGN) { const v = localStorage.getItem(k); if (v == null) continue; if (!(k in BIGM) && !(await c.match(bigU(k)))) { await c.put(bigU(k), new Response(v)); if (!(k in BIGM)) BIGM[k] = v; } localStorage.removeItem(k); } }); });
 K = LS.get('k', '');
 // 11/18 用户：只有登记过的 17 台手机能用 → 每台手机第一次打开时生成随机编号，每次读数据都带上（运营部 pj.html 同一个编号）
 const DV = (() => { let v = LS.get('dv', ''); if (!/^[0-9a-f]{32}$/.test(v)) { const a = new Uint8Array(16); crypto.getRandomValues(a); v = Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); LS.set('dv', v); } return v; })();
@@ -1129,7 +1141,7 @@ function loadPw(force) {
 // 12/29 提速：大份资料存 caches「kz-data」（手机存储只有 5MB 放不下），打开先显示上次的；换密码・没登记就整个清掉
 const bigGet = k => window.caches ? caches.open('kz-data').then(c => c.match('./_' + k + '.json')).then(r => r ? r.json() : null).catch(() => null) : Promise.resolve(null);
 const bigPut = (k, d) => { if (window.caches) caches.open('kz-data').then(c => c.put('./_' + k + '.json', new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {}); };
-const bigDel = k => { if (window.caches) (k ? caches.open('kz-data').then(c => c.delete('./_' + k + '.json')) : caches.delete('kz-data')).catch(() => {}); };
+const bigDel = k => { if (!k) return bigClr(); if (window.caches) (k ? caches.open('kz-data').then(c => c.delete('./_' + k + '.json')) : caches.delete('kz-data')).catch(() => {}); };
 let PWO = null, pwoBusy = false, pwoErr = '';
 const PWOD = {}, pwoDayBusy = {};
 function loadPwOld() {
@@ -4194,6 +4206,7 @@ function checkUpdate() {
     reg.then(r => r && r.update().then(() => new Promise(res => { const w = r.installing || r.waiting; if (!w) return res(); w.addEventListener('statechange', () => { if (w.state === 'activated' || w.state === 'redundant') res(); }); setTimeout(res, 8000); }))).catch(() => {}).then(() => location.reload());
   }).catch(() => {});
 }
+bigReady([]);   // 12/30：把手机存储里的旧大份搬走，腾出地方
 if (SV_AC) acLabStart(); else if (SV_YY) yySvStart(); else { document.getElementById('nav').style.display = 'flex'; load(); }
 checkUpdate();
 // 11/14：APP 在后台（看不见）时不读不画；营业额页开着时不重画底下的首页（省电、不卡）

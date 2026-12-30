@@ -82,7 +82,7 @@ table.ln{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}table
 // 数据：电脑 Desktop\CLAUDE\库存管理\库存汇总.py 汇总后写云端「库存管理」表 → 后台 what=kc 读（股东・会计部密码），what=kcdo 签名（编号 kc| 开头）。
 // rows：head（分析・合计）／st（每店）／it（商品，按金额排）／sl（每张单据＋明细）／is（问题，lv r/y）；sg＝谁已处理 {id:[谁,时间,怎么处理]}
 const API = 'https://script.google.com/macros/s/AKfycbxDX1OB8iAKYYpfBlncpfov66qsDdWfq6wjs2xNGydXDbkkUPf7NsOwwmd_PG2Dbpe0/exec';
-const APPV = 'kucun-v4';
+const APPV = 'kucun-v5';
 const TEST = /\/test\//.test(location.pathname);
 const DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /demo/.test(location.search);   // 本机预览：读 kc_demo.json
 const LS = {
@@ -90,6 +90,18 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
+// 12/30 提速（股东「各个数据读取速度太慢了」）：四个 APP 共用一块手机存储（约 520 万字），大份加起来放不下、又不报错 → 等于没存，每次打开都从头等。
+//   名单里的大份改存 caches「kz-data」：LS.get／set／del 用法不变，打开时 bigReady 先读回来再开始；手机存储里的旧份自动搬走。换密码・没登记 → bigClr 全清。
+const BIGN = window.caches ? ['ggc', 'ggwc', 'ggyg', 'ggtj', 'acpt', 'acnh', 'acns', 'pjc_pj', 'pjc_hr', 'pjc_rvd', 'pjc_qr', 'kcData'] : [], BIGM = {};
+const bigU = k => location.origin + '/_ls_' + k + '.txt', bigC = f => caches.open('kz-data').then(f).catch(() => {});
+{ const g = LS.get, w = LS.set, x = k => { try { localStorage.removeItem(k); } catch (e) {} };
+  LS.get = (k, d) => !BIGN.includes(k) || !(k in BIGM) ? g(k, d) : BIGM[k] == null ? d : BIGM[k];
+  LS.set = (k, v) => { if (!BIGN.includes(k)) return w(k, v); BIGM[k] = v; x(k); bigC(c => c.put(bigU(k), new Response(v))); };
+  LS.del = k => { if (BIGN.includes(k)) { BIGM[k] = null; bigC(c => c.delete(bigU(k))); } x(k); }; }
+const bigClr = () => { BIGN.forEach(k => { BIGM[k] = null; try { localStorage.removeItem(k); } catch (e) {} }); if (window.caches) caches.delete('kz-data').catch(() => {}); };
+const bigJ = k => { try { return JSON.parse(LS.get(k, 'null')); } catch (e) { return null; } };
+const bigReady = own => !BIGN.length ? Promise.resolve() : Promise.race([bigC(c => Promise.all(own.map(k => c.match(bigU(k)).then(r => r && r.text()).then(t => { if (t && !(k in BIGM)) BIGM[k] = t; })))), new Promise(f => setTimeout(f, 1500))]).then(() => {
+  bigC(async c => { for (const k of BIGN) { const v = localStorage.getItem(k); if (v == null) continue; if (!(k in BIGM) && !(await c.match(bigU(k)))) { await c.put(bigU(k), new Response(v)); if (!(k in BIGM)) BIGM[k] = v; } localStorage.removeItem(k); } }); });
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const jq = s => esc(JSON.stringify(String(s == null ? '' : s)));   // 数据放进点击代码一律用 ${jq(x)}
@@ -366,7 +378,7 @@ function rPlan() {
     + `<div class="card"><div class="ct">数据从哪里来</div><div class="note" style="margin-top:0">KA 会计部云端「出金群 › 订货单小票」的納品書照片（各店拍照发 Slack 出金群）＋「订货单测试」已核对的明细；店名和食材%・酒水% 参考 KA「当月成本预估」。电脑每天汇总一次。</div></div>`;
 }
 
-load();
+bigReady(['kcData']).then(() => load());
 </script>
 </body>
 </html>
