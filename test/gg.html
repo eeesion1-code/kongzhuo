@@ -473,7 +473,7 @@ const wcApply = o => o['结果'] === '不一致' && !!o['签名・谁'] && wcApp
 const wcFixed = o => o['结果'] === '一致' && /^✓/.test(o['复查'] || '');
 const wcGone = o => o['结果'] === '没有了' && !!o['签名・谁'];
 const wcPN = o => o.odd.map(p => WCP[p]).join('・');
-function setTab(t) { tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk' || t === 's16' || t === 'cp') loadYk(); else if (t === 'yg') loadYg(); else if (t === 'zy') loadZy(); else load(); window.scrollTo(0, 0); }
+function setTab(t) { if (t === 's16' && tab !== 's16') s16M = ''; tab = t; LS.set('ggTab', t); render(); if (t === 'xq') loadXq(); else if (t === 'tj') loadTj(); else if (t === 'yk' || t === 's16' || t === 'cp') loadYk(); else if (t === 'yg') loadYg(); else if (t === 'zy') loadZy(); else load(); window.scrollTo(0, 0); }
 function tabsHtml() {
   const nBad = WC ? wcObjs().filter(o => wcTodo(o)).length : 0;
   return `<div class="tabs"><button class="${tab === 'ns' ? 'on' : ''}" onclick="setTab('ns')">🚫 无断取消</button><button class="${tab === 'chk' ? 'on' : ''}" onclick="setTab('chk')">📋 每日上报${chkTodo() ? `<span class="bd">${chkTodo()}</span>` : ''}</button><button class="${tab === 'wc' ? 'on' : ''}" onclick="setTab('wc')">🔍 网页检查${nBad ? `<span class="bd">${nBad}</span>` : ''}</button><button class="${tab === 'tj' ? 'on' : ''}" onclick="setTab('tj')">💴 T榜价格</button><button class="${tab === 'yk' ? 'on' : ''}" onclick="setTab('yk')">📋 各店预约</button><button class="${tab === 's16' ? 'on' : ''}" onclick="setTab('s16')">🕓 16点前早预约数据</button><button class="${tab === 'zy' ? 'on' : ''}" onclick="setTab('zy')">🌅 早预约</button><button class="${tab === 'cp' ? 'on' : ''}" onclick="setTab('cp')">🎟 クーポン预约使用数据</button><button class="${tab === 'xq' ? 'on' : ''}" onclick="setTab('xq')">💡 提需求${xqBadge() ? `<span class="bd">${xqBadge()}</span>` : ''}</button><button class="pwb" onclick="location.href='zt.html?from=gg'">🪑 自动排位</button></div>`;
@@ -1166,12 +1166,13 @@ function ykRange(rg, td) {
 //   {kind:'s16', m:'2026-12', at:'2026-12-03 16:05', d:{'2026-12-01':{t:'16:02', s:{'1':[组,人], …, '31':[组,人]}}, …}}
 //   s 的 key＝空桌一览 No.（YK_SHOP 第 3 个值）；那天没有 16 点前后的快照就不放那天。
 function ykTab() { return tab === 'yk' || tab === 's16' || tab === 'cp'; }
-let s16M = LS.get('ggS16M', ''), s16V = LS.get('ggS16V', 'gp');
+let s16M = '', s16V = LS.get('ggS16V', 'gp');
 const S16_NAME = {"1":"奥羽本荘×京の里久","2":"もてなし屋×京の里久","3":"権兵衛×いろり屋","4":"団欒×鈴の音","5":"夕凪×鳥一筋","6":"権兵衛×いろり屋","7":"ミート渦潮×八かい","8":"稲ノ和×渦潮","9":"上野商店","10":"鳥一筋×夕凪","11":"寅衛門×もてなし屋","12":"権兵衛のいろり屋","13":"稲ノ和×渦潮","14":"京の里久×もてなし屋","15":"稲ノ和×渦潮","16":"稲ノ和×渦潮","17":"渦潮×稲ノ和","18":"もてなし屋×京の里久","19":"鳥一筋×夕凪","20":"権兵衛×いろり屋","21":"団欒×鈴の音","22":"稲の和×渦潮","23":"渦潮・稲の和＋権兵衛","24":"稲の和×渦潮","25":"腹ペコ本舗×鳥一筋","26":"弥吉×渦潮","27":"京の里久×もてなし屋","28":"京の里久×もてなし屋","29":"権兵衛のいろり屋×権兵衛","30":"いいとこ鷄×魚馬る","31":"稲ノ和"};
 const S16_SHOP = (() => { const o = {}; Object.values(YK_SHOP).forEach(v => { if (v[2] && !o[v[2]]) o[v[2]] = v; }); return Object.keys(o).map(Number).sort((a, b) => a - b).map(n => o[n]); })();
 function s16Set(k, v) { if (k === 'm') { s16M = v; LS.set('ggS16M', v); } else if (k === 'k') { s16K = v; LS.set('ggS16K', v); } else if (k === 'w') { e16W = v; LS.set('ggE16W', v); } else if (k === 'b' || k === 'c' || k === 'cv' || k === 'cs' || k === 'o' || k === 'a') { E16X[k] = v; LS.set('ggE16' + k, v); } else { s16V = v; LS.set('ggS16V', v); } render(); }
 /* 12/30 G48（股东）：到了新的月份，打开时自动跳到当月（ggS16At 记上次自动跳的月份）；同一个月里手动点的月份照旧记住 */
-function s16Mon(td) { const c = td.slice(0, 7); if (LS.get('ggS16At', '') !== c) { LS.set('ggS16At', c); s16M = c; LS.set('ggS16M', c); } }
+/* 12/31 G51（广告部陈）「点开这个表的时候，月份自动显示本月最新」：不再记住上次点的月份；每次打开 APP・每次从别的页点进来都回到当月（当月还没有数据就显示最新有数据的月）；在这一页里手动点别的月份照旧能看 */
+function s16Mon(td) { }
 function s16Cell(x, cls) {
   if (x === null) return `<td class="${cls || ''} z" title="那天这家电脑没读全，不算进合计">—</td>`;
   const g = (x && x[0]) || 0, p = (x && x[1]) || 0, z = !g && !p ? ' z' : '';
