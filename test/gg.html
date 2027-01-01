@@ -173,6 +173,15 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;margin:12px 2px}
 .s16t td.g39.up,.s16t td.g39.up small{background:var(--goodBg);color:var(--good)}
 .s16t td.g39.dn,.s16t td.g39.dn small{background:var(--badBg);color:var(--bad)}
 .s16t td.g39.eq{background:var(--soft);color:var(--sub)}
+/* 1/1 G52（广告部陈）：比去年同月 旁边加「比去年同一天」，两块并排（手机太窄自动上下排） */
+.s16t td.g52{position:static;padding:4px 0 0;border-bottom:0;white-space:normal;background:none}
+.g52w{display:flex;flex-wrap:wrap;gap:4px}
+.g52w>.g39{flex:1 1 170px;text-align:center;font-size:14px;padding:8px 6px;line-height:1.5;border-radius:8px}
+.g52w .g39n{font-size:20px}
+.g52w .g39.up,.g52w .g39.up small{background:var(--goodBg);color:var(--good)}
+.g52w .g39.dn,.g52w .g39.dn small{background:var(--badBg);color:var(--bad)}
+.g52w .g39.eq,.g52w .g39.eq small{background:var(--soft);color:var(--sub)}
+.g52w select{font-size:13px;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:2px 0}
 /* 12/9 G24：「16点前早预约每日增减」每天一行的表放进可上下拉的框，滚动条一直看得到，表头固定 */
 .g30m{background:#fef9c3;color:#16181d;font-weight:600;white-space:normal}.g30m small{color:#57534e}
 @media (prefers-color-scheme: dark){.g30m{background:#4d420f;color:#fef9c3}.g30m small{color:#e7e5c4}}
@@ -1173,6 +1182,9 @@ function s16Set(k, v) { if (k === 'm') { s16M = v; LS.set('ggS16M', v); } else i
 /* 12/30 G48（股东）：到了新的月份，打开时自动跳到当月（ggS16At 记上次自动跳的月份）；同一个月里手动点的月份照旧记住 */
 /* 12/31 G51（广告部陈）「点开这个表的时候，月份自动显示本月最新」：不再记住上次点的月份；每次打开 APP・每次从别的页点进来都回到当月（当月还没有数据就显示最新有数据的月）；在这一页里手动点别的月份照旧能看 */
 function s16Mon(td) { }
+/* 1/1 G52：「比去年同一天」选的日子（几号；0＝默认今天，换月份照旧用这个几号） */
+let g52Day = 0;
+function g52Set(v) { g52Day = +v || 0; render(); }
 function s16Cell(x, cls) {
   if (x === null) return `<td class="${cls || ''} z" title="那天这家电脑没读全，不算进合计">—</td>`;
   const g = (x && x[0]) || 0, p = (x && x[1]) || 0, z = !g && !p ? ' z' : '';
@@ -1415,8 +1427,25 @@ function e16DCard(R, D, SH, days, td, MSA) {
   /* 12/28 G39（广告部陈）「加一个对比去年同月份增加或者减少了多少人，增加用绿色，比去年少用红色，一眼看清」：黄色那一行下面整行大字，人数按小的那个数比 */
   const g39T = tot && e16Pk(tot), g39D = g39T && g38K ? g39T[1] - g38K[1] : null, g39G = g39T && g38K ? g39T[0] - g38K[0] : null;
   const g39P = g39D != null && g38K[1] ? Math.round(g39D / g38K[1] * 1000) / 10 : null, g39Now = days.some(d => d >= td);
-  const g39R = g39D == null ? '' : `<tr><td colspan="3" class="g39 ${g39D > 0 ? 'up' : g39D < 0 ? 'dn' : 'eq'}"><small>比去年同月（${g38Y}年${g38M}月）</small><br><span style="white-space:nowrap"><b class="g39n">${g39D > 0 ? '▲ 多 ' + g39D : g39D < 0 ? '▼ 少 ' + (-g39D) : '± 一样'}</b>${g39D ? ' <b>人</b>' : ''}${g39P != null && g39D ? ` <b>（${g39D > 0 ? '＋' : '−'}${Math.abs(g39P)}%）</b>` : ''}</span><br><small style="white-space:nowrap">组数 ${g39G > 0 ? '＋' : g39G < 0 ? '−' : '±'}${Math.abs(g39G)}组（去年 ${g38K[0]}组 → 今年 ${g39T[0]}组）</small>${g39Now ? '<br><small>这个月还没过完，今天以后按现在已订的算，会变</small>' : ''}</td></tr>`;
-  if (tot) h += `<div style="overflow-x:auto"><table class="s16t" style="width:100%"><tr class="sum"><td>${sh ? esc(sh[1]) : '全店合计'}<br><small>${sh ? esc(sh[2]) : ks.length + ' 家'}</small></td>${g38C}${e16Cell(tot, 't')}</tr>${g39R}</table></div><div class="note">↑ ${ykMd(days[0])}〜${ykMd(days[days.length - 1])} 整月合计（和下面大表「全店合计」第 1 列一样，今天以后的日子按现在已订的算，会变）；中间紫色＝前一年同月（${g38Y}年${g38M}月）整月总人数，可以对比${g39R ? '；下面一行＝今年比去年同月多（绿色）／少（红色）多少人，人数是区间的按小的那个数比' : ''}</div>`;
+  const g39R = g39D == null ? '' : `<div class="g39 ${g39D > 0 ? 'up' : g39D < 0 ? 'dn' : 'eq'}"><small>比去年同月（${g38Y}年${g38M}月）</small><br><span style="white-space:nowrap"><b class="g39n">${g39D > 0 ? '▲ 多 ' + g39D : g39D < 0 ? '▼ 少 ' + (-g39D) : '± 一样'}</b>${g39D ? ' <b>人</b>' : ''}${g39P != null && g39D ? ` <b>（${g39D > 0 ? '＋' : '−'}${Math.abs(g39P)}%）</b>` : ''}</span><br><small style="white-space:nowrap">组数 ${g39G > 0 ? '＋' : g39G < 0 ? '−' : '±'}${Math.abs(g39G)}组（去年 ${g38K[0]}组 → 今年 ${g39T[0]}组）</small>${g39Now ? '<br><small>这个月还没过完，今天以后按现在已订的算，会变</small>' : ''}</div>`;
+  /* 1/1 G52（广告部陈）「这一块旁边在加一个同日期对比，比如都是一月一号，进的整个预约数据」：比去年同月旁边加「比去年同一天」＝选的那天（默认今天）16点前 预约＋直接来店 比 去年同月同日，下面再写 1 日〜那天累计比去年同期；人数按小的那个数比 */
+  const g52L = days.filter(d => D[d]), g52Df = g52L.filter(d => d <= td).pop() || g52L[0] || days[0];
+  const g52Ds = g52Day && days[g52Day - 1] ? days[g52Day - 1] : g52Df, g52Ps = g38Y + g52Ds.slice(4), g52Pd = (g38R && g38R.d) || {};
+  const g52V = o => o ? e16Sum(ks.map(k => e16Get(o, k))) : null;
+  const g52Cu = y0 => { let a = null; days.filter(d => d <= g52Ds).forEach(d => { const v = g52V((y0 === g38Y ? g52Pd : D)[y0 + d.slice(4)]); if (v) a = a ? a.map((n, i) => n + v[i]) : v; }); return a && e16Pk(a); };
+  const g52T = D[g52Ds] ? e16Pk(g52V(D[g52Ds])) : null, g52P = g52Pd[g52Ps] ? e16Pk(g52V(g52Pd[g52Ps])) : null;
+  const g52TC = g52Cu(g38Y + 1), g52PC = g52Cu(g38Y), g52Ms = D[g52Ds] ? ks.filter(k => (D[g52Ds].s || {})[k] === null).length : 0;
+  const g52Pct = (a, b) => { const d = a - b, p = b ? Math.round(d / b * 1000) / 10 : null; return `${d > 0 ? '▲ 多 ' + d : d < 0 ? '▼ 少 ' + (-d) : '± 一样'}${d ? ' 人' : ''}${p != null && d ? `（${d > 0 ? '＋' : '−'}${Math.abs(p)}%）` : ''}`; };
+  const g52Sel = `<select onchange="g52Set(this.value)" title="选要比的日子">${days.map((d, i) => `<option value="${i + 1}"${d === g52Ds ? ' selected' : ''}>${ykMd(d)}${d === td ? ' 今天' : ''}</option>`).join('')}</select>`;
+  const g52Dd = g52T && g52P ? g52T[1] - g52P[1] : null;
+  const g52B = !tot ? '' : `<div class="g39 ${g52Dd > 0 ? 'up' : g52Dd < 0 ? 'dn' : 'eq'}"><small>比去年同一天</small><br>${g52Sel} <small>比 ${ykMd(g52Ps)}</small><br>`
+    + (g52Dd != null ? `<b class="g39n">${g52Pct(g52T[1], g52P[1]).replace(/ 人.*/, '')}</b>${g52Dd ? ' <b>人</b>' : ''}${g52P[1] && g52Dd ? ` <b>（${g52Dd > 0 ? '＋' : '−'}${Math.abs(Math.round(g52Dd / g52P[1] * 1000) / 10)}%）</b>` : ''}<br><small>去年 ${g52P[0]}组 ${e16Ppl(g52P[1], g52P[2], g52P[3])}人 → 今年 ${g52T[0]}组 ${e16Ppl(g52T[1], g52T[2], g52T[3])}人</small>`
+      : `<small>${!g52T ? '今年这一天电脑还没有数据' : '电脑没有去年这一天的数据'}</small>`)
+    + (g52TC && g52PC && g52Ds !== days[0] ? `<br><small>${ykMd(days[0])}〜${ykMd(g52Ds)} 累计：${g52Pct(g52TC[1], g52PC[1])}（去年 ${g52PC[1]}人 → 今年 ${g52TC[1]}人）</small>` : '')
+    + (g52Ms ? `<br><small>今年这天 ${g52Ms} 家没读到，不算</small>` : '')
+    + (g52Ds > td ? '<br><small>这天还没到，按现在已订的算，会变</small>' : g52Ds === td ? '<br><small>今天 16 点读、明早 6 点定，还会变</small>' : '') + '</div>';
+  const g52R = g39R || g52B ? `<tr><td colspan="3" class="g52"><div class="g52w">${g39R}${g52B}</div></td></tr>` : '';
+  if (tot) h += `<div style="overflow-x:auto"><table class="s16t" style="width:100%"><tr class="sum"><td>${sh ? esc(sh[1]) : '全店合计'}<br><small>${sh ? esc(sh[2]) : ks.length + ' 家'}</small></td>${g38C}${e16Cell(tot, 't')}</tr>${g52R}</table></div><div class="note">↑ ${ykMd(days[0])}〜${ykMd(days[days.length - 1])} 整月合计（和下面大表「全店合计」第 1 列一样，今天以后的日子按现在已订的算，会变）；中间紫色＝前一年同月（${g38Y}年${g38M}月）整月总人数，可以对比${g39R ? '；下面一行＝今年比去年同月多（绿色）／少（红色）多少人，人数是区间的按小的那个数比' : ''}；「比去年同一天」＝选的那一天（默认今天）比去年同月同日那一天，注意星期不一样</div>`;
   h += `<div class="note">每天一行（${ykMd(days[0])}〜今天，框里可上下拉）：</div><div class="g24s"><table><tr><th style="text-align:left">日子</th><th>当日新增</th></tr>`
     + rows.slice().reverse().map(([ds]) => `<tr><td style="text-align:left;white-space:nowrap"><b>${ykMd(ds)}</b></td><td>${dayTot(ds)}</td></tr>`).join('') + '</table></div>';
   if (last) {
